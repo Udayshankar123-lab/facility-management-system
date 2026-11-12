@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Coordinator Portal - Campus Facility Scheduling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/pages/Dashboard.css">
+  <style>
+    /* ── ALIGNED WITH MAIN LOGIN PAGE THEME (KLE CRIMSON & GOLD ACCENT) ── */
+    :root {
+      --kle-crimson: #a80f0a;
+      --kle-dark-crimson: #450301;
+      --kle-gold: #fca311;
+      --kle-gold-hover: #ffb703;
+    }
+
+    /* TOP NAVBAR BRANDING */
+    .brand-text h2 {
+      color: var(--kle-crimson) !important;
+    }
+
+    /* TAB SWITCHER PILLS (MATCHING LOGIN THEME) */
+    .role-switcher-pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 5px;
+      display: inline-flex;
+      gap: 6px;
+    }
+    .role-switcher-pill .role-tab {
+      padding: 8px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #475569;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-switcher-pill .role-tab:hover {
+      color: var(--kle-crimson);
+      background: #ffffff;
+    }
+    .role-switcher-pill .role-tab.active {
+      background: var(--kle-crimson) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(168, 15, 10, 0.35) !important;
+    }
+
+    /* HERO HEADER BANNER (MATCHING LOGIN RIGHT PANEL GRADIENT) */
+    .dashboard-header {
+      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%) !important;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .dashboard-header::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .header-info h1 {
+      color: #ffffff !important;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .header-info p {
+      color: #fca311 !important;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .btn-header-gold {
+      background: #fca311 !important;
+      color: #1e0201 !important;
+      font-weight: 800 !important;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(252, 163, 17, 0.35);
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+    .btn-header-gold:hover {
+      background: #ffb703 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(252, 163, 17, 0.5);
+    }
+
+    /* CATALOG CARDS (CLEAN: ZERO SLOTS SHOWN) */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .catalog-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .catalog-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.12);
+      border-color: #fca5a5;
+    }
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .catalog-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+    }
+    .catalog-capacity-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .catalog-amenities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .amenity-tag {
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    .btn-catalog-book {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+    .btn-catalog-book:hover {
+      background: var(--kle-crimson);
+      color: #ffffff;
+      border-color: var(--kle-crimson);
+      box-shadow: 0 4px 12px rgba(168, 15, 10, 0.25);
+    }
+
+    /* REAL-TIME AVAILABILITY RECOMMENDATION CARDS */
+    .rec-card {
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .rec-card-available {
+      background: #f0fdf4;
+      border-color: #86efac;
+      cursor: pointer;
+    }
+    .rec-card-available:hover {
+      border-color: #16a34a;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+    }
+    .rec-card-selected {
+      background: #ecfdf5 !important;
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25) !important;
+    }
+    .rec-card-busy {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .rec-card-ineligible {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      opacity: 0.75;
+    }
+    .ready-time-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    /* FORM FOCUS HIGHLIGHT (MATCHING LOGIN CRIMSON OUTLINE) */
+    .form-control:focus {
+      border-color: var(--kle-crimson) !important;
+      box-shadow: 0 0 0 3px rgba(168, 15, 10, 0.15) !important;
+    }
+
+    /* SUBMIT BUTTON (MATCHING RICH CRIMSON & GOLD ACCENT) */
+    .btn-submit-booking {
+      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%);
+      color: #ffffff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(168, 15, 10, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-submit-booking:hover {
+      background: linear-gradient(135deg, #be123c 0%, #6e0804 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 15, 10, 0.45);
+    }
+
+    @media (max-width: 950px) {
+      .request-grid-layout {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVBAR (MATCHING LOGIN BRANDING) -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
+      <div class="brand-text">
+        <h2>Campus Facility Scheduling System</h2>
+        <p>Student Coordinator Portal • Tier-1 Event Scheduling</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div style="font-size:0.85rem; font-weight:700; color:#991b1b; background:#fef2f2; padding:6px 14px; border-radius:20px; border:1px solid #fecaca;">
+        🎓 Logged in as: <b>Student Coordinator</b> (sc@kletech.ac.in)
+      </div>
+      <button class="btn-logout" onclick="logout()">Logout ⎋</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD CONTAINER -->
+  <div class="dashboard-container">
+    <!-- HERO HEADER BANNER (CRIMSON & GOLD ACCENT GRADIENT) -->
+    <div class="dashboard-header">
+      <div class="header-info">
+        <h1>Student Coordinator Portal</h1>
+        <p>Real-Time Venue Availability, Conflict Detection & Campus Event Scheduling</p>
+      </div>
+      <button class="btn-header-gold" onclick="switchTab('request')">
+        ⚡ Request Facility Booking
+      </button>
+    </div>
+
+    <!-- TAB SWITCHER NAVIGATION -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+      <div class="role-switcher-pill">
+        <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
+          🏛️ Campus Facilities Catalog
+        </button>
+        <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
+          📝 Booking History (<span id="tabHistoryCount">0</span>)
+        </button>
+        <button id="btnTabRequest" class="role-tab" onclick="switchTab('request')">
+          ⚡ Request Facility Booking
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- TAB 1: CAMPUS FACILITIES CATALOG (CLEAN: ZERO SLOTS SHOWN)      -->
+    <!-- ============================================================== -->
+    <div id="viewCatalog">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
+            <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
+              1 Centralised Auditorium + 6 Department-Wise Seminar Halls. Verified capacities and technical specifications.
+            </p>
+          </div>
+          <span class="panel-badge">7 Official Venues</span>
+        </div>
+
+        <div class="catalog-grid" id="catalogVenuesGrid">
+          <!-- Dynamically populated without any slot-availability badges -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- TAB 2: BOOKING HISTORY & METRICS                               -->
+    <!-- ============================================================== -->
+    <div id="viewHistory" style="display:none;">
+      <!-- STATS METRICS GRID (MATCHING DASHBOARD.CSS) -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div>
+            <div class="stat-title">Total Requests</div>
+            <div class="stat-value" id="scTotalCount">0</div>
+          </div>
+          <div class="metric-icon metric-red">📋</div>
+        </div>
+        <div class="metric-card">
+          <div>
+            <div class="stat-title">Pending Approvals</div>
+            <div class="stat-value" id="scPendingCount">0</div>
+          </div>
+          <div class="metric-icon metric-amber">⏳</div>
+        </div>
+        <div class="metric-card">
+          <div>
+            <div class="stat-title">Confirmed Bookings</div>
+            <div class="stat-value" id="scConfirmedCount">0</div>
+          </div>
+          <div class="metric-icon metric-green">✅</div>
+        </div>
+        <div class="metric-card">
+          <div>
+            <div class="stat-title">Available Facilities</div>
+            <div class="stat-value">7</div>
+          </div>
+          <div class="metric-icon metric-purple">🏛️</div>
+        </div>
+      </div>
+
+      <!-- REQUESTS TABLE -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3><span>📝</span> My Submitted Booking History</h3>
+          <span id="scBadgeCount" class="panel-badge">0 Records</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Event / Activity</th>
+                <th>Facility Name</th>
+                <th>Date & Time Window</th>
+                <th>Attendees</th>
+                <th>Approval Stage</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="scRequestsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: REQUEST FACILITY (TIME-BASED REAL-TIME AVAILABILITY)    -->
+    <!-- ============================================================== -->
+    <div id="viewRequest" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3><span>⚡</span> Request Facility (Real-Time Availability & Capacity Matching)</h3>
+            <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
+              Specify date, custom start/end time, and expected attendees. The engine analyzes all facilities and calculates next ready times.
+            </p>
+          </div>
+          <button class="btn-sm btn-details" onclick="switchTab('history')">View Booking History</button>
+        </div>
+
+        <div class="request-grid-layout" style="display:grid; grid-template-columns: 1fr 1.35fr; gap:24px; padding:10px 0;">
+          <!-- LEFT COLUMN: INPUT PARAMETERS -->
+          <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:16px; padding:24px;">
+            <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-top:0; margin-bottom:16px;">
+              1. Event Timing & Capacity Requirements
+            </h4>
+
+            <div class="form-group">
+              <label>Event / Activity Name *</label>
+              <input type="text" id="formEventName" class="form-control" placeholder="e.g. National Level Technical Symposium 2026" value="National Level Technical Symposium 2026" required oninput="evaluateFacilityAvailability()" />
+            </div>
+
+            <div class="form-group">
+              <label>Event Date *</label>
+              <input type="date" id="formDate" class="form-control" value="2026-11-20" required onchange="evaluateFacilityAvailability()" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Start Time (HH:MM) *</label>
+                <input type="time" id="formStartTime" class="form-control" value="10:00" required onchange="evaluateFacilityAvailability()" />
+              </div>
+              <div class="form-group">
+                <label>End Time (HH:MM) *</label>
+                <input type="time" id="formEndTime" class="form-control" value="13:30" required onchange="evaluateFacilityAvailability()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Expected Attendees (Capacity Needed) *</label>
+              <input type="number" id="formAttendees" class="form-control" value="150" min="10" max="600" required oninput="evaluateFacilityAvailability()" />
+            </div>
+
+            <div class="form-group">
+              <label>Purpose & Agenda *</label>
+              <textarea id="formPurpose" class="form-control" rows="3" placeholder="Describe the event agenda, guests, and student clubs...">Annual university-level technical symposium with paper presentations and keynote talks.</textarea>
+            </div>
+
+            <div id="timeValidationAlert" style="display:none; padding:12px 16px; border-radius:10px; font-size:0.86rem; font-weight:700; margin-top:12px; background:#fef2f2; color:#991b1b; border:1px solid #fecaca;"></div>
+          </div>
+
+          <!-- RIGHT COLUMN: REAL-TIME EVALUATION RESULTS -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin:0;">
+                2. Live Facilities Availability Analysis
+              </h4>
+              <span id="analysisSummaryBadge" class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">
+                Real-Time Evaluator
+              </span>
+            </div>
+
+            <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;" id="analysisMetaText">
+              Checking availability for selected date and custom time window...
+            </div>
+
+            <!-- RESULTS LIST -->
+            <div id="availabilityResultsContainer"></div>
+
+            <!-- SUBMIT BUTTON SECTION -->
+            <div id="submissionContainer" style="margin-top:20px; padding:18px 22px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; box-shadow:var(--shadow-md); display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                  <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Selected Facility:</div>
+                  <div id="selectedFacilityLabel" style="font-size:1.05rem; font-weight:800; color:var(--text-main);">-</div>
+                </div>
+                <button type="button" class="btn-submit-booking" onclick="handleSubmitBooking()">
+                  ✓ Submit Booking Request for Review
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div id="modalDetails" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detTitle" style="margin:0;">Request Details</h3>
+        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">✕</button>
+      </div>
+      <div class="modal-body" id="detBody"></div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-details" onclick="closeModal('modalDetails')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-store.js"></script>
+  <script>
+    let venues = [];
+    let requests = [];
+    let selectedFacilityForBooking = null;
+
+    function initPage() {
+      venues = getStoredVenues();
+      requests = getStoredRequests();
+      renderCatalog();
+      renderHistory();
+      evaluateFacilityAvailability();
+
+      // Support query parameters for direct tab navigation
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab) switchTab(tab);
+    }
+
+    function logout() {
+      window.location.href = 'index.html';
+    }
+
+    // ================= TAB SWITCHER =================
+    function switchTab(tabName) {
+      document.getElementById('viewCatalog').style.display = tabName === 'catalog' ? 'block' : 'none';
+      document.getElementById('viewHistory').style.display = tabName === 'history' ? 'block' : 'none';
+      document.getElementById('viewRequest').style.display = tabName === 'request' ? 'block' : 'none';
+
+      document.getElementById('btnTabCatalog').className = tabName === 'catalog' ? 'role-tab active' : 'role-tab';
+      document.getElementById('btnTabHistory').className = tabName === 'history' ? 'role-tab active' : 'role-tab';
+      document.getElementById('btnTabRequest').className = tabName === 'request' ? 'role-tab active' : 'role-tab';
+
+      if (tabName === 'request') {
+        evaluateFacilityAvailability();
+      }
+    }
+
+    // ================= TAB 1: RENDER CLEAN FACILITIES CATALOG =================
+    function renderCatalog() {
+      const container = document.getElementById('catalogVenuesGrid');
+      container.innerHTML = venues.map(v => {
+        const isCentral = v.type === 'Centralised';
+        return `
+          <div class="catalog-card">
+            <div>
+              <div class="catalog-header">
+                <h4 class="catalog-title">${v.name}</h4>
+                <span class="badge ${isCentral ? 'badge-central' : 'badge-dept'}">${v.type}</span>
+              </div>
+              
+              <div class="catalog-capacity-pill">
+                <span style="font-size:0.85rem; color:#475569; font-weight:600;">Seating Capacity:</span>
+                <span style="font-size:0.95rem; font-weight:800; color:#0f172a;">${v.capacity} seats</span>
+              </div>
+
+              <div style="font-size:0.85rem; color:#334155; margin-bottom:12px;">
+                <strong>Governing Department:</strong><br/>
+                <span style="color:#64748b;">${v.department}</span>
+              </div>
+
+              <div class="catalog-amenities">
+                <span class="amenity-tag">📽️ Projector</span>
+                <span class="amenity-tag">🎤 Sound & Mic</span>
+                <span class="amenity-tag">❄️ AC</span>
+                <span class="amenity-tag">📶 High-Speed WiFi</span>
+                ${isCentral ? '<span class="amenity-tag" style="background:#fef3c7; color:#92400e;">⭐ Live-Stream Ready</span>' : ''}
+              </div>
+            </div>
+
+            <button class="btn-catalog-book" onclick="startBookingForVenue('${v.name}')">
+              ⚡ Request Booking for This Facility
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startBookingForVenue(venueName) {
+      switchTab('request');
+      evaluateFacilityAvailability(venueName);
+    }
+
+    // ================= TAB 2: RENDER BOOKING HISTORY =================
+    function renderHistory() {
+      document.getElementById('tabHistoryCount').innerText = requests.length;
+      document.getElementById('scTotalCount').innerText = requests.length;
+      document.getElementById('scPendingCount').innerText = requests.filter(r => r.status.includes('Review') || r.status.includes('Head')).length;
+      document.getElementById('scConfirmedCount').innerText = requests.filter(r => r.status === 'Confirmed').length;
+      document.getElementById('scBadgeCount').innerText = `${requests.length} Records`;
+
+      const tbody = document.getElementById('scRequestsTbody');
+      if (requests.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:#64748b;">No booking requests submitted yet. Click 'Request Facility Booking' to begin!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = requests.map(r => `
+        <tr>
+          <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
+          <td>
+            <strong>${r.eventName}</strong>
+            <div style="font-size:0.75rem; color:#64748b;">By: ${r.requesterName}</div>
+          </td>
+          <td>
+            <strong>${r.facilityName}</strong>
+            <div style="font-size:0.75rem; color:#64748b;">${r.facilityType}</div>
+          </td>
+          <td>
+            <b>📅 ${r.date}</b>
+            <div style="font-size:0.78rem; color:#0f172a; font-weight:700;">⏰ ${r.timeDisplay || r.timeSlot}</div>
+          </td>
+          <td><b>${r.attendees}</b> participants</td>
+          <td style="font-size:0.8rem; color:#475569; font-weight:600;">${r.currentStage}</td>
+          <td><span class="badge ${getStatusBadge(r.status)}">${r.status}</span></td>
+          <td>
+            <div class="btn-group">
+              <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
+              ${r.status === 'Under Review' ? `<button class="btn-sm btn-reject" onclick="cancelRequest('${r.id}')">Cancel</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= TAB 3: DYNAMIC REAL-TIME AVAILABILITY & READY-TO-USE TIME =================
+    function evaluateFacilityAvailability(preferredVenueName = null) {
+      const eventName = document.getElementById('formEventName').value.trim();
+      const date = document.getElementById('formDate').value;
+      const startTime = document.getElementById('formStartTime').value;
+      const endTime = document.getElementById('formEndTime').value;
+      const attendees = parseInt(document.getElementById('formAttendees').value, 10) || 0;
+      const alertBox = document.getElementById('timeValidationAlert');
+      const container = document.getElementById('availabilityResultsContainer');
+      const submitBox = document.getElementById('submissionContainer');
+
+      // Validation
+      if (!startTime || !endTime) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = '⚠️ Please enter both Start Time and End Time.';
+        container.innerHTML = '';
+        submitBox.style.display = 'none';
+        return;
+      }
+
+      const sMin = timeStringToMinutes(startTime);
+      const eMin = timeStringToMinutes(endTime);
+
+      if (sMin >= eMin) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = '⚠️ Invalid Time: Start Time must be strictly earlier than End Time.';
+        container.innerHTML = '';
+        submitBox.style.display = 'none';
+        return;
+      }
+
+      if (eMin - sMin < 30) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = '⚠️ Minimum booking duration is 30 minutes.';
+        container.innerHTML = '';
+        submitBox.style.display = 'none';
+        return;
+      }
+
+      alertBox.style.display = 'none';
+
+      const sDisplay = minutesToDisplayTime(sMin);
+      const eDisplay = minutesToDisplayTime(eMin);
+      document.getElementById('analysisMetaText').innerHTML = 
+        `Evaluating 7 facilities for <b>${date}</b> | <b>${sDisplay} – ${eDisplay}</b> (${attendees} attendees)`;
+
+      // Categorize facilities into Available, Busy, and Capacity Ineligible
+      const availableVenues = [];
+      const busyVenues = [];
+      const ineligibleVenues = [];
+
+      venues.forEach(v => {
+        // Check capacity
+        if (v.capacity < attendees) {
+          ineligibleVenues.push({
+            venue: v,
+            reason: `Capacity insufficient: Venue accommodates ${v.capacity} seats (${attendees} requested).`
+          });
+          return;
+        }
+
+        // Check time-overlap with all non-rejected bookings on this date
+        const venueBookings = requests.filter(r => 
+          r.facilityName === v.name && 
+          r.date === date && 
+          r.status !== 'Rejected'
+        );
+
+        let conflictingBooking = null;
+        for (const b of venueBookings) {
+          const bStart = b.startTime || b.timeSlot.split(" - ")[0];
+          const bEnd = b.endTime || b.timeSlot.split(" - ")[1];
+          if (checkIntervalOverlap(startTime, endTime, bStart, bEnd)) {
+            conflictingBooking = b;
+            break;
+          }
+        }
+
+        if (conflictingBooking) {
+          // Calculate when the venue is next ready to use on this date
+          const bEndMins = timeStringToMinutes(conflictingBooking.endTime || conflictingBooking.timeSlot.split(" - ")[1]);
+          const readyTimeDisplay = minutesToDisplayTime(bEndMins);
+
+          busyVenues.push({
+            venue: v,
+            clashEvent: conflictingBooking.eventName,
+            clashTime: conflictingBooking.timeDisplay || conflictingBooking.timeSlot,
+            readyTime: readyTimeDisplay,
+            readyDate: date
+          });
+        } else {
+          availableVenues.push(v);
+        }
+      });
+
+      // Render HTML results
+      let html = '';
+
+      // 1. Available Venues Section
+      if (availableVenues.length > 0) {
+        html += `<div style="font-size:0.95rem; font-weight:800; color:#059669; margin-top:14px; margin-bottom:10px;">
+          🟢 Available Facilities (${availableVenues.length} Ready for Selection)
+        </div>`;
+
+        availableVenues.forEach(v => {
+          const isSelected = selectedFacilityForBooking && selectedFacilityForBooking.name === v.name;
+          html += `
+            <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityForBooking('${v.name}')">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                  <h4 style="margin:0; font-size:1.02rem; font-weight:800; color:#0f172a;">${v.name}</h4>
+                  <div style="font-size:0.8rem; color:#475569; margin-top:2px;">
+                    ${v.type} | Dept: <b>${v.department}</b> | Capacity: <b>${v.capacity} seats</b>
+                  </div>
+                  <div style="font-size:0.8rem; color:#059669; font-weight:700; margin-top:6px;">
+                    ✓ Zero Conflicts • Completely Available for ${sDisplay} – ${eDisplay}
+                  </div>
+                </div>
+                <div>
+                  <button type="button" class="btn-sm btn-approve" style="padding:6px 14px; font-size:0.82rem;">
+                    ${isSelected ? '✓ Selected' : 'Select Facility'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      } else {
+        html += `
+          <div style="padding:14px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; color:#92400e; font-size:0.88rem; margin-bottom:14px;">
+            ⚠️ No facilities are currently 100% available for this exact time and capacity. Review the ready-to-use times below to adjust your schedule.
+          </div>
+        `;
+      }
+
+      // 2. Busy Facilities Section (With exact Ready-to-Use Time)
+      if (busyVenues.length > 0) {
+        html += `<div style="font-size:0.95rem; font-weight:800; color:#dc2626; margin-top:16px; margin-bottom:10px;">
+          🔴 Busy / Reserved Facilities (${busyVenues.length})
+        </div>`;
+
+        busyVenues.forEach(item => {
+          html += `
+            <div class="rec-card rec-card-busy">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                  <h4 style="margin:0; font-size:1rem; font-weight:800; color:#0f172a;">${item.venue.name}</h4>
+                  <div style="font-size:0.8rem; color:#64748b;">
+                    Capacity: <b>${item.venue.capacity} seats</b> | ${item.venue.department}
+                  </div>
+                  <div style="font-size:0.82rem; color:#991b1b; font-weight:700; margin-top:4px;">
+                    ⚠️ Clash with "${item.clashEvent}" (${item.clashTime})
+                  </div>
+                </div>
+                <span class="badge badge-rejected">Busy / Conflicted</span>
+              </div>
+              <div class="ready-time-box">
+                💡 Ready to Use: Available on <u>${item.readyDate}</u> from <b>${item.readyTime} onwards</b>.
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // 3. Ineligible Capacity Facilities
+      if (ineligibleVenues.length > 0) {
+        html += `<div style="font-size:0.95rem; font-weight:800; color:#64748b; margin-top:16px; margin-bottom:10px;">
+          ⚪ Insufficient Capacity (${ineligibleVenues.length} Facilities)
+        </div>`;
+
+        ineligibleVenues.forEach(item => {
+          html += `
+            <div class="rec-card rec-card-ineligible">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:#475569;">${item.venue.name}</h4>
+                  <div style="font-size:0.78rem; color:#64748b;">
+                    Max Seating: <b>${item.venue.capacity} seats</b> (Requires ${attendees})
+                  </div>
+                </div>
+                <span class="badge badge-dept" style="background:#f1f5f9; color:#64748b;">Capacity Too Small</span>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+
+      // Auto-select preferred venue if provided
+      if (preferredVenueName) {
+        const match = availableVenues.find(v => v.name === preferredVenueName);
+        if (match) {
+          selectFacilityForBooking(match.name);
+        }
+      }
+
+      // Update submit container visibility
+      if (selectedFacilityForBooking && availableVenues.some(v => v.name === selectedFacilityForBooking.name)) {
+        submitBox.style.display = 'block';
+        document.getElementById('selectedFacilityLabel').innerText = 
+          `${selectedFacilityForBooking.name} (${selectedFacilityForBooking.capacity} seats | ${selectedFacilityForBooking.type})`;
+      } else {
+        submitBox.style.display = 'none';
+      }
+    }
+
+    function selectFacilityForBooking(venueName) {
+      selectedFacilityForBooking = venues.find(v => v.name === venueName);
+      evaluateFacilityAvailability();
+    }
+
+    function handleSubmitBooking() {
+      if (!selectedFacilityForBooking) {
+        alert("Please select one of the available facilities first.");
+        return;
+      }
+
+      const eventName = document.getElementById('formEventName').value.trim();
+      const date = document.getElementById('formDate').value;
+      const startTime = document.getElementById('formStartTime').value;
+      const endTime = document.getElementById('formEndTime').value;
+      const attendees = parseInt(document.getElementById('formAttendees').value, 10) || 100;
+      const purpose = document.getElementById('formPurpose').value.trim();
+
+      if (!eventName || !date || !startTime || !endTime || !purpose) {
+        alert("Please fill in all event details.");
+        return;
+      }
+
+      const sDisplay = minutesToDisplayTime(timeStringToMinutes(startTime));
+      const eDisplay = minutesToDisplayTime(timeStringToMinutes(endTime));
+      const timeDisplay = `${sDisplay} - ${eDisplay}`;
+
+      const newId = `REQ-${Date.now().toString().slice(-4)}`;
+      const newReq = {
+        id: newId,
+        eventName,
+        requesterName: "Udayshankar (Student Coordinator)",
+        facilityName: selectedFacilityForBooking.name,
+        facilityType: selectedFacilityForBooking.type,
+        date,
+        startTime,
+        endTime,
+        timeDisplay,
+        timeSlot: timeDisplay,
+        attendees,
+        purpose,
+        status: "Under Review",
+        currentStage: selectedFacilityForBooking.type === "Centralised" ? "Pending Facility Manager Review" : "Pending HOD Approval",
+        remarks: "Submitted via Time-Based Facility Booking Engine"
+      };
+
+      requests.unshift(newReq);
+      saveStoredRequests(requests);
+
+      alert(`🎉 Success! Booking Request ${newId} for ${selectedFacilityForBooking.name} submitted successfully!`);
+      
+      selectedFacilityForBooking = null;
+      renderHistory();
+      switchTab('history');
+    }
+
+    function cancelRequest(id) {
+      if (confirm(`Cancel booking request ${id}?`)) {
+        const r = requests.find(x => x.id === id);
+        if (r) {
+          r.status = "Rejected";
+          r.remarks = "Cancelled by Student Coordinator.";
+          saveStoredRequests(requests);
+          renderHistory();
+        }
+      }
+    }
+
+    function openDetails(id) {
+      const r = requests.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('detTitle').innerText = `Request Details – ${r.id}`;
+      document.getElementById('detBody').innerHTML = `
+        <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
+        <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
+        <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
+        <p style="margin-bottom:8px;"><strong>Date:</strong> 📅 ${r.date}</p>
+        <p style="margin-bottom:8px;"><strong>Time Window:</strong> ⏰ ${r.timeDisplay || r.timeSlot}</p>
+        <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} participants</p>
+        <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose}</p>
+        <p style="margin-bottom:8px;"><strong>Approval Stage:</strong> ${r.currentStage}</p>
+        <p style="margin-bottom:8px;"><strong>Status:</strong> <span class="badge ${getStatusBadge(r.status)}">${r.status}</span></p>
+        <p style="margin-bottom:8px;"><strong>Audit Trail:</strong> ${r.remarks || 'No remarks recorded'}</p>
+      `;
+      document.getElementById('modalDetails').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Confirmed') return 'badge-confirmed';
+      if (status === 'Rejected') return 'badge-rejected';
+      return 'badge-pending';
+    }
+
+    window.onload = initPage;
+  </script>
+</body>
+</html>

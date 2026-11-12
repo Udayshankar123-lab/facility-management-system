@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Campus Facility Management System - KLE Technological University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    .container {
+      width: 100%;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDE - CAMPUS BVB BACKDROP */
+    .left {
+      position: relative;
+      background-image: url("public/klebvb.jpeg");
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 50px 60px;
+      color: white;
+      justify-content: flex-end;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(26, 0, 0, 0.45) 0%,
+        rgba(26, 0, 0, 0.88) 100%
+      );
+      z-index: 1;
+    }
+
+    .logo-box {
+      width: 290px;
+      height: 90px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      position: absolute;
+      top: 50px;
+      left: 60px;
+      z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      margin-bottom: 20px;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content h1 {
+      font-size: 2.5rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      color: #ffffff;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .content h3 {
+      margin-bottom: 20px;
+      color: #fca311;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+    }
+
+    .content p {
+      line-height: 1.8;
+      color: #e2e8f0;
+      font-size: 1rem;
+      font-weight: 400;
+      opacity: 0.95;
+    }
+
+    /* RIGHT SIDE - RICH CRIMSON PANEL */
+    .right {
+      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      position: relative;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 42px 36px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .login-header h2 {
+      color: #ffffff;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .login-header p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.88rem;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .input-group label {
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .input-group input:focus {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #fca311;
+      box-shadow: 0 0 0 4px rgba(252, 163, 17, 0.25);
+    }
+
+    /* CREDENTIALS GUIDE CARD */
+    .credentials-card {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-left: 4px solid #fca311;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      color: #fffbeb;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .cred-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .cred-row:last-child {
+      border-bottom: none;
+    }
+
+    .cred-row:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+    }
+
+    .cred-role {
+      font-weight: 700;
+      color: #fca311;
+    }
+
+    .cred-details {
+      color: #e2e8f0;
+      font-family: monospace;
+      font-size: 0.78rem;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #a80f0a;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    button[type="submit"]:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+      color: #bd150d;
+    }
+
+    .alert-msg {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; height: auto; }
+      .left { min-height: 420px; padding: 40px 30px; }
+      .right { min-height: 100vh; padding: 30px 20px; }
+      .logo-box { top: 25px; left: 25px; width: 220px; height: 70px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- LEFT PANEL -->
+    <div class="left">
+      <div class="overlay"></div>
+
+      <div class="logo-box">
+        <img src="public/kle2.jpeg" alt="KLE Technological University" />
+      </div>
+
+      <div class="content">
+        <h1>Facility Management System</h1>
+        <h3>KLE Technological University, Hubballi</h3>
+        <p>
+          Automated scheduling, coordination, and approval of campus facilities including seminar halls, auditoriums, and classrooms.
+          Enforces transaction safety, conflict-free time slots, and multi-tier approval coordination.
+        </p>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right">
+      <div class="login-box">
+        <div class="login-header">
+          <h2>LOGIN</h2>
+          <p>Sign in to access your designated role portal</p>
+        </div>
+
+        <!-- SEPARATE CREDENTIALS REFERENCE (Click any to auto-fill!) -->
+        <div class="credentials-card">
+          <div style="font-weight: 800; font-size: 0.8rem; margin-bottom: 6px; text-transform: uppercase; color: #fff;">
+            🔑 Official Role Login Credentials:
+          </div>
+          <div class="cred-row" onclick="fillCreds('sc@kletech.ac.in', 'SC@kletech2026')">
+            <span class="cred-role">👤 Student Coordinator:</span>
+            <span class="cred-details">sc@kletech.ac.in | SC@kletech2026</span>
+          </div>
+          <div class="cred-row" onclick="fillCreds('facility.manager@kletech.ac.in', 'FM@kletech2026')">
+            <span class="cred-role">🏛️ Facility Manager:</span>
+            <span class="cred-details">facility.manager@kletech.ac.in | FM@kletech2026</span>
+          </div>
+          <div class="cred-row" onclick="fillCreds('hod.cse@kletech.ac.in', 'HOD@kletech2026')">
+            <span class="cred-role">🎓 HOD (Computer Science):</span>
+            <span class="cred-details">hod.cse@kletech.ac.in | HOD@kletech2026</span>
+          </div>
+        </div>
+
+        <form onsubmit="handleLogin(event)">
+          <div class="input-group">
+            <label for="email">User Email Address</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="Enter institutional email"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="password">Account Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter password"
+              required
+            />
+          </div>
+
+          <button type="submit" id="submitBtn">SIGN IN</button>
+
+          <div id="alertBox" class="alert-msg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-store.js"></script>
+  <script>
+    // Quick autofill helper
+    function fillCreds(email, pwd) {
+      document.getElementById('email').value = email;
+      document.getElementById('password').value = pwd;
+    }
+
+    // Role-Based Authentication & Redirection to SEPARATE Pages
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const alertBox = document.getElementById('alertBox');
+      const submitBtn = document.getElementById('submitBtn');
+
+      alertBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = "AUTHENTICATING...";
+
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "SIGN IN";
+
+        // 1. Student Coordinator Login
+        if (email === "sc@kletech.ac.in" && (password === "SC@kletech2026" || password === "KLE@sc123")) {
+          sessionStorage.setItem('fms_user', JSON.stringify({ role: 'sc', name: 'Udayshankar (Student Coordinator)', email }));
+          alertBox.className = "alert-msg alert-success";
+          alertBox.innerText = "Login Successful! Redirecting to Student Coordinator Portal...";
+          alertBox.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = "student-coordinator.html";
+          }, 600);
+        }
+        // 2. Facility Manager Login
+        else if (email === "facility.manager@kletech.ac.in" && (password === "FM@kletech2026" || password === "Admin@1234")) {
+          sessionStorage.setItem('fms_user', JSON.stringify({ role: 'fm', name: 'Facility Manager (Central Campus)', email }));
+          alertBox.className = "alert-msg alert-success";
+          alertBox.innerText = "Login Successful! Redirecting to Facility Manager Portal...";
+          alertBox.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = "facility-manager.html";
+          }, 600);
+        }
+        // 3. Head of Department (HOD) Login
+        else if (email === "hod.cse@kletech.ac.in" && (password === "HOD@kletech2026" || password === "KLE@hod123")) {
+          sessionStorage.setItem('fms_user', JSON.stringify({ role: 'hod', name: 'Dr. HOD (Computer Science & Engg)', email }));
+          alertBox.className = "alert-msg alert-success";
+          alertBox.innerText = "Login Successful! Redirecting to HOD Portal...";
+          alertBox.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = "hod.html";
+          }, 600);
+        }
+        // Invalid
+        else {
+          alertBox.className = "alert-msg alert-error";
+          alertBox.innerText = "Invalid credentials. Please use the designated role login details shown above.";
+          alertBox.style.display = 'block';
+        }
+      }, 500);
+    }
+  </script>
+</body>
+</html>

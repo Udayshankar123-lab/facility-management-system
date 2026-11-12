@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Head of Department Portal - Campus Facility Scheduling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/pages/Dashboard.css">
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
+      <div class="brand-text">
+        <h2>Campus Facility Scheduling System</h2>
+        <p>Department Seminar Halls & Academic Governance</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div style="font-size:0.85rem; font-weight:700; color:#be123c; background:#fff1f2; padding:6px 14px; border-radius:20px; border:1px solid #fecdd3;">
+        🎓 Logged in as: <b>Department Head / Approver</b> (hod.cse@kletech.ac.in)
+      </div>
+      <button class="btn-logout" onclick="logout()">Logout ⎋</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD CONTAINER -->
+  <div class="dashboard-container">
+    <div class="dashboard-header" style="background: linear-gradient(135deg, #be123c 0%, #881337 100%);">
+      <div class="header-info">
+        <h1>Department Head Portal</h1>
+        <p>Department-Wise Seminar Halls — Single-Tier Academic Sign-Off & Event Approvals</p>
+      </div>
+      <div style="background: rgba(255,255,255,0.2); padding: 10px 18px; border-radius: 12px; font-weight: 700;">
+        Scope: Department Seminar Halls (FDPs, SDPs, Placements & Events)
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div>
+          <div class="stat-title">Pending HOD Decision</div>
+          <div class="stat-value" id="hodPendingCount">0</div>
+        </div>
+        <div class="metric-icon metric-amber">⏳</div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="stat-title">Confirmed Department Events</div>
+          <div class="stat-value" id="hodConfirmedCount">0</div>
+        </div>
+        <div class="metric-icon metric-green">🎓</div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="stat-title">Department Seminar Halls</div>
+          <div class="stat-value">6</div>
+        </div>
+        <div class="metric-icon metric-blue">🏛️</div>
+      </div>
+      <div class="metric-card">
+        <div>
+          <div class="stat-title">AV Coordination Dispatch</div>
+          <div class="stat-value" style="font-size:1.25rem; color:#7c3aed;">Dept Rep</div>
+        </div>
+        <div class="metric-icon metric-purple">🎧</div>
+      </div>
+    </div>
+
+    <!-- PENDING DEPARTMENT REQUESTS TABLE -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3><span>📥</span> Department Facility Requests Awaiting Academic Sign-Off</h3>
+        <span class="panel-badge" id="hodBadgeCount">Action Required</span>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Req ID</th>
+              <th>Event / Activity</th>
+              <th>Department Venue</th>
+              <th>Date & Slot</th>
+              <th>Attendees / Cap</th>
+              <th>Academic Sign-Off</th>
+            </tr>
+          </thead>
+          <tbody id="hodPendingTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEPARTMENT SEMINAR HALLS MASTER DIRECTORY -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3><span>🏛️</span> Department-Wise Seminar Halls (Capacities & Availability)</h3>
+        <span class="panel-badge">FDPs, SDPs & Placements Master</span>
+      </div>
+      <div class="schedule-grid">
+        <div class="venue-card">
+          <div class="venue-header">
+            <h4>BT Seminar Hall</h4>
+            <span class="badge badge-dept">Cap: 100</span>
+          </div>
+          <div class="venue-meta">Dept: <b>Biotechnology</b></div>
+          <div>
+            <span class="slot-pill slot-free">09:00 AM - 01:00 PM: Available for FDP / Workshop</span>
+            <span class="slot-pill slot-booked">02:00 PM - 05:00 PM: Reserved (FDP Session)</span>
+          </div>
+        </div>
+
+        <div class="venue-card">
+          <div class="venue-header">
+            <h4>SMSR Seminar Hall</h4>
+            <span class="badge badge-dept">Cap: 150</span>
+          </div>
+          <div class="venue-meta">Dept: <b>Management Studies (SMSR)</b></div>
+          <div>
+            <span class="slot-pill slot-booked">09:00 AM - 01:00 PM: Placement Pre-Talk</span>
+            <span class="slot-pill slot-free">02:00 PM - 05:00 PM: Open for Activity</span>
+          </div>
+        </div>
+
+        <div class="venue-card">
+          <div class="venue-header">
+            <h4>Mechanical Seminar Hall</h4>
+            <span class="badge badge-dept">Cap: 120</span>
+          </div>
+          <div class="venue-meta">Dept: <b>Mechanical Engineering</b></div>
+          <div>
+            <span class="slot-pill slot-free">09:00 AM - 01:00 PM: Available for Booking</span>
+            <span class="slot-pill slot-booked">02:00 PM - 05:00 PM: Department Colloquium</span>
+          </div>
+        </div>
+
+        <div class="venue-card">
+          <div class="venue-header">
+            <h4>Civil Seminar Hall</h4>
+            <span class="badge badge-dept">Cap: 80</span>
+          </div>
+          <div class="venue-meta">Dept: <b>Civil Engineering</b></div>
+          <div>
+            <span class="slot-pill slot-free">09:00 AM - 01:00 PM: Open for Technical Talks</span>
+            <span class="slot-pill slot-free">02:00 PM - 05:00 PM: Available</span>
+          </div>
+        </div>
+
+        <div class="venue-card">
+          <div class="venue-header">
+            <h4>Architecture Seminar Hall</h4>
+            <span class="badge badge-dept">Cap: 167</span>
+          </div>
+          <div class="venue-meta">Dept: <b>School of Architecture</b></div>
+          <div>
+            <span class="slot-pill slot-free">09:00 AM - 01:00 PM: Available</span>
+            <span class="slot-pill slot-booked">02:00 PM - 05:00 PM: Design Review Panel</span>
+          </div>
+        </div>
+
+        <div class="venue-card">
+          <div class="venue-header">
+            <h4>New E&C Seminar Hall</h4>
+            <span class="badge badge-dept">Cap: 220</span>
+          </div>
+          <div class="venue-meta">Dept: <b>Electronics & Communication</b></div>
+          <div>
+            <span class="slot-pill slot-free">09:00 AM - 01:00 PM: Available for Hackathon / SDP</span>
+            <span class="slot-pill slot-booked">02:00 PM - 05:00 PM: Embedded Lab Orientation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div id="modalDetails" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detTitle">Request Details</h3>
+        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer;">✕</button>
+      </div>
+      <div class="modal-body" id="detBody"></div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-details" onclick="closeModal('modalDetails')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-store.js"></script>
+  <script>
+    let requests = getStoredRequests();
+
+    function logout() {
+      sessionStorage.removeItem('fms_user');
+      window.location.href = "index.html";
+    }
+
+    function renderPage() {
+      requests = getStoredRequests();
+      const deptRequests = requests.filter(r => r.facilityType === 'Departmental');
+      const pendingHOD = deptRequests.filter(r => r.status === 'Under Review');
+
+      const tbody = document.getElementById('hodPendingTbody');
+      if (pendingHOD.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:26px;color:#64748b;">🎉 No pending department requests! All seminar halls are clear.</td></tr>`;
+      } else {
+        tbody.innerHTML = pendingHOD.map(r => `
+          <tr>
+            <td><b style="color:#be123c;">${r.id}</b></td>
+            <td><strong>${r.eventName}</strong><div style="font-size:0.78rem;color:#64748b;">By: ${r.requesterName}</div></td>
+            <td><span class="badge badge-dept">${r.facilityName}</span></td>
+            <td><div>📅 ${r.date}</div><div style="font-size:0.78rem;color:#64748b;">⏰ ${r.timeSlot}</div></td>
+            <td><b>${r.attendees}</b></td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-sm btn-approve" onclick="handleApprove('${r.id}')">✓ Approve (Final)</button>
+                <button class="btn-sm btn-reject" onclick="handleReject('${r.id}')">Reject</button>
+                <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('hodPendingCount').innerText = pendingHOD.length;
+      document.getElementById('hodConfirmedCount').innerText = deptRequests.filter(r => r.status === 'Confirmed').length;
+      document.getElementById('hodBadgeCount').innerText = `${pendingHOD.length} Action Required`;
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Confirmed') return 'badge-confirmed';
+      if (status === 'Rejected') return 'badge-rejected';
+      if (status === 'Pending C&M Head') return 'badge-forwarded';
+      return 'badge-pending';
+    }
+
+    function handleApprove(id) {
+      const r = requests.find(x => x.id === id);
+      if (confirm(`Grant final academic approval for ${id} (${r.eventName} at ${r.facilityName})? AV support coordination will be dispatched to the Department Representative.`)) {
+        r.status = "Confirmed";
+        r.currentStage = "Academic Approval Granted (Final)";
+        r.remarks = "Approved by HOD. AV support coordination dispatched to Department Representative.";
+        saveStoredRequests(requests);
+        alert(`Booking ${id} officially confirmed!`);
+        renderPage();
+      }
+    }
+
+    function handleReject(id) {
+      const reason = prompt("Enter academic refusal reason:", "Placement drive or scheduled curriculum session in progress.");
+      if (reason) {
+        const r = requests.find(x => x.id === id);
+        r.status = "Rejected";
+        r.currentStage = "Rejected by Head of Department";
+        r.remarks = `Rejected by HOD: ${reason}`;
+        saveStoredRequests(requests);
+        alert(`Request ${id} marked as Rejected.`);
+        renderPage();
+      }
+    }
+
+    function openDetails(id) {
+      const r = requests.find(x => x.id === id);
+      document.getElementById('detTitle').innerText = `Request Details – ${r.id}`;
+      document.getElementById('detBody').innerHTML = `
+        <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
+        <p style="margin-bottom:8px;"><strong>Department Venue:</strong> ${r.facilityName}</p>
+        <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
+        <p style="margin-bottom:8px;"><strong>Date & Slot:</strong> ${r.date} (${r.timeSlot})</p>
+        <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} participants</p>
+        <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose}</p>
+        <p style="margin-bottom:8px;"><strong>Stage:</strong> ${r.currentStage}</p>
+        <p style="margin-bottom:8px;"><strong>Status:</strong> <span class="badge ${getStatusBadge(r.status)}">${r.status}</span></p>
+        <p style="margin-bottom:8px;"><strong>Audit Notes:</strong> ${r.remarks || 'No remarks recorded'}</p>
+      `;
+      document.getElementById('modalDetails').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
