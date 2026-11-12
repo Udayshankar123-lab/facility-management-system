@@ -8,12 +8,44 @@
 ## 👥 Project Team Details
 * **Team No:** 8
 * **Theme No:** 1
-* **Faculty Guide:** Prof. Priyadarshini Kalwad
+* **Faculty Guide:** Dr. P. G. Sunitha Hiremath / Prof. Priyadarshini Kalwad
 * **Team Members:**
   1. Rakshita Patil
   2. Samarth Bellad
   3. Udayshankar Kusagur
   4. Vaishnavika Eresheemi
+
+---
+
+## 🌐 GitHub Repository & Team Collaboration
+
+* **Repository URL:** [https://github.com/Udayshankar123-lab/facility-management-system](https://github.com/Udayshankar123-lab/facility-management-system)
+* **Clone URL (HTTPS):**
+  ```bash
+  git clone https://github.com/Udayshankar123-lab/facility-management-system.git
+  ```
+
+### 👥 Team Contribution Guidelines
+1. **Clone the project:**
+   ```bash
+   git clone https://github.com/Udayshankar123-lab/facility-management-system.git
+   cd facility-management-system
+   ```
+2. **Create your feature branch before editing:**
+   ```bash
+   git checkout -b feature/<your-name>-<feature-description>
+   # Examples:
+   # git checkout -b feature/rakshita-hod-analytics
+   # git checkout -b feature/vaishnavika-validation
+   # git checkout -b feature/samarth-notifications
+   ```
+3. **Commit and push your work:**
+   ```bash
+   git add .
+   git commit -m "feat: add <description of change>"
+   git push origin feature/<your-name>-<feature-description>
+   ```
+4. **Open a Pull Request (PR)** on GitHub for code review before merging into `main`.
 
 ---
 
