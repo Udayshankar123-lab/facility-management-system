@@ -69,7 +69,10 @@ facility-management-system/
 ├── student-coordinator.html     # Dedicated Student Coordinator Page (Request booking, DSA conflict check)
 ├── facility-manager.html        # Dedicated Facility Manager Page (Centralised Tier-1 review & forward)
 ├── hod.html                     # Dedicated HOD Page (Departmental single-tier academic approval)
-├── shared-store.js              # Synchronized persistent database store (cross-page localStorage)
+├── shared-store.js              # Relational database store & DSA engine (Strictly matches ER Diagram)
+├── schema.sql                   # Official SQL DDL/DML Script (6 tables, foreign keys, and viva queries)
+├── ER_Diagram_Clean.png         # Clean Entity-Relationship Diagram (300 DPI)
+├── Relational_Schema_Diagram.png# Relational Table Mapping Diagram
 ├── preview.png                  # High-res UI preview of Login Screen
 ├── public/
 │   ├── kle2.jpeg                # Official KLE Tech logo

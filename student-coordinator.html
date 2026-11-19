@@ -850,12 +850,27 @@
       const timeDisplay = `${sDisplay} - ${eDisplay}`;
 
       const newId = `REQ-${Date.now().toString().slice(-4)}`;
+      const facId = selectedFacilityForBooking.Facility_ID || selectedFacilityForBooking.id || "FAC_01";
+      const submittedAt = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
       const newReq = {
+        // Official ER Attributes
+        Request_ID: newId,
+        User_ID: "USR_01",
+        Facility_ID: facId,
+        Booking_Date: date,
+        Start_Time: startTime,
+        End_Time: endTime,
+        Purpose: eventName,
+        Status: "Under Review",
+        Submitted_At: submittedAt,
+
+        // UI Compatibility
         id: newId,
         eventName,
         requesterName: "Udayshankar (Student Coordinator)",
-        facilityName: selectedFacilityForBooking.name,
-        facilityType: selectedFacilityForBooking.type,
+        facilityName: selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name,
+        facilityType: selectedFacilityForBooking.type || (selectedFacilityForBooking.Is_Centralized ? "Centralised" : "Departmental"),
         date,
         startTime,
         endTime,
@@ -864,7 +879,7 @@
         attendees,
         purpose,
         status: "Under Review",
-        currentStage: selectedFacilityForBooking.type === "Centralised" ? "Pending Facility Manager Review" : "Pending HOD Approval",
+        currentStage: selectedFacilityForBooking.type === "Centralised" || selectedFacilityForBooking.Is_Centralized ? "Pending Facility Manager Review" : "Pending HOD Approval",
         remarks: "Submitted via Time-Based Facility Booking Engine"
       };
 
