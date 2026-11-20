@@ -3,17 +3,28 @@
  * KLE Technological University, Hubballi - Department of CSE (Team 8)
  * 
  * RELATIONAL DATA STORE & LOGIC ENGINE
- * Structured strictly according to the Official ER Diagram:
- * 1. DEPARTMENT (Department_ID [PK], Department_Name)
- * 2. ROLE (Role_ID [PK], Role_Name)
+ * Structured strictly according to the Official Relational Schema Diagram:
+ * 1. ROLE (Role_ID [PK], Role_Name)
+ * 2. DEPARTMENT (Department_ID [PK], Department_Name)
  * 3. USER (User_ID [PK], Name, Email, Password, Department_ID [FK], Role_ID [FK])
- * 4. FACILITY (Facility_ID [PK], Facility_Name, Category, Capacity, Is_Centralized, Department_ID [FK])
- * 5. BOOKING_REQUEST (Request_ID [PK], User_ID [FK], Facility_ID [FK], Booking_Date, Start_Time, End_Time, Purpose, Status, Submitted_At)
- * 6. APPROVAL (Approval_ID [PK], Request_ID [FK], User_ID [FK], Approval_Date_Time, Decision)
+ * 4. FACILITY (Facility_ID [PK], Facility_Name, Capacity, Category, Is_Centralized, Manager_ID [FK], Department_ID [FK], Infocell_ID [FK])
+ * 5. BOOKING_REQUEST (Request_ID [PK], Booking_Date, Start_Time, End_Time, Purpose, Status, Submitted_At, User_ID [FK], Facility_ID [FK])
+ * 6. APPROVAL (Approval_ID [PK], Review_Date_Time, Decision, Request_ID [FK], Approver_ID [FK])
  */
 
 // ==========================================
-// 1. DEPARTMENT ENTITY
+// 1. ROLE ENTITY
+// ==========================================
+const OFFICIAL_ROLES = [
+  { Role_ID: "R_SC",     Role_Name: "Student Coordinator" },
+  { Role_ID: "R_FM",     Role_Name: "Facility Manager" },
+  { Role_ID: "R_HOD",    Role_Name: "Head of Department" },
+  { Role_ID: "R_AV",     Role_Name: "AV Support / InfoCell" },
+  { Role_ID: "R_ESTATE", Role_Name: "Estate Officer" }
+];
+
+// ==========================================
+// 2. DEPARTMENT ENTITY
 // ==========================================
 const OFFICIAL_DEPARTMENTS = [
   { Department_ID: "DEPT_CENTRAL", Department_Name: "Central Campus Administration" },
@@ -26,17 +37,6 @@ const OFFICIAL_DEPARTMENTS = [
   { Department_ID: "DEPT_CV",      Department_Name: "Civil Engineering" },
   { Department_ID: "DEPT_ESTATE",  Department_Name: "Estate Office & Infrastructure" },
   { Department_ID: "DEPT_ITCELL",  Department_Name: "InfoCell & Audio-Visual Support" }
-];
-
-// ==========================================
-// 2. ROLE ENTITY
-// ==========================================
-const OFFICIAL_ROLES = [
-  { Role_ID: "R_SC",     Role_Name: "Student Coordinator" },
-  { Role_ID: "R_FM",     Role_Name: "Facility Manager" },
-  { Role_ID: "R_HOD",    Role_Name: "Head of Department" },
-  { Role_ID: "R_AV",     Role_Name: "AV Support / InfoCell" },
-  { Role_ID: "R_ESTATE", Role_Name: "Estate Officer" }
 ];
 
 // ==========================================
@@ -108,11 +108,13 @@ const OFFICIAL_FACILITIES = [
   {
     Facility_ID: "FAC_01",
     Facility_Name: "KLE Tech Auditorium",
-    Category: "Auditorium",
     Capacity: 485,
+    Category: "Auditorium",
     Is_Centralized: true,
+    Manager_ID: "USR_05",
     Department_ID: "DEPT_CENTRAL",
-    // UI Compatibility
+    Infocell_ID: "USR_07",
+    // UI Compatibility Aliases
     id: "FAC_01",
     name: "KLE Tech Auditorium",
     type: "Centralised",
@@ -122,10 +124,12 @@ const OFFICIAL_FACILITIES = [
   {
     Facility_ID: "FAC_02",
     Facility_Name: "New E&C Seminar Hall",
-    Category: "Seminar Hall",
     Capacity: 220,
+    Category: "Seminar Hall",
     Is_Centralized: false,
+    Manager_ID: "USR_05",
     Department_ID: "DEPT_EC",
+    Infocell_ID: "USR_07",
     id: "FAC_02",
     name: "New E&C Seminar Hall",
     type: "Departmental",
@@ -135,10 +139,12 @@ const OFFICIAL_FACILITIES = [
   {
     Facility_ID: "FAC_03",
     Facility_Name: "Architecture Seminar Hall",
-    Category: "Seminar Hall",
     Capacity: 167,
+    Category: "Seminar Hall",
     Is_Centralized: false,
+    Manager_ID: "USR_05",
     Department_ID: "DEPT_ARCH",
+    Infocell_ID: "USR_07",
     id: "FAC_03",
     name: "Architecture Seminar Hall",
     type: "Departmental",
@@ -148,10 +154,12 @@ const OFFICIAL_FACILITIES = [
   {
     Facility_ID: "FAC_04",
     Facility_Name: "SMSR Seminar Hall",
-    Category: "Seminar Hall",
     Capacity: 150,
+    Category: "Seminar Hall",
     Is_Centralized: false,
+    Manager_ID: "USR_05",
     Department_ID: "DEPT_SMSR",
+    Infocell_ID: "USR_07",
     id: "FAC_04",
     name: "SMSR Seminar Hall",
     type: "Departmental",
@@ -161,10 +169,12 @@ const OFFICIAL_FACILITIES = [
   {
     Facility_ID: "FAC_05",
     Facility_Name: "Mechanical Seminar Hall",
-    Category: "Seminar Hall",
     Capacity: 120,
+    Category: "Seminar Hall",
     Is_Centralized: false,
+    Manager_ID: "USR_05",
     Department_ID: "DEPT_ME",
+    Infocell_ID: "USR_07",
     id: "FAC_05",
     name: "Mechanical Seminar Hall",
     type: "Departmental",
@@ -174,10 +184,12 @@ const OFFICIAL_FACILITIES = [
   {
     Facility_ID: "FAC_06",
     Facility_Name: "BT Seminar Hall",
-    Category: "Seminar Hall",
     Capacity: 100,
+    Category: "Seminar Hall",
     Is_Centralized: false,
+    Manager_ID: "USR_05",
     Department_ID: "DEPT_BT",
+    Infocell_ID: "USR_07",
     id: "FAC_06",
     name: "BT Seminar Hall",
     type: "Departmental",
@@ -187,10 +199,12 @@ const OFFICIAL_FACILITIES = [
   {
     Facility_ID: "FAC_07",
     Facility_Name: "Civil Seminar Hall",
-    Category: "Seminar Hall",
     Capacity: 80,
+    Category: "Seminar Hall",
     Is_Centralized: false,
+    Manager_ID: "USR_05",
     Department_ID: "DEPT_CV",
+    Infocell_ID: "USR_07",
     id: "FAC_07",
     name: "Civil Seminar Hall",
     type: "Departmental",
@@ -207,15 +221,15 @@ const OFFICIAL_VENUES = OFFICIAL_FACILITIES;
 const OFFICIAL_BOOKING_REQUESTS = [
   {
     Request_ID: "REQ-101",
-    User_ID: "USR_01",
-    Facility_ID: "FAC_01",
     Booking_Date: "2026-11-15",
     Start_Time: "09:00",
     End_Time: "13:00",
     Purpose: "Annual Alumni Convention & Excellence Awards",
     Status: "Confirmed",
     Submitted_At: "2026-11-01 10:30:00",
-    // UI Compatibility
+    User_ID: "USR_01",
+    Facility_ID: "FAC_01",
+    // UI Compatibility Aliases
     id: "REQ-101",
     eventName: "Annual Alumni Convention & Excellence Awards",
     requesterName: "Dr. Registrar Office",
@@ -234,14 +248,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-102",
-    User_ID: "USR_04",
-    Facility_ID: "FAC_01",
     Booking_Date: "2026-11-22",
     Start_Time: "17:30",
     End_Time: "20:30",
     Purpose: "University Foundation Day Cultural Evening",
     Status: "Confirmed",
     Submitted_At: "2026-11-03 14:15:00",
+    User_ID: "USR_04",
+    Facility_ID: "FAC_01",
     id: "REQ-102",
     eventName: "University Foundation Day Cultural Evening",
     requesterName: "Cultural Activity Committee",
@@ -260,14 +274,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-103",
-    User_ID: "USR_01",
-    Facility_ID: "FAC_01",
     Booking_Date: "2026-11-20",
     Start_Time: "09:30",
     End_Time: "13:00",
     Purpose: "National Technical Symposium 2026",
     Status: "Confirmed",
     Submitted_At: "2026-11-05 09:20:00",
+    User_ID: "USR_01",
+    Facility_ID: "FAC_01",
     id: "REQ-103",
     eventName: "National Technical Symposium 2026",
     requesterName: "Udayshankar (Student Coordinator)",
@@ -286,14 +300,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-104",
-    User_ID: "USR_03",
-    Facility_ID: "FAC_06",
     Booking_Date: "2026-11-22",
     Start_Time: "09:00",
     End_Time: "13:00",
     Purpose: "FDP on Bio-Process & Industrial Biotechnology",
     Status: "Confirmed",
     Submitted_At: "2026-11-06 11:00:00",
+    User_ID: "USR_03",
+    Facility_ID: "FAC_06",
     id: "REQ-104",
     eventName: "FDP on Bio-Process & Industrial Biotechnology",
     requesterName: "Vaishnavika Eresheemi (Student Coordinator)",
@@ -312,14 +326,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-105",
-    User_ID: "USR_04",
-    Facility_ID: "FAC_04",
     Booking_Date: "2026-11-16",
     Start_Time: "14:00",
     End_Time: "17:00",
     Purpose: "Corporate Leadership Talk & Placement Orientation",
     Status: "Confirmed",
     Submitted_At: "2026-11-07 16:30:00",
+    User_ID: "USR_04",
+    Facility_ID: "FAC_04",
     id: "REQ-105",
     eventName: "Corporate Leadership Talk & Placement Orientation",
     requesterName: "Samarth Bellad (Student Coordinator)",
@@ -338,14 +352,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-106",
-    User_ID: "USR_01",
-    Facility_ID: "FAC_05",
     Booking_Date: "2026-11-19",
     Start_Time: "09:00",
     End_Time: "13:00",
     Purpose: "SDP on Automotive CAD/CAM Simulation",
     Status: "Confirmed",
     Submitted_At: "2026-11-08 10:00:00",
+    User_ID: "USR_01",
+    Facility_ID: "FAC_05",
     id: "REQ-106",
     eventName: "SDP on Automotive CAD/CAM Simulation",
     requesterName: "Mechanical Student Council",
@@ -364,14 +378,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-107",
-    User_ID: "USR_02",
-    Facility_ID: "FAC_07",
     Booking_Date: "2026-11-17",
     Start_Time: "14:00",
     End_Time: "17:00",
     Purpose: "Smart Infrastructure & GIS Workshop",
     Status: "Confirmed",
     Submitted_At: "2026-11-09 13:45:00",
+    User_ID: "USR_02",
+    Facility_ID: "FAC_07",
     id: "REQ-107",
     eventName: "Smart Infrastructure & GIS Workshop",
     requesterName: "Civil Engineering Forum",
@@ -390,14 +404,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-108",
-    User_ID: "USR_02",
-    Facility_ID: "FAC_03",
     Booking_Date: "2026-11-21",
     Start_Time: "09:00",
     End_Time: "13:00",
     Purpose: "National Architecture Design Thesis Jury",
     Status: "Confirmed",
     Submitted_At: "2026-11-10 15:00:00",
+    User_ID: "USR_02",
+    Facility_ID: "FAC_03",
     id: "REQ-108",
     eventName: "National Architecture Design Thesis Jury",
     requesterName: "Dept of Architecture",
@@ -416,14 +430,14 @@ const OFFICIAL_BOOKING_REQUESTS = [
   },
   {
     Request_ID: "REQ-109",
-    User_ID: "USR_02",
-    Facility_ID: "FAC_02",
     Booking_Date: "2026-11-18",
     Start_Time: "09:00",
     End_Time: "13:00",
     Purpose: "VLSI Design & Semiconductor Placement Drive",
     Status: "Confirmed",
     Submitted_At: "2026-11-10 17:30:00",
+    User_ID: "USR_02",
+    Facility_ID: "FAC_02",
     id: "REQ-109",
     eventName: "VLSI Design & Semiconductor Placement Drive",
     requesterName: "Rakshita Patil (Student Coordinator)",
@@ -450,66 +464,84 @@ const OFFICIAL_SEED_REQUESTS = OFFICIAL_BOOKING_REQUESTS;
 const OFFICIAL_APPROVALS = [
   {
     Approval_ID: "APP_101",
+    Review_Date_Time: "2026-11-02 11:30:00",
+    Decision: "Approved",
     Request_ID: "REQ-101",
+    Approver_ID: "USR_05",
     User_ID: "USR_05",
-    Approval_Date_Time: "2026-11-02 11:30:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-02 11:30:00"
   },
   {
     Approval_ID: "APP_102",
+    Review_Date_Time: "2026-11-04 15:45:00",
+    Decision: "Approved",
     Request_ID: "REQ-102",
+    Approver_ID: "USR_05",
     User_ID: "USR_05",
-    Approval_Date_Time: "2026-11-04 15:45:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-04 15:45:00"
   },
   {
     Approval_ID: "APP_103",
+    Review_Date_Time: "2026-11-06 14:20:00",
+    Decision: "Approved",
     Request_ID: "REQ-103",
+    Approver_ID: "USR_05",
     User_ID: "USR_05",
-    Approval_Date_Time: "2026-11-06 14:20:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-06 14:20:00"
   },
   {
     Approval_ID: "APP_104",
+    Review_Date_Time: "2026-11-07 10:15:00",
+    Decision: "Approved",
     Request_ID: "REQ-104",
+    Approver_ID: "USR_06",
     User_ID: "USR_06",
-    Approval_Date_Time: "2026-11-07 10:15:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-07 10:15:00"
   },
   {
     Approval_ID: "APP_105",
+    Review_Date_Time: "2026-11-08 16:00:00",
+    Decision: "Approved",
     Request_ID: "REQ-105",
+    Approver_ID: "USR_06",
     User_ID: "USR_06",
-    Approval_Date_Time: "2026-11-08 16:00:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-08 16:00:00"
   },
   {
     Approval_ID: "APP_106",
+    Review_Date_Time: "2026-11-09 11:30:00",
+    Decision: "Approved",
     Request_ID: "REQ-106",
+    Approver_ID: "USR_06",
     User_ID: "USR_06",
-    Approval_Date_Time: "2026-11-09 11:30:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-09 11:30:00"
   },
   {
     Approval_ID: "APP_107",
+    Review_Date_Time: "2026-11-10 09:30:00",
+    Decision: "Approved",
     Request_ID: "REQ-107",
+    Approver_ID: "USR_06",
     User_ID: "USR_06",
-    Approval_Date_Time: "2026-11-10 09:30:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-10 09:30:00"
   },
   {
     Approval_ID: "APP_108",
+    Review_Date_Time: "2026-11-11 10:00:00",
+    Decision: "Approved",
     Request_ID: "REQ-108",
+    Approver_ID: "USR_06",
     User_ID: "USR_06",
-    Approval_Date_Time: "2026-11-11 10:00:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-11 10:00:00"
   },
   {
     Approval_ID: "APP_109",
+    Review_Date_Time: "2026-11-11 12:00:00",
+    Decision: "Approved",
     Request_ID: "REQ-109",
+    Approver_ID: "USR_06",
     User_ID: "USR_06",
-    Approval_Date_Time: "2026-11-11 12:00:00",
-    Decision: "Approved"
+    Approval_Date_Time: "2026-11-11 12:00:00"
   }
 ];
 
@@ -517,7 +549,6 @@ const OFFICIAL_APPROVALS = [
 // DSA ALGORITHMS & TIME HELPERS
 // ==========================================
 
-// Helper: Convert time string ("HH:MM", "HH:MM AM/PM") to total minutes from 00:00
 function timeStringToMinutes(str) {
   if (!str) return 0;
   str = str.trim().toUpperCase();
@@ -537,7 +568,6 @@ function timeStringToMinutes(str) {
   return h * 60 + m;
 }
 
-// Helper: Convert minutes from midnight to readable 12-hour format ("01:30 PM")
 function minutesToDisplayTime(min) {
   const h24 = Math.floor(min / 60) % 24;
   const m = min % 60;
@@ -548,7 +578,7 @@ function minutesToDisplayTime(min) {
   return `${hh}:${mm} ${suffix}`;
 }
 
-// DSA Engine: Check if two time intervals overlap on the same date: max(sA, sB) < min(eA, eB)
+// DSA Engine: Check if two time intervals overlap: max(sA, sB) < min(eA, eB)
 function checkIntervalOverlap(startA, endA, startB, endB) {
   const sA = timeStringToMinutes(startA);
   const eA = timeStringToMinutes(endA);
@@ -610,7 +640,7 @@ function getStoredRequests() {
   try {
     const parsed = JSON.parse(data);
     return parsed.map(r => {
-      // Ensure all ER fields exist
+      // Ensure all exact Schema Diagram fields exist
       if (!r.Request_ID) r.Request_ID = r.id;
       if (!r.Booking_Date) r.Booking_Date = r.date;
       if (!r.Start_Time) r.Start_Time = r.startTime;
@@ -642,7 +672,6 @@ function getStoredRequests() {
 }
 
 function saveStoredRequests(reqs) {
-  // Synchronize ER attributes and UI attributes
   const normalized = reqs.map(r => {
     const reqId = r.Request_ID || r.id || `REQ-${Date.now().toString().slice(-4)}`;
     const bDate = r.Booking_Date || r.date;
@@ -659,16 +688,16 @@ function saveStoredRequests(reqs) {
     }
 
     return {
-      // 1. Exact ER Attributes
+      // 1. Exact Schema Diagram Attributes
       Request_ID: reqId,
-      User_ID: r.User_ID || "USR_01",
-      Facility_ID: facId,
       Booking_Date: bDate,
       Start_Time: sTime,
       End_Time: eTime,
       Purpose: purp,
       Status: stat,
       Submitted_At: subAt,
+      User_ID: r.User_ID || "USR_01",
+      Facility_ID: facId,
 
       // 2. UI Compatibility Aliases
       id: reqId,
@@ -692,11 +721,10 @@ function saveStoredRequests(reqs) {
   localStorage.setItem('fms_booking_requests_v5', JSON.stringify(normalized));
   localStorage.setItem('fms_requests_v4', JSON.stringify(normalized));
 
-  // Auto-record in APPROVAL entity if decision was made
   recordApprovalAudit(normalized);
 }
 
-// Audit logger that records entries into the APPROVAL entity
+// Audit logger that records entries into the APPROVAL entity (Approver_ID & Review_Date_Time)
 function recordApprovalAudit(requests) {
   const approvals = getStoredApprovals();
   let modified = false;
@@ -705,12 +733,17 @@ function recordApprovalAudit(requests) {
     if (r.Status === "Confirmed" || r.Status === "Pending C&M Head" || r.Status === "Rejected") {
       const existing = approvals.find(a => a.Request_ID === r.Request_ID && a.Decision === r.Status);
       if (!existing) {
+        const approverId = r.Status === "Pending C&M Head" ? "USR_05" : "USR_06";
+        const ts = new Date().toISOString().replace('T', ' ').substring(0, 19);
         approvals.push({
           Approval_ID: `APP_${Date.now().toString().slice(-4)}_${Math.floor(Math.random() * 100)}`,
+          Review_Date_Time: ts,
+          Decision: r.Status,
           Request_ID: r.Request_ID,
-          User_ID: r.Status === "Pending C&M Head" ? "USR_05" : "USR_06",
-          Approval_Date_Time: new Date().toISOString().replace('T', ' ').substring(0, 19),
-          Decision: r.Status
+          Approver_ID: approverId,
+          // Compatibility aliases
+          User_ID: approverId,
+          Approval_Date_Time: ts
         });
         modified = true;
       }
