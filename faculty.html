@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Authorized Faculty Portal - Campus Facility Scheduling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/pages/Dashboard.css">
+  <style>
+    /* ── KLE CRIMSON & GOLD THEME ── */
+    :root {
+      --kle-crimson: #8B1528;
+      --kle-dark-crimson: #450301;
+      --kle-gold: #fca311;
+      --kle-gold-hover: #ffb703;
+      --faculty-blue: #1e40af;
+      --faculty-blue-light: #eff6ff;
+    }
+
+    /* TOP NAVBAR BRANDING */
+    .brand-text h2 {
+      color: var(--kle-crimson) !important;
+    }
+
+    .role-badge-faculty {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+
+    /* TAB SWITCHER PILLS */
+    .role-switcher-pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 5px;
+      display: inline-flex;
+      gap: 6px;
+    }
+    .role-switcher-pill .role-tab {
+      padding: 8px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #475569;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-switcher-pill .role-tab:hover {
+      color: var(--kle-crimson);
+      background: #ffffff;
+    }
+    .role-switcher-pill .role-tab.active {
+      background: var(--kle-crimson) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(139, 21, 40, 0.35) !important;
+    }
+
+    /* HERO HEADER BANNER */
+    .dashboard-header {
+      background: linear-gradient(135deg, #8B1528 0%, #450301 100%) !important;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(139, 21, 40, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .dashboard-header::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(252, 163, 17, 0.2) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .header-info h1 {
+      color: #ffffff !important;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .header-info p {
+      color: #fca311 !important;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .btn-header-gold {
+      background: #fca311 !important;
+      color: #1e0201 !important;
+      font-weight: 800 !important;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(252, 163, 17, 0.35);
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+    .btn-header-gold:hover {
+      background: #ffb703 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(252, 163, 17, 0.5);
+    }
+
+    /* CATALOG CARDS */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .catalog-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .catalog-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--kle-crimson);
+    }
+
+    /* FORM & AVAILABILITY WIZARD */
+    .wizard-container {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+    }
+    @media (max-width: 992px) {
+      .wizard-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    .form-panel {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .availability-panel {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .form-section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    /* BADGES */
+    .badge-academic {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+    }
+    .badge-central {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .badge-dept {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* PRINTABLE SANCTION ORDER SLIP */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #sanctionModal, #sanctionModal * {
+        visibility: visible;
+      }
+      #sanctionModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff;
+        box-shadow: none;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP APP NAVBAR -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="public/kle2.jpeg" alt="KLE Tech Logo" class="brand-logo" />
+      <div class="brand-text">
+        <h2>KLE Technological University</h2>
+        <p>Campus Facility Scheduling &amp; Coordination System</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="role-badge-faculty">
+        <span>👨‍🏫</span>
+        <span id="facultyNavName">Prof. Anitha Naragund</span>
+        <span style="opacity:0.75;">|</span>
+        <span style="font-weight:600; font-size:0.75rem;">Authorized Faculty</span>
+      </div>
+
+      <button class="btn-logout" onclick="logout()" title="Sign Out">
+        🚪 Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="dashboard-container">
+
+    <!-- HERO HEADER -->
+    <div class="dashboard-header">
+      <div class="header-info">
+        <h1>Authorized Faculty Portal</h1>
+        <p>Academic Requisition &amp; Priority Campus Facility Scheduling</p>
+      </div>
+      <button class="btn-header-gold" onclick="switchTab('request')">
+        ⚡ New Academic Requisition
+      </button>
+    </div>
+
+    <!-- KPI STATS SUMMARY -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#eff6ff; color:#1d4ed8;">📚</div>
+        <div class="stat-content">
+          <div class="stat-val" id="kpiTotal">0</div>
+          <div class="stat-lbl">My Academic Requisitions</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f0fdf4; color:#166534;">✅</div>
+        <div class="stat-content">
+          <div class="stat-val" id="kpiConfirmed">0</div>
+          <div class="stat-lbl">Confirmed &amp; Sanctioned</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fffbeb; color:#b45309;">⏳</div>
+        <div class="stat-content">
+          <div class="stat-val" id="kpiPending">0</div>
+          <div class="stat-lbl">Under Governance Review</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#faf5ff; color:#7e22ce;">🎧</div>
+        <div class="stat-content">
+          <div class="stat-val" id="kpiAV">0</div>
+          <div class="stat-lbl">InfoCell AV Cleared</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB CONTROLS -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin: 24px 0 16px 0; flex-wrap:wrap; gap:12px;">
+      <div class="role-switcher-pill">
+        <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
+          🏛️ Facilities Catalog (9 Venues)
+        </button>
+        <button id="btnTabRequest" class="role-tab" onclick="switchTab('request')">
+          ⚡ Academic Requisition Wizard
+        </button>
+        <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
+          📋 My Requisitions &amp; Sanctions
+        </button>
+      </div>
+
+      <div style="font-size:0.82rem; color:#64748b; font-weight:600;">
+        Faculty Priority: <span class="badge badge-academic">High (Academic Exemption)</span>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: FACILITIES CATALOG (9 VENUES)       -->
+    <!-- ========================================== -->
+    <section id="viewCatalog" class="tab-view active">
+      <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.3rem; font-weight:800; color:#0f172a;">Campus Facilities Directory</h2>
+          <p style="font-size:0.85rem; color:#64748b;">All 9 university auditoriums, departmental seminar halls, and research labs</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="filter-pill active" onclick="filterCatalog('ALL', this)">All (9)</button>
+          <button class="filter-pill" onclick="filterCatalog('CENTRAL', this)">Centralised Auditoriums (4)</button>
+          <button class="filter-pill" onclick="filterCatalog('DEPT', this)">Departmental Venues (5)</button>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: ACADEMIC REQUISITION WIZARD         -->
+    <!-- ========================================== -->
+    <section id="viewRequest" class="tab-view" style="display:none;">
+      <div class="wizard-container">
+        
+        <!-- LEFT: REQUISITION FORM -->
+        <div class="form-panel">
+          <div class="form-section-title">
+            <span>📝</span> 1. Academic Event &amp; Timing Details
+          </div>
+
+          <form id="facultyBookingForm" onsubmit="handleFacultySubmit(event)">
+            
+            <div class="form-group" style="margin-bottom:14px;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                ACADEMIC ACTIVITY TITLE *
+              </label>
+              <input
+                type="text"
+                id="reqEventName"
+                class="form-control"
+                placeholder="e.g. AICTE-ATAL 2-Week FDP on Deep Learning & Edge AI"
+                required
+                style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.88rem; font-weight:600;"
+              />
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:14px;">
+              <div class="form-group">
+                <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                  NATURE OF ACTIVITY *
+                </label>
+                <select id="reqActivityType" class="form-control" style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.85rem; font-weight:600;" required>
+                  <option value="FDP (Faculty Development Program)">FDP (Faculty Development Program)</option>
+                  <option value="SDP (Student Development Program)">SDP (Student Development Program)</option>
+                  <option value="International / National Conference">International / National Conference</option>
+                  <option value="Research Colloquium / Expert Talk">Research Colloquium / Expert Talk</option>
+                  <option value="Ph.D. Doctoral Defense / Viva Voce">Ph.D. Doctoral Defense / Viva Voce</option>
+                  <option value="BOS / Academic Senate Meeting">BOS / Academic Senate Meeting</option>
+                  <option value="Industry-Academia Workshop">Industry-Academia Workshop</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                  SPONSORING / FUNDING BODY
+                </label>
+                <select id="reqFundingAgency" class="form-control" style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.85rem; font-weight:600;">
+                  <option value="AICTE-ATAL Sponsored">AICTE-ATAL Sponsored</option>
+                  <option value="DST-SERB Research Grant">DST-SERB Research Grant</option>
+                  <option value="TEQIP-III Supported">TEQIP-III Supported</option>
+                  <option value="University Institutional Grant">University Institutional Grant</option>
+                  <option value="Industry Partner Collaborative">Industry Partner Collaborative</option>
+                  <option value="Self-Financed Academic Event">Self-Financed Academic Event</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:14px;">
+              <div class="form-group">
+                <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                  EVENT DATE *
+                </label>
+                <input
+                  type="date"
+                  id="reqDate"
+                  class="form-control"
+                  required
+                  style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.88rem; font-weight:600;"
+                  onchange="triggerAvailabilityEvaluation()"
+                />
+              </div>
+
+              <div class="form-group">
+                <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                  EXPECTED PARTICIPANTS *
+                </label>
+                <input
+                  type="number"
+                  id="reqAttendees"
+                  class="form-control"
+                  placeholder="e.g. 100"
+                  min="1"
+                  required
+                  style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.88rem; font-weight:600;"
+                  oninput="triggerAvailabilityEvaluation()"
+                />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:14px;">
+              <div class="form-group">
+                <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                  START TIME *
+                </label>
+                <input
+                  type="text"
+                  id="reqStartTime"
+                  class="form-control"
+                  placeholder="e.g. 10:00 AM"
+                  required
+                  style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.88rem; font-weight:600;"
+                  onchange="triggerAvailabilityEvaluation()"
+                />
+              </div>
+
+              <div class="form-group">
+                <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                  END TIME *
+                </label>
+                <input
+                  type="text"
+                  id="reqEndTime"
+                  class="form-control"
+                  placeholder="e.g. 01:30 PM"
+                  required
+                  style="width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.88rem; font-weight:600;"
+                  onchange="triggerAvailabilityEvaluation()"
+                />
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:16px;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                AUDIO-VISUAL &amp; INFOCELL CLEARANCE REQUIREMENTS
+              </label>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; font-size:0.82rem; font-weight:600; color:#475569; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+                <label><input type="checkbox" id="chkProjector" checked> 4K Projector / LED Wall</label>
+                <label><input type="checkbox" id="chkMics" checked> Collar + Handheld Mics</label>
+                <label><input type="checkbox" id="chkAudio" checked> Podium Sound &amp; HDMI</label>
+                <label><input type="checkbox" id="chkStream"> YouTube Live Stream</label>
+              </div>
+            </div>
+
+            <!-- CHOSEN FACILITY BANNER -->
+            <div id="chosenFacilityBanner" style="display:none; background:#ecfdf5; border:1.5px solid #10b981; border-radius:12px; padding:12px 14px; margin-bottom:16px;">
+              <div style="font-size:0.78rem; font-weight:700; color:#065f46; text-transform:uppercase;">Selected Facility For Requisition:</div>
+              <div id="chosenFacilityName" style="font-size:1.05rem; font-weight:800; color:#047857; margin-top:2px;">KLE Tech Auditorium</div>
+              <div id="chosenFacilityDetails" style="font-size:0.8rem; color:#065f46; margin-top:2px;">Capacity: 485 | Centralised Facility</div>
+            </div>
+
+            <button type="submit" id="btnSubmitRequisition" class="btn-header-gold" style="width:100%; padding:14px; font-size:0.95rem; border-radius:12px;">
+              🚀 SUBMIT ACADEMIC REQUISITION
+            </button>
+          </form>
+        </div>
+
+        <!-- RIGHT: LIVE REAL-TIME AVAILABILITY ANALYSIS -->
+        <div class="availability-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div class="form-section-title" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
+              <span>⚡</span> 2. Live Availability &amp; Capacity Engine
+            </div>
+            <span class="badge" style="background:#fef3c7; color:#92400e; font-weight:700;">Real-Time Evaluator</span>
+          </div>
+
+          <p id="evalSummaryText" style="font-size:0.82rem; color:#64748b; margin-bottom:14px;">
+            Evaluating 9 campus facilities for specified interval...
+          </p>
+
+          <div id="evalResultsContainer" style="display:flex; flex-direction:column; gap:12px; max-height:550px; overflow-y:auto; padding-right:4px;">
+            <!-- Rendered by live evaluator -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: MY REQUISITIONS & SANCTIONS         -->
+    <!-- ========================================== -->
+    <section id="viewHistory" class="tab-view" style="display:none;">
+      <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:16px; padding:22px; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="font-size:1.25rem; font-weight:800; color:#0f172a;">Academic Requisitions &amp; Sanctions History</h2>
+            <p style="font-size:0.82rem; color:#64748b;">Track institutional governance approvals, C&amp;M Head sanctions, and print sanction orders</p>
+          </div>
+          
+          <div style="display:flex; gap:8px;">
+            <button class="filter-pill active" onclick="filterHistory('ALL', this)">All</button>
+            <button class="filter-pill" onclick="filterHistory('Confirmed', this)">Confirmed</button>
+            <button class="filter-pill" onclick="filterHistory('Pending', this)">Pending</button>
+            <button class="filter-pill" onclick="filterHistory('AV Notified', this)">AV Cleared</button>
+          </div>
+        </div>
+
+        <div class="table-container" style="overflow-x:auto;">
+          <table class="data-table" style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+            <thead>
+              <tr style="background:#f8fafc; border-bottom:2px solid #e2e8f0; text-align:left; color:#475569;">
+                <th style="padding:10px 14px;">Requisition ID</th>
+                <th style="padding:10px 14px;">Academic Activity</th>
+                <th style="padding:10px 14px;">Allotted Venue</th>
+                <th style="padding:10px 14px;">Date &amp; Time</th>
+                <th style="padding:10px 14px;">Attendees</th>
+                <th style="padding:10px 14px;">Priority</th>
+                <th style="padding:10px 14px;">Status</th>
+                <th style="padding:10px 14px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- DETAILS & AUDIT TRAIL MODAL -->
+  <div id="detailsModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:#ffffff; border-radius:18px; max-width:580px; width:92%; padding:26px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 id="detModalTitle" style="font-size:1.15rem; font-weight:800; color:#0f172a;">Requisition Details</h3>
+        <button onclick="closeDetailsModal()" style="border:none; background:none; font-size:1.2rem; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <div id="detModalBody" style="font-size:0.88rem; color:#334155; line-height:1.6;">
+        <!-- Body populated dynamically -->
+      </div>
+      <div style="text-align:right; margin-top:20px;">
+        <button onclick="closeDetailsModal()" style="padding:8px 18px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:700; cursor:pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE ACADEMIC SANCTION ORDER SLIP MODAL -->
+  <div id="sanctionModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:1000; align-items:center; justify-content:center; overflow-y:auto; padding:20px;">
+    <div style="background:#ffffff; border-radius:16px; max-width:680px; width:100%; padding:32px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); border:2px solid #e2e8f0; position:relative;">
+      
+      <!-- KLE UNIVERSITY FORMAL HEADER -->
+      <div style="display:flex; align-items:center; gap:16px; border-bottom:2px solid #8B1528; padding-bottom:14px; margin-bottom:18px;">
+        <img src="public/kle2.jpeg" alt="KLE Logo" style="height:60px; border-radius:8px;" />
+        <div>
+          <h2 style="font-size:1.25rem; font-weight:900; color:#8B1528; margin:0; text-transform:uppercase; letter-spacing:0.02em;">
+            KLE TECHNOLOGICAL UNIVERSITY, HUBBALLI
+          </h2>
+          <div style="font-size:0.85rem; font-weight:700; color:#1e293b; margin-top:2px;">
+            ACADEMIC FACILITY SANCTION ORDER &amp; REQUISITION SLIP
+          </div>
+          <div style="font-size:0.75rem; color:#64748b;">
+            Ref: KLE-TECH/ACAD-FMS/2026/SANCTION &bull; Gate 3 Verified System
+          </div>
+        </div>
+      </div>
+
+      <div id="sanctionSlipContent" style="font-size:0.88rem; color:#1e293b; line-height:1.7;">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- FOOTER ACTIONS -->
+      <div class="no-print" style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px; border-top:1px solid #e2e8f0; padding-top:16px;">
+        <button onclick="window.print()" style="padding:10px 20px; background:#8B1528; color:#ffffff; font-weight:800; border:none; border-radius:10px; cursor:pointer;">
+          🖨️ Print Sanction Order
+        </button>
+        <button onclick="closeSanctionModal()" style="padding:10px 18px; background:#f1f5f9; color:#475569; font-weight:700; border:1px solid #cbd5e1; border-radius:10px; cursor:pointer;">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-store.js"></script>
+  <script>
+    // --- SESSION & USER VALIDATION ---
+    let currentUser = JSON.parse(sessionStorage.getItem('fms_user'));
+    if (!currentUser || currentUser.role !== 'faculty') {
+      // Default to Authorized Faculty if accessed directly
+      currentUser = {
+        role: 'faculty',
+        name: 'Prof. Anitha Naragund (Faculty CSE)',
+        email: 'faculty@kletech.ac.in',
+        dept: 'DEPT_CSE'
+      };
+      sessionStorage.setItem('fms_user', JSON.stringify(currentUser));
+    }
+    document.getElementById('facultyNavName').innerText = currentUser.name.split('(')[0].trim();
+
+    // Default form values
+    document.getElementById('reqDate').value = '2026-12-22';
+    document.getElementById('reqStartTime').value = '10:00 AM';
+    document.getElementById('reqEndTime').value = '01:30 PM';
+    document.getElementById('reqAttendees').value = '100';
+
+    let selectedFacilityForBooking = null;
+
+    // --- LOGOUT ---
+    function logout() {
+      sessionStorage.removeItem('fms_user');
+      window.location.href = 'index.html';
+    }
+
+    // --- TAB SWITCHER ---
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(v => v.style.display = 'none');
+      document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+
+      if (tabName === 'catalog') {
+        document.getElementById('viewCatalog').style.display = 'block';
+        document.getElementById('btnTabCatalog').classList.add('active');
+        renderCatalog('ALL');
+      } else if (tabName === 'request') {
+        document.getElementById('viewRequest').style.display = 'block';
+        document.getElementById('btnTabRequest').classList.add('active');
+        triggerAvailabilityEvaluation();
+      } else if (tabName === 'history') {
+        document.getElementById('viewHistory').style.display = 'block';
+        document.getElementById('btnTabHistory').classList.add('active');
+        renderHistory('ALL');
+      }
+    }
+
+    // --- KPI METRICS CALCULATION ---
+    function updateKPIs() {
+      const requests = getStoredRequests();
+      const myReqs = requests.filter(r => r.isFaculty || r.requesterName.includes('Faculty') || r.User_ID === 'USR_20' || r.User_ID === 'USR_01');
+
+      document.getElementById('kpiTotal').innerText = myReqs.length;
+      document.getElementById('kpiConfirmed').innerText = myReqs.filter(r => r.status === 'Confirmed' || r.status === 'AV Notified').length;
+      document.getElementById('kpiPending').innerText = myReqs.filter(r => r.status === 'Under Review' || r.status === 'Pending C&M Head').length;
+      document.getElementById('kpiAV').innerText = myReqs.filter(r => r.status === 'AV Notified').length;
+    }
+
+    // --- TAB 1: CATALOG RENDERING ---
+    function renderCatalog(filter) {
+      const grid = document.getElementById('catalogGrid');
+      const facilities = getStoredFacilities();
+      grid.innerHTML = '';
+
+      const filtered = facilities.filter(f => {
+        if (filter === 'ALL') return true;
+        if (filter === 'CENTRAL') return f.Is_Centralized || f.Category === 'Auditorium';
+        if (filter === 'DEPT') return !f.Is_Centralized && f.Category !== 'Auditorium';
+        return true;
+      });
+
+      filtered.forEach(f => {
+        const isCentral = f.Is_Centralized || f.Category === 'Auditorium';
+        const card = document.createElement('div');
+        card.className = 'catalog-card';
+        card.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+              <h3 style="font-size:1.1rem; font-weight:800; color:#0f172a; margin:0;">${f.Facility_Name || f.name}</h3>
+              <span class="badge ${isCentral ? 'badge-central' : 'badge-dept'}" style="font-size:0.72rem;">
+                ${isCentral ? '🏛️ Centralised' : '🎓 Departmental'}
+              </span>
+            </div>
+            
+            <div style="font-size:0.83rem; color:#64748b; margin-bottom:12px;">
+              ${f.Department_ID === 'DEPT_CENTRAL' ? 'Central University Administration' : (f.Department_Name || f.Department_ID)}
+            </div>
+
+            <div style="display:flex; gap:16px; margin-bottom:14px; font-size:0.85rem; font-weight:700; color:#334155;">
+              <div>👥 Capacity: <span style="color:#8B1528;">${f.Capacity || f.capacity} seats</span></div>
+              <div>⚡ AC &amp; AV Ready</div>
+            </div>
+
+            <div style="font-size:0.78rem; color:#475569; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:14px;">
+              <strong>Equipped with:</strong> Smart Interactive Projector, Wireless Cordless Mics, Podium PA System, High-Speed Gigabit LAN.
+            </div>
+          </div>
+
+          <button onclick="prefillBookingForVenue('${f.Facility_ID || f.id}')" class="btn-header-gold" style="width:100%; padding:10px; font-size:0.85rem; border-radius:10px;">
+            ⚡ Requisition This Venue
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterCatalog(type, btn) {
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCatalog(type);
+    }
+
+    function prefillBookingForVenue(facId) {
+      const facilities = getStoredFacilities();
+      const fac = facilities.find(f => (f.Facility_ID || f.id) === facId);
+      if (fac) {
+        selectedFacilityForBooking = fac;
+        switchTab('request');
+        document.getElementById('chosenFacilityBanner').style.display = 'block';
+        document.getElementById('chosenFacilityName').innerText = fac.Facility_Name || fac.name;
+        document.getElementById('chosenFacilityDetails').innerText = `Capacity: ${fac.Capacity || fac.capacity} | ${fac.Is_Centralized ? 'Centralised Facility' : 'Departmental Facility'}`;
+      }
+    }
+
+    // --- TAB 2: LIVE AVAILABILITY EVALUATOR (E2 DSA ENGINE) ---
+    function triggerAvailabilityEvaluation() {
+      const date = document.getElementById('reqDate').value;
+      const sTime = document.getElementById('reqStartTime').value.trim();
+      const eTime = document.getElementById('reqEndTime').value.trim();
+      const attendees = parseInt(document.getElementById('reqAttendees').value, 10) || 0;
+
+      const evalSummary = document.getElementById('evalSummaryText');
+      const container = document.getElementById('evalResultsContainer');
+
+      if (!date || !sTime || !eTime) {
+        evalSummary.innerText = "Please specify date and start/end time to evaluate availability.";
+        return;
+      }
+
+      evalSummary.innerHTML = `Evaluating 9 campus facilities for <strong>${date} | ${sTime} – ${eTime}</strong> (${attendees} participants)...`;
+      container.innerHTML = '';
+
+      const facilities = getStoredFacilities();
+      const requests = getStoredRequests();
+
+      let availableCount = 0;
+
+      facilities.forEach(fac => {
+        const facId = fac.Facility_ID || fac.id;
+        const facName = fac.Facility_Name || fac.name;
+        const capacity = fac.Capacity || fac.capacity;
+        const isCentral = fac.Is_Centralized || fac.Category === 'Auditorium';
+
+        // Check conflicts against confirmed/active requests on this date
+        const conflicts = requests.filter(r => {
+          const rFacId = r.Facility_ID || r.facilityId;
+          const rFacName = r.Facility_Name || r.facilityName;
+          const sameFac = (rFacId && rFacId === facId) || (rFacName && rFacName === facName);
+          const sameDate = (r.Booking_Date || r.date) === date;
+          const activeStatus = r.status !== 'Rejected';
+          if (!sameFac || !sameDate || !activeStatus) return false;
+
+          const rStart = r.Start_Time || r.startTime;
+          const rEnd = r.End_Time || r.endTime;
+          return checkIntervalOverlap(sTime, eTime, rStart, rEnd);
+        });
+
+        const isAvailable = (conflicts.length === 0);
+        const capacityFits = (capacity >= attendees);
+
+        const card = document.createElement('div');
+        card.style.background = '#ffffff';
+        card.style.border = isAvailable && capacityFits ? '1.5px solid #10b981' : (isAvailable ? '1.5px solid #f59e0b' : '1.5px solid #ef4444');
+        card.style.borderRadius = '12px';
+        card.style.padding = '14px 16px';
+        card.style.display = 'flex';
+        card.style.justifyContent = 'space-between';
+        card.style.alignItems = 'center';
+        card.style.boxShadow = '0 2px 6px rgba(0,0,0,0.02)';
+
+        if (isAvailable && capacityFits) availableCount++;
+
+        let badgeHtml = '';
+        if (isAvailable && capacityFits) {
+          badgeHtml = `<span class="badge" style="background:#dcfce7; color:#15803d; font-weight:800;">✅ Available &amp; Matches Capacity</span>`;
+        } else if (isAvailable && !capacityFits) {
+          badgeHtml = `<span class="badge" style="background:#fef3c7; color:#b45309; font-weight:800;">⚠️ Available (Capacity Short: ${capacity} < ${attendees})</span>`;
+        } else {
+          badgeHtml = `<span class="badge" style="background:#fee2e2; color:#b91c1c; font-weight:800;">❌ Booked (Conflict Detected)</span>`;
+        }
+
+        card.innerHTML = `
+          <div style="flex:1;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="font-size:0.95rem; color:#0f172a;">${facName}</strong>
+              <span class="badge ${isCentral ? 'badge-central' : 'badge-dept'}" style="font-size:0.7rem;">${isCentral ? 'Centralised' : 'Departmental'}</span>
+            </div>
+            <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">
+              Capacity: ${capacity} seats &bull; ${badgeHtml}
+            </div>
+            ${!isAvailable ? `<div style="font-size:0.75rem; color:#dc2626; margin-top:4px; font-weight:600;">⚡ Ready to use from: ${date} at 02:00 PM (Next free slot)</div>` : ''}
+          </div>
+
+          <div>
+            ${isAvailable ? `
+              <button type="button" onclick="selectFacilityFromEvaluator('${facId}')" style="padding:8px 14px; background:${selectedFacilityForBooking && (selectedFacilityForBooking.Facility_ID || selectedFacilityForBooking.id) === facId ? '#047857' : '#1e40af'}; color:#ffffff; font-weight:700; border:none; border-radius:8px; font-size:0.8rem; cursor:pointer;">
+                ${selectedFacilityForBooking && (selectedFacilityForBooking.Facility_ID || selectedFacilityForBooking.id) === facId ? '✓ Selected' : 'Select'}
+              </button>
+            ` : `
+              <button disabled style="padding:8px 14px; background:#e2e8f0; color:#94a3b8; font-weight:700; border:none; border-radius:8px; font-size:0.8rem; cursor:not-allowed;">
+                Occupied
+              </button>
+            `}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (availableCount > 0) {
+        evalSummary.innerHTML = `Evaluating 9 facilities for <strong>${date} | ${sTime} – ${eTime}</strong>: <span style="color:#10b981; font-weight:800;">${availableCount} facilities 100% available</span> and match required capacity.`;
+      } else {
+        evalSummary.innerHTML = `Evaluating 9 facilities for <strong>${date} | ${sTime} – ${eTime}</strong>: <span style="color:#b45309; font-weight:800;">No facilities match full capacity &amp; time. Review alternatives below.</span>`;
+      }
+    }
+
+    function selectFacilityFromEvaluator(facId) {
+      const facilities = getStoredFacilities();
+      const fac = facilities.find(f => (f.Facility_ID || f.id) === facId);
+      if (fac) {
+        selectedFacilityForBooking = fac;
+        document.getElementById('chosenFacilityBanner').style.display = 'block';
+        document.getElementById('chosenFacilityName').innerText = fac.Facility_Name || fac.name;
+        document.getElementById('chosenFacilityDetails').innerText = `Capacity: ${fac.Capacity || fac.capacity} seats | ${fac.Is_Centralized ? 'Centralised Facility' : 'Departmental Venue'}`;
+        triggerAvailabilityEvaluation();
+      }
+    }
+
+    // --- REQUISITION SUBMISSION ---
+    function handleFacultySubmit(e) {
+      e.preventDefault();
+
+      if (!selectedFacilityForBooking) {
+        alert("Please select an available facility from the Live Availability panel on the right.");
+        return;
+      }
+
+      const eventName = document.getElementById('reqEventName').value.trim();
+      const activityType = document.getElementById('reqActivityType').value;
+      const fundingAgency = document.getElementById('reqFundingAgency').value;
+      const date = document.getElementById('reqDate').value;
+      const sTime = document.getElementById('reqStartTime').value.trim();
+      const eTime = document.getElementById('reqEndTime').value.trim();
+      const attendees = parseInt(document.getElementById('reqAttendees').value, 10);
+
+      const chkProjector = document.getElementById('chkProjector').checked;
+      const chkMics = document.getElementById('chkMics').checked;
+      const chkAudio = document.getElementById('chkAudio').checked;
+      const chkStream = document.getElementById('chkStream').checked;
+
+      const avRequirements = [];
+      if (chkProjector) avRequirements.push("4K Projector / LED Wall");
+      if (chkMics) avRequirements.push("Cordless & Collar Mics");
+      if (chkAudio) avRequirements.push("Podium Sound Interface");
+      if (chkStream) avRequirements.push("YouTube Live Webcast");
+
+      const isCentral = selectedFacilityForBooking.Is_Centralized || selectedFacilityForBooking.Category === 'Auditorium';
+      const requests = getStoredRequests();
+      const newId = `REQ-${Date.now().toString().slice(-4)}`;
+
+      const newReq = {
+        Request_ID: newId,
+        id: newId,
+        eventName: eventName,
+        Facility_ID: selectedFacilityForBooking.Facility_ID || selectedFacilityForBooking.id,
+        facilityId: selectedFacilityForBooking.Facility_ID || selectedFacilityForBooking.id,
+        Facility_Name: selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name,
+        facilityName: selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name,
+        facilityType: isCentral ? "Centralised" : "Departmental",
+        Booking_Date: date,
+        date: date,
+        Start_Time: sTime,
+        startTime: sTime,
+        End_Time: eTime,
+        endTime: eTime,
+        timeSlot: `${sTime} - ${eTime}`,
+        attendees: attendees,
+        purpose: `${activityType} [Sponsored by ${fundingAgency}]`,
+        academicType: activityType,
+        fundingAgency: fundingAgency,
+        avRequirements: avRequirements.join(", "),
+        isFaculty: true,
+        priority: "Academic (High Priority)",
+        User_ID: "USR_20",
+        requesterName: currentUser.name || "Prof. Anitha Naragund (Faculty CSE)",
+        status: "Under Review",
+        currentStage: isCentral ? "Pending Facility Manager Operational Review" : "Pending HOD Academic Approval",
+        Submitted_At: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        remarks: "Submitted via Authorized Faculty Portal with Academic Priority."
+      };
+
+      requests.unshift(newReq);
+      saveStoredRequests(requests);
+
+      // Trigger cross-tab sync event
+      window.dispatchEvent(new Event('storage'));
+
+      alert(`🎉 Academic Requisition ${newId} for ${newReq.facilityName} submitted successfully!\n\nGovernance Routing: ${newReq.currentStage}`);
+      
+      // Reset & redirect to history
+      selectedFacilityForBooking = null;
+      document.getElementById('chosenFacilityBanner').style.display = 'none';
+      document.getElementById('facultyBookingForm').reset();
+      updateKPIs();
+      switchTab('history');
+    }
+
+    // --- TAB 3: HISTORY RENDERING ---
+    function renderHistory(filter) {
+      const tbody = document.getElementById('historyTableBody');
+      const requests = getStoredRequests();
+      tbody.innerHTML = '';
+
+      const myReqs = requests.filter(r => r.isFaculty || r.requesterName.includes('Faculty') || r.User_ID === 'USR_20' || r.User_ID === 'USR_01');
+
+      const filtered = myReqs.filter(r => {
+        if (filter === 'ALL') return true;
+        if (filter === 'Confirmed') return r.status === 'Confirmed' || r.status === 'AV Notified';
+        if (filter === 'Pending') return r.status === 'Under Review' || r.status === 'Pending C&M Head';
+        if (filter === 'AV Notified') return r.status === 'AV Notified';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:#94a3b8;">No academic requisitions found matching current filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #f1f5f9';
+
+        let badgeClass = 'status-review';
+        if (r.status === 'Confirmed') badgeClass = 'status-confirmed';
+        else if (r.status === 'Pending C&M Head') badgeClass = 'status-pending';
+        else if (r.status === 'AV Notified') badgeClass = 'badge-academic';
+        else if (r.status === 'Rejected') badgeClass = 'status-rejected';
+
+        tr.innerHTML = `
+          <td style="padding:12px 14px; font-weight:800; color:#8B1528;">${r.id || r.Request_ID}</td>
+          <td style="padding:12px 14px;">
+            <strong>${r.eventName}</strong>
+            <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">${r.academicType || 'Academic Activity'}</div>
+          </td>
+          <td style="padding:12px 14px;">
+            <span class="badge ${r.facilityType === 'Centralised' ? 'badge-central' : 'badge-dept'}">${r.facilityName}</span>
+          </td>
+          <td style="padding:12px 14px;">
+            <div>📅 ${r.date}</div>
+            <div style="font-size:0.78rem; color:#64748b;">⏰ ${r.timeSlot || `${r.startTime} - ${r.endTime}`}</div>
+          </td>
+          <td style="padding:12px 14px; font-weight:700;">${r.attendees}</td>
+          <td style="padding:12px 14px;">
+            <span class="badge badge-academic" style="font-size:0.72rem;">⚡ High</span>
+          </td>
+          <td style="padding:12px 14px;">
+            <span class="badge ${badgeClass}">${r.status}</span>
+          </td>
+          <td style="padding:12px 14px; text-align:right;">
+            <button onclick="openDetailsModal('${r.id || r.Request_ID}')" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer; font-weight:700; margin-right:4px;">
+              🔍 Details
+            </button>
+            ${(r.status === 'Confirmed' || r.status === 'AV Notified') ? `
+              <button onclick="openSanctionModal('${r.id || r.Request_ID}')" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:none; background:#8B1528; color:#ffffff; cursor:pointer; font-weight:700;">
+                📄 Sanction Slip
+              </button>
+            ` : ''}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterHistory(type, btn) {
+      document.querySelectorAll('#viewHistory .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderHistory(type);
+    }
+
+    // --- MODALS ---
+    function openDetailsModal(id) {
+      const requests = getStoredRequests();
+      const r = requests.find(x => (x.id || x.Request_ID) === id);
+      if (!r) return;
+
+      document.getElementById('detModalTitle').innerText = `Requisition Audit Trail — ${r.id}`;
+      document.getElementById('detModalBody').innerHTML = `
+        <div style="margin-bottom:10px;"><strong>Activity Title:</strong> ${r.eventName}</div>
+        <div style="margin-bottom:10px;"><strong>Venue:</strong> ${r.facilityName} (${r.facilityType})</div>
+        <div style="margin-bottom:10px;"><strong>Requester:</strong> ${r.requesterName}</div>
+        <div style="margin-bottom:10px;"><strong>Date &amp; Time:</strong> 📅 ${r.date} &nbsp;⏰ ${r.timeSlot || `${r.startTime} - ${r.endTime}`}</div>
+        <div style="margin-bottom:10px;"><strong>Expected Attendees:</strong> ${r.attendees} participants</div>
+        <div style="margin-bottom:10px;"><strong>Purpose &amp; Scheme:</strong> ${r.purpose || 'Academic Requisition'}</div>
+        <div style="margin-bottom:10px;"><strong>Current Governance Stage:</strong> <span style="font-weight:700; color:#8B1528;">${r.currentStage || 'Governance Review'}</span></div>
+        <div style="margin-bottom:10px;"><strong>Status:</strong> <span class="badge ${r.status === 'Confirmed' ? 'status-confirmed' : 'status-review'}">${r.status}</span></div>
+        <div style="margin-bottom:10px;"><strong>Audio-Visual Clearance:</strong> ${r.avRequirements || 'Standard Smart Classroom PA'}</div>
+      `;
+      document.getElementById('detailsModal').style.display = 'flex';
+    }
+
+    function closeDetailsModal() {
+      document.getElementById('detailsModal').style.display = 'none';
+    }
+
+    function openSanctionModal(id) {
+      const requests = getStoredRequests();
+      const r = requests.find(x => (x.id || x.Request_ID) === id);
+      if (!r) return;
+
+      const content = document.getElementById('sanctionSlipContent');
+      content.innerHTML = `
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px; background:#f8fafc; padding:16px; border-radius:12px; border:1px solid #e2e8f0;">
+          <div>
+            <div style="font-size:0.75rem; color:#64748b; font-weight:700;">SANCTION ORDER REF</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#8B1528;">SANCT-2026-${r.id.replace('REQ-', '')}</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:#64748b; font-weight:700;">SANCTION DATE &amp; TIME</div>
+            <div style="font-size:0.95rem; font-weight:700; color:#0f172a;">${r.Submitted_At || '2026-11-24 14:30:00'}</div>
+          </div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:18px;">
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 0; font-weight:700; color:#475569; width:35%;">Academic Activity:</td>
+            <td style="padding:8px 0; font-weight:800; color:#0f172a;">${r.eventName}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 0; font-weight:700; color:#475569;">Sanctioned Facility:</td>
+            <td style="padding:8px 0; font-weight:800; color:#8B1528;">${r.facilityName} (${r.facilityType})</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 0; font-weight:700; color:#475569;">Allotted Schedule:</td>
+            <td style="padding:8px 0; font-weight:700; color:#0f172a;">📅 ${r.date} &bull; ⏰ ${r.timeSlot || `${r.startTime} - ${r.endTime}`}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 0; font-weight:700; color:#475569;">Requisitioning Faculty:</td>
+            <td style="padding:8px 0; font-weight:700; color:#0f172a;">${r.requesterName}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 0; font-weight:700; color:#475569;">Sanction Status:</td>
+            <td style="padding:8px 0; font-weight:800; color:#15803d;">CONFIRMED &amp; ALLOTTED</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 0; font-weight:700; color:#475569;">InfoCell AV Support:</td>
+            <td style="padding:8px 0; font-weight:700; color:#1d4ed8;">${r.status === 'AV Notified' ? '✅ Technical Clearance Granted (Job Card Dispatched)' : '⏳ Audio-Visual Notification Dispatched to InfoCell'}</td>
+          </tr>
+        </table>
+
+        <!-- SIGNATURE SEALS -->
+        <div style="display:flex; justify-content:space-between; margin-top:28px; padding-top:20px; border-top:1px dashed #cbd5e1;">
+          <div style="text-align:center;">
+            <div style="font-weight:700; font-size:0.85rem; color:#0f172a;">Dr. S. S. Quadri</div>
+            <div style="font-size:0.75rem; color:#64748b;">HOD Civil &amp; C&amp;M Head</div>
+            <div style="font-size:0.7rem; color:#15803d; font-weight:700; margin-top:2px;">[Digital Executive Sanction]</div>
+          </div>
+
+          <div style="text-align:center;">
+            <div style="font-weight:700; font-size:0.85rem; color:#0f172a;">Prof. Raghavendra Rao</div>
+            <div style="font-size:0.75rem; color:#64748b;">Head, InfoCell (AV Systems)</div>
+            <div style="font-size:0.7rem; color:#1d4ed8; font-weight:700; margin-top:2px;">[Technical Clearance Endorsed]</div>
+          </div>
+
+          <div style="text-align:center;">
+            <div style="font-weight:700; font-size:0.85rem; color:#0f172a;">Prof. Anitha Naragund</div>
+            <div style="font-size:0.75rem; color:#64748b;">Authorized Faculty Convener</div>
+            <div style="font-size:0.7rem; color:#475569; font-weight:700; margin-top:2px;">[Requisitioning Signature]</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('sanctionModal').style.display = 'flex';
+    }
+
+    function closeSanctionModal() {
+      document.getElementById('sanctionModal').style.display = 'none';
+    }
+
+    // --- CROSS-TAB REACTIVE SYNCHRONIZATION (E4 OS ENGINE) ---
+    window.addEventListener('storage', () => {
+      updateKPIs();
+      if (document.getElementById('viewHistory').style.display !== 'none') {
+        renderHistory('ALL');
+      }
+      if (document.getElementById('viewRequest').style.display !== 'none') {
+        triggerAvailabilityEvaluation();
+      }
+    });
+
+    // --- INITIALIZE ---
+    updateKPIs();
+    renderCatalog('ALL');
+  </script>
+</body>
+</html>

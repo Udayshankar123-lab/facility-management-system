@@ -350,6 +350,7 @@
 
         <div class="feature-tags">
           <span class="feature-tag">⚡ Interval Overlap DSA Engine</span>
+          <span class="feature-tag">👨‍🏫 Authorized Faculty Requisitions</span>
           <span class="feature-tag">🏛️ Centralised &amp; Dept Venues</span>
           <span class="feature-tag">🎓 HOD Department Decisions</span>
           <span class="feature-tag">🏢 Civil HOD as C&amp;M Head</span>
@@ -383,7 +384,13 @@
             <span class="cred-details">sc@kletech.ac.in</span>
           </div>
 
-          <!-- 2. Facility Manager -->
+          <!-- 2. Authorized Faculty -->
+          <div class="cred-row" onclick="fillCreds('faculty@kletech.ac.in', 'FAC@kletech2026')">
+            <span class="cred-role">👨‍🏫 Authorized Faculty:</span>
+            <span class="cred-details">faculty@kletech.ac.in</span>
+          </div>
+
+          <!-- 3. Facility Manager -->
           <div class="cred-row" onclick="fillCreds('facility.manager@kletech.ac.in', 'FM@kletech2026')">
             <span class="cred-role">🏛️ Facility Manager:</span>
             <span class="cred-details">facility.manager@kletech.ac.in</span>
@@ -483,7 +490,21 @@
           setTimeout(() => { window.location.href = "student-coordinator.html"; }, 500);
         }
 
-        // 2. Facility Manager Login
+        // 2. Authorized Faculty Login (Academic Priority)
+        else if ((email === "faculty@kletech.ac.in" || email === "anitha.n@kletech.ac.in" || email === "chetan.b@kletech.ac.in") && (password === "FAC@kletech2026" || password === "KLE@fac123")) {
+          sessionStorage.setItem('fms_user', JSON.stringify({
+            role: 'faculty',
+            name: email === "chetan.b@kletech.ac.in" ? "Dr. Chetan Balaji (Faculty E&C)" : "Prof. Anitha Naragund (Authorized Faculty - CSE)",
+            email: email,
+            dept: email === "chetan.b@kletech.ac.in" ? "DEPT_EC" : "DEPT_CSE"
+          }));
+          alertBox.className = "alert-msg alert-success";
+          alertBox.innerText = "Login Successful! Redirecting to Authorized Faculty Portal...";
+          alertBox.style.display = 'block';
+          setTimeout(() => { window.location.href = "faculty.html"; }, 500);
+        }
+
+        // 3. Facility Manager Login
         else if (email === "facility.manager@kletech.ac.in" && (password === "FM@kletech2026" || password === "Admin@1234")) {
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'fm',

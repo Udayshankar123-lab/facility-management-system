@@ -711,7 +711,9 @@
             <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
             <td>
               <strong>${r.eventName}</strong>
-              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">By: ${r.requesterName}</div>
+              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
+                By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
+              </div>
             </td>
             <td><span class="badge badge-central">${r.facilityName}</span></td>
             <td>
@@ -774,7 +776,9 @@
             <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
             <td>
               <strong>${r.eventName}</strong>
-              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">By: ${r.requesterName}</div>
+              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
+                By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
+              </div>
             </td>
             <td><span class="badge badge-dept">${r.facilityName}</span></td>
             <td>
@@ -823,7 +827,9 @@
             <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
             <td>
               <strong>${r.eventName}</strong>
-              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">By: ${r.requesterName}</div>
+              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
+                By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
+              </div>
             </td>
             <td>
               <span class="badge ${r.facilityType === 'Centralised' ? 'badge-central' : 'badge-dept'}">${r.facilityName}</span>

@@ -16,10 +16,11 @@
 // 1. ROLE ENTITY
 // ==========================================
 const OFFICIAL_ROLES = [
-  { Role_ID: "R_SC",     Role_Name: "Student Coordinator" },
-  { Role_ID: "R_FM",     Role_Name: "Facility Manager" },
-  { Role_ID: "R_HOD",    Role_Name: "Head of Department" },
-  { Role_ID: "R_AV",     Role_Name: "InfoCell Department Head" }
+  { Role_ID: "R_SC",      Role_Name: "Student Coordinator" },
+  { Role_ID: "R_FACULTY", Role_Name: "Authorized Faculty" },
+  { Role_ID: "R_FM",      Role_Name: "Facility Manager" },
+  { Role_ID: "R_HOD",     Role_Name: "Head of Department" },
+  { Role_ID: "R_AV",      Role_Name: "InfoCell Department Head" }
 ];
 
 // ==========================================
@@ -111,6 +112,25 @@ const OFFICIAL_USERS = [
     Password: "AV@kletech2026",
     Department_ID: "DEPT_ITCELL",
     Role_ID: "R_AV"
+  },
+  // Authorized Faculty Members (Academic Priority)
+  {
+    User_ID: "USR_20",
+    Name: "Prof. Anitha Naragund (Faculty CSE)",
+    Email: "faculty@kletech.ac.in",
+    Password: "FAC@kletech2026",
+    Department_ID: "DEPT_CSE",
+    Role_ID: "R_FACULTY",
+    designation: "Associate Professor, Department of CSE"
+  },
+  {
+    User_ID: "USR_21",
+    Name: "Dr. Chetan Balaji (Faculty E&C)",
+    Email: "chetan.b@kletech.ac.in",
+    Password: "FAC@kletech2026",
+    Department_ID: "DEPT_EC",
+    Role_ID: "R_FACULTY",
+    designation: "Professor, Department of E&C"
   }
 ];
 
@@ -486,6 +506,39 @@ const OFFICIAL_BOOKING_REQUESTS = [
     status: "Confirmed",
     currentStage: "Academic Approval Granted by BT HOD",
     remarks: "Approved by Dr. Ramesh S (HOD BT)"
+  },
+
+  // 9. Confirmed Faculty Academic Requisition (CSE FDP)
+  {
+    Request_ID: "REQ-105",
+    Booking_Date: "2026-12-05",
+    Start_Time: "10:00",
+    End_Time: "16:00",
+    Purpose: "AICTE-ATAL 2-Week FDP on Deep Learning & Edge AI",
+    Status: "Confirmed",
+    Submitted_At: "2026-11-20 11:30:00",
+    User_ID: "USR_20",
+    Facility_ID: "FAC_08",
+    id: "REQ-105",
+    eventName: "AICTE-ATAL 2-Week FDP on Deep Learning & Edge AI",
+    requesterName: "Prof. Anitha Naragund (Faculty CSE)",
+    facilityName: "CSE Seminar Hall",
+    facilityType: "Departmental",
+    date: "2026-12-05",
+    startTime: "10:00",
+    endTime: "16:00",
+    timeDisplay: "10:00 AM - 04:00 PM",
+    timeSlot: "10:00 AM - 04:00 PM",
+    attendees: 110,
+    purpose: "AICTE-ATAL Sponsored Two-Week Faculty Development Program on Deep Learning Architectures.",
+    academicType: "FDP (Faculty Development Program)",
+    fundingAgency: "AICTE-ATAL Sponsored",
+    avRequirements: "4K Projector / LED Wall, Cordless & Collar Mics, Dedicated Gigabit LAN",
+    isFaculty: true,
+    priority: "Academic (High Priority)",
+    status: "Confirmed",
+    currentStage: "Sanctioned & AV Clearance Granted",
+    remarks: "Academic sanction granted by Dr. S. V. Patil (HOD CSE); InfoCell AV notified."
   }
 ];
 

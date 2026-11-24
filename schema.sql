@@ -98,11 +98,12 @@ CREATE TABLE APPROVAL (
 
 -- 1. Insert Roles
 INSERT INTO `ROLE` (Role_ID, Role_Name) VALUES
-('R_SC',     'Student Coordinator'),
-('R_FM',     'Facility Manager'),
-('R_HOD',    'Head of Department'),
-('R_AV',     'AV Support / InfoCell'),
-('R_ESTATE', 'Estate Officer');
+('R_SC',      'Student Coordinator'),
+('R_FACULTY', 'Authorized Faculty'),
+('R_FM',      'Facility Manager'),
+('R_HOD',     'Head of Department'),
+('R_AV',      'AV Support / InfoCell'),
+('R_ESTATE',  'Estate Officer');
 
 -- 2. Insert Departments
 INSERT INTO DEPARTMENT (Department_ID, Department_Name) VALUES
@@ -125,7 +126,9 @@ INSERT INTO `USER` (User_ID, Name, Email, Password, Department_ID, Role_ID) VALU
 ('USR_04', 'Samarth Bellad',                     'samarth@kletech.ac.in',          'SC@kletech2026',  'DEPT_SMSR',   'R_SC'),
 ('USR_05', 'Shashidhar Patil (Facility Manager)', 'facility.manager@kletech.ac.in', 'FM@kletech2026',  'DEPT_ESTATE', 'R_FM'),
 ('USR_06', 'Dr. P. G. Sunitha Hiremath (HOD CSE)', 'hod.cse@kletech.ac.in',         'HOD@kletech2026', 'DEPT_CSE',    'R_HOD'),
-('USR_07', 'Ramesh B (InfoCell AV Lead)',         'infocell@kletech.ac.in',         'AV@kletech2026',  'DEPT_ITCELL', 'R_AV');
+('USR_07', 'Ramesh B (InfoCell AV Lead)',         'infocell@kletech.ac.in',         'AV@kletech2026',  'DEPT_ITCELL', 'R_AV'),
+('USR_20', 'Prof. Anitha Naragund (Faculty CSE)',  'faculty@kletech.ac.in',          'FAC@kletech2026', 'DEPT_CSE',    'R_FACULTY'),
+('USR_21', 'Dr. Chetan Balaji (Faculty E&C)',     'chetan.b@kletech.ac.in',         'FAC@kletech2026', 'DEPT_EC',     'R_FACULTY');
 
 -- 4. Insert Facilities (with Manager_ID and Infocell_ID)
 INSERT INTO FACILITY (Facility_ID, Facility_Name, Capacity, Category, Is_Centralized, Manager_ID, Department_ID, Infocell_ID) VALUES
