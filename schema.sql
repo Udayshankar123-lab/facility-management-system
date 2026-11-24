@@ -101,20 +101,22 @@ INSERT INTO `ROLE` (Role_ID, Role_Name) VALUES
 ('R_SC',      'Student Coordinator'),
 ('R_FACULTY', 'Authorized Faculty'),
 ('R_FM',      'Facility Manager'),
-('R_HOD',     'Head of Department'),
+('R_HOD',     'Head of Department (Department Venues)'),
+('R_CM',      'Head of Construction & Maintenance (Centralised Venues)'),
 ('R_AV',      'AV Support / InfoCell'),
 ('R_ESTATE',  'Estate Officer');
 
 -- 2. Insert Departments
 INSERT INTO DEPARTMENT (Department_ID, Department_Name) VALUES
 ('DEPT_CENTRAL', 'Central Campus Administration'),
+('DEPT_CM',      'Construction & Maintenance (C&M Head - Centralised Facilities)'),
 ('DEPT_CSE',     'Computer Science & Engineering'),
 ('DEPT_EC',      'Electronics & Communication Engineering'),
 ('DEPT_ARCH',    'School of Architecture'),
 ('DEPT_SMSR',    'School of Management Studies & Research'),
 ('DEPT_ME',      'Mechanical Engineering'),
 ('DEPT_BT',      'Biotechnology'),
-('DEPT_CV',      'Civil Engineering'),
+('DEPT_CV',      'Civil Engineering Department'),
 ('DEPT_ESTATE',  'Estate Office & Infrastructure'),
 ('DEPT_ITCELL',  'InfoCell & Audio-Visual Support');
 
@@ -125,8 +127,10 @@ INSERT INTO `USER` (User_ID, Name, Email, Password, Department_ID, Role_ID) VALU
 ('USR_03', 'Vaishnavika Eresheemi',              'vaishnavika@kletech.ac.in',       'SC@kletech2026',  'DEPT_BT',     'R_SC'),
 ('USR_04', 'Samarth Bellad',                     'samarth@kletech.ac.in',          'SC@kletech2026',  'DEPT_SMSR',   'R_SC'),
 ('USR_05', 'Shashidhar Patil (Facility Manager)', 'facility.manager@kletech.ac.in', 'FM@kletech2026',  'DEPT_ESTATE', 'R_FM'),
-('USR_06', 'Dr. P. G. Sunitha Hiremath (HOD CSE)', 'hod.cse@kletech.ac.in',         'HOD@kletech2026', 'DEPT_CSE',    'R_HOD'),
-('USR_07', 'Ramesh B (InfoCell AV Lead)',         'infocell@kletech.ac.in',         'AV@kletech2026',  'DEPT_ITCELL', 'R_AV'),
+('USR_15', 'Er. B. R. Patil (C&M Head)',          'cm.head@kletech.ac.in',          'CM@kletech2026',  'DEPT_CM',     'R_CM'),
+('USR_12', 'Dr. S. S. Quadri (Civil HOD)',        'hod.civil@kletech.ac.in',        'HOD@kletech2026', 'DEPT_CV',     'R_HOD'),
+('USR_06', 'Dr. S. V. Patil (HOD CSE)',           'hod.cse@kletech.ac.in',          'HOD@kletech2026', 'DEPT_CSE',    'R_HOD'),
+('USR_07', 'Prof. Raghavendra Rao (InfoCell AV)', 'infocell@kletech.ac.in',         'AV@kletech2026',  'DEPT_ITCELL', 'R_AV'),
 ('USR_20', 'Prof. Anitha Naragund (Faculty CSE)',  'faculty@kletech.ac.in',          'FAC@kletech2026', 'DEPT_CSE',    'R_FACULTY'),
 ('USR_21', 'Dr. Chetan Balaji (Faculty E&C)',     'chetan.b@kletech.ac.in',         'FAC@kletech2026', 'DEPT_EC',     'R_FACULTY');
 

@@ -19,7 +19,8 @@ const OFFICIAL_ROLES = [
   { Role_ID: "R_SC",      Role_Name: "Student Coordinator" },
   { Role_ID: "R_FACULTY", Role_Name: "Authorized Faculty" },
   { Role_ID: "R_FM",      Role_Name: "Facility Manager" },
-  { Role_ID: "R_HOD",     Role_Name: "Head of Department" },
+  { Role_ID: "R_HOD",     Role_Name: "Head of Department (Department Venues)" },
+  { Role_ID: "R_CM",      Role_Name: "Head of Construction & Maintenance (Centralized Venues)" },
   { Role_ID: "R_AV",      Role_Name: "InfoCell Department Head" }
 ];
 
@@ -28,7 +29,8 @@ const OFFICIAL_ROLES = [
 // ==========================================
 const OFFICIAL_DEPARTMENTS = [
   { Department_ID: "DEPT_CENTRAL", Department_Name: "Central Campus Administration" },
-  { Department_ID: "DEPT_CV",      Department_Name: "Civil Engineering & C&M (Campus Maintenance)" },
+  { Department_ID: "DEPT_CM",      Department_Name: "Construction & Maintenance (C&M Head - Centralized Facilities)" },
+  { Department_ID: "DEPT_CV",      Department_Name: "Civil Engineering Department" },
   { Department_ID: "DEPT_CSE",     Department_Name: "Computer Science & Engineering" },
   { Department_ID: "DEPT_EC",      Department_Name: "Electronics & Communication Engineering" },
   { Department_ID: "DEPT_BT",      Department_Name: "Biotechnology" },
@@ -58,15 +60,27 @@ const OFFICIAL_USERS = [
     Department_ID: "DEPT_CENTRAL",
     Role_ID: "R_FM"
   },
-  // CIVIL HOD is allotted as C&M Head (handles Centralized facilities + Civil department)
+  // Head of Construction & Maintenance (C&M Head) - Centralized Facilities Executive Purview
+  {
+    User_ID: "USR_15",
+    Name: "Er. B. R. Patil (Head, Construction & Maintenance)",
+    Email: "cm.head@kletech.ac.in",
+    Password: "CM@kletech2026",
+    Department_ID: "DEPT_CM",
+    Role_ID: "R_CM",
+    isCMHead: true,
+    title: "Head of Construction & Maintenance (C&M)",
+    scope: "Centralised Campus Facilities (Auditoriums & Central Halls)"
+  },
+  // Civil Engineering HOD - Department Facilities Purview ONLY
   {
     User_ID: "USR_12",
-    Name: "Dr. S. S. Quadri (HOD Civil & C&M Head)",
+    Name: "Dr. S. S. Quadri (HOD Civil Engineering)",
     Email: "hod.civil@kletech.ac.in",
     Password: "HOD@kletech2026",
     Department_ID: "DEPT_CV",
     Role_ID: "R_HOD",
-    isCMHead: true,
+    isCMHead: false,
     deptVenue: "Civil Seminar Hall",
     deptVenues: ["Civil Seminar Hall", "Civil CAD & Structural Lab"]
   },
@@ -693,9 +707,15 @@ function recordApprovalAudit(requests) {
       const reqId = r.id || r.Request_ID;
       const existing = approvals.find(a => a.Request_ID === reqId && a.Decision === curStatus);
       if (!existing) {
-        let approverId = "USR_12"; // Civil HOD & C&M Head
+        let approverId = "USR_15"; // C&M Head (Centralized)
         if (curStatus === "Pending C&M Head") approverId = "USR_05"; // Facility Manager
         else if (curStatus === "AV Notified") approverId = "USR_07"; // InfoCell Head
+        else if (r.facilityType === "Departmental") {
+          if ((r.facilityName || '').includes("Civil")) approverId = "USR_12"; // Civil HOD
+          else if ((r.facilityName || '').includes("CSE")) approverId = "USR_06"; // CSE HOD
+          else if ((r.facilityName || '').includes("E&C")) approverId = "USR_10"; // E&C HOD
+          else if ((r.facilityName || '').includes("BT")) approverId = "USR_11"; // BT HOD
+        }
         const ts = new Date().toISOString().replace('T', ' ').substring(0, 19);
         approvals.push({
           Approval_ID: `APP_${Date.now().toString().slice(-4)}_${Math.floor(Math.random() * 100)}`,
@@ -784,6 +804,18 @@ function getAllHODs() {
       isCMHead: Boolean(u.isCMHead)
     };
   });
+}
+
+function getCMHeadInfo() {
+  const user = OFFICIAL_USERS.find(u => u.Role_ID === 'R_CM');
+  return {
+    name: user ? user.Name : "Er. B. R. Patil (Head, Construction & Maintenance)",
+    email: user ? user.Email : "cm.head@kletech.ac.in",
+    role: "cm",
+    title: "Head of Construction & Maintenance (C&M Head)",
+    dept: "Construction & Maintenance (Estates)",
+    scope: "Centralised Campus Facilities (Executive Sanction)"
+  };
 }
 
 // Initialize on script load

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Head of Department Portal - Campus Facility Scheduling</title>
+  <title>Head of Department Portal - Campus Facility Scheduling | KLE Tech</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/pages/Dashboard.css">
   <style>
     :root {
-      --kle-crimson: #a80f0a;
+      --kle-crimson: #8B1528;
       --kle-dark-crimson: #450301;
       --kle-gold: #fca311;
       --kle-gold-hover: #ffb703;
@@ -20,9 +20,9 @@
 
     /* HERO HEADER */
     .dashboard-header {
-      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%) !important;
+      background: linear-gradient(135deg, #8B1528 0%, #450301 100%) !important;
       border-radius: 20px;
-      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.3);
+      box-shadow: 0 10px 25px -5px rgba(139, 21, 40, 0.3);
       position: relative;
       overflow: hidden;
       padding: 32px 36px;
@@ -35,7 +35,7 @@
       top: -50px;
       width: 220px;
       height: 220px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(252, 163, 17, 0.2) 0%, transparent 70%);
       border-radius: 50%;
     }
 
@@ -98,128 +98,77 @@
       font-weight: 700;
       font-size: 0.88rem;
       color: #0f172a;
-      background: #f8fafc;
       outline: none;
+      background: #f8fafc;
       cursor: pointer;
-      transition: all 0.2s;
     }
-
     .dept-select:focus {
-      border-color: var(--kle-crimson);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(168, 15, 10, 0.15);
+      border-color: #8B1528;
+      box-shadow: 0 0 0 3px rgba(139, 21, 40, 0.15);
     }
 
-    .cm-notice-banner {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border: 1.5px solid #fde68a;
+    /* ROLE TABS (PILLS) */
+    .role-switcher-pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
       border-radius: 14px;
-      padding: 14px 20px;
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      color: #92400e;
+      padding: 5px;
+      display: inline-flex;
+      gap: 6px;
     }
-
-    .cm-notice-text {
+    .role-switcher-pill .role-tab {
+      padding: 8px 18px;
       font-size: 0.88rem;
       font-weight: 700;
-      line-height: 1.4;
-    }
-
-    /* ROLE / TAB BUTTONS */
-    .role-tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-
-    .role-tab-btn {
-      padding: 10px 22px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      border: 1.5px solid #e2e8f0;
-      background: #ffffff;
       color: #475569;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
       transition: all 0.2s ease;
     }
-
-    .role-tab-btn:hover {
-      border-color: #fca5a5;
+    .role-switcher-pill .role-tab:hover {
       color: var(--kle-crimson);
-      transform: translateY(-1px);
+      background: #ffffff;
     }
-
-    .role-tab-btn.active {
+    .role-switcher-pill .role-tab.active {
       background: var(--kle-crimson) !important;
       color: #ffffff !important;
-      border-color: var(--kle-crimson) !important;
-      box-shadow: 0 4px 14px rgba(168, 15, 10, 0.3);
+      box-shadow: 0 2px 8px rgba(139, 21, 40, 0.35) !important;
     }
 
-    .tab-badge {
-      background: rgba(0, 0, 0, 0.15);
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      font-weight: 800;
-    }
-
-    .role-tab-btn.active .tab-badge {
-      background: #ffffff;
-      color: var(--kle-crimson);
-    }
-
-    /* ACTION BUTTONS */
     .btn-approve {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
       font-weight: 700;
-    }
-    .btn-approve:hover {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      transform: translateY(-1px);
-    }
-
-    .btn-cm-sanction {
-      background: linear-gradient(135deg, #fca311 0%, #e85d04 100%);
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(232, 93, 4, 0.35);
-      font-weight: 800;
-      border: none;
       padding: 6px 14px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      border: none;
       cursor: pointer;
-      transition: all 0.15s;
+      font-size: 0.82rem;
+      transition: all 0.2s ease;
     }
-    .btn-cm-sanction:hover {
-      background: linear-gradient(135deg, #ffb703 0%, #fca311 100%);
-      color: #1a0201;
-      transform: translateY(-1px);
-    }
+    .btn-approve:hover { transform: translateY(-1px); }
 
     .btn-reject {
       background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
       font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: all 0.2s ease;
     }
     .btn-reject:hover { transform: translateY(-1px); }
 
     .user-pill {
       font-size: 0.85rem;
       font-weight: 700;
-      color: #991b1b;
+      color: #8B1528;
       background: #fef2f2;
       padding: 7px 16px;
       border-radius: 20px;
@@ -229,23 +178,61 @@
       gap: 6px;
     }
 
-    /* VENUE CARDS */
-    .schedule-grid {
+    .catalog-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
     }
-    .venue-card {
-      border-radius: 16px;
-      border: 1.5px solid var(--border-color);
-      padding: 18px 20px;
+    .catalog-card {
       background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
       transition: all 0.2s ease;
     }
-    .venue-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px -4px rgba(168, 15, 10, 0.1);
+    .catalog-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px -5px rgba(139, 21, 40, 0.12);
       border-color: #fca5a5;
+    }
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .catalog-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+    .catalog-capacity-pill {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .catalog-amenities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .amenity-tag {
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
     }
 
     @media (max-width: 900px) {
@@ -262,7 +249,7 @@
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
       <div class="brand-text">
         <h2>Campus Facility Scheduling System</h2>
-        <p>Departmental &amp; Centralised Facility Governance</p>
+        <p>Departmental Facility Governance &amp; Academic Sign-Off</p>
       </div>
     </div>
     <div class="nav-actions">
@@ -280,9 +267,9 @@
     <div class="dashboard-header">
       <div class="header-info">
         <h1 id="headerTitle">Head of Department Portal</h1>
-        <p id="headerSubtitle">Department-Wise Governance &amp; Facilities Management</p>
+        <p id="headerSubtitle">Academic Sign-Off &amp; Governance for Department Venues</p>
       </div>
-      <div class="header-scope-pill" id="headerScopePill">🏛️ Department Scope</div>
+      <div class="header-scope-pill" id="headerScopePill">🎓 Department Scope</div>
     </div>
 
     <!-- QUICK DEPARTMENT SWITCHER -->
@@ -291,37 +278,31 @@
         <span>🏛️</span>
         <span>Active Department Jurisdiction:</span>
       </div>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <label for="deptSelect" style="font-size:0.8rem; color:#64748b; font-weight:700;">Switch View:</label>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <select id="deptSelect" class="dept-select" onchange="onSwitchDepartment(this.value)">
-          <option value="hod.civil@kletech.ac.in">🏢 Civil HOD &amp; C&amp;M Head (Centralised + Civil Dept)</option>
-          <option value="hod.cse@kletech.ac.in">💻 HOD Computer Science &amp; Engg (Dr. S. V. Patil)</option>
-          <option value="hod.ec@kletech.ac.in">⚡ HOD Electronics &amp; Comm (Dr. Uma Mudenagudi)</option>
-          <option value="hod.bt@kletech.ac.in">🧬 HOD Biotechnology (Dr. Ramesh S)</option>
+          <option value="hod.civil@kletech.ac.in">🏗️ Civil Engineering HOD (Dr. S. S. Quadri)</option>
+          <option value="hod.cse@kletech.ac.in">💻 CSE Department HOD (Dr. S. V. Patil)</option>
+          <option value="hod.ec@kletech.ac.in">⚡ E&amp;C Department HOD (Dr. Uma Mudenagudi)</option>
+          <option value="hod.bt@kletech.ac.in">🧬 Biotechnology HOD (Dr. Ramesh S)</option>
         </select>
+        <a href="cm.html" style="font-size:0.8rem; font-weight:700; color:#8B1528; text-decoration:none; padding:7px 14px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; display:inline-flex; align-items:center; gap:6px;">
+          🏢 Switch to C&amp;M Head Portal (Centralised Facilities) &rarr;
+        </a>
       </div>
-    </div>
-
-    <!-- CIVIL HOD / C&M HEAD DUAL-PURVIEW NOTICE -->
-    <div id="cmNoticeBanner" class="cm-notice-banner" style="display:none;">
-      <div class="cm-notice-text">
-        <b>🏛️ Dual Executive Jurisdiction:</b> As <u>Civil HOD &amp; C&amp;M Head</u>, you hold single-tier authority over <b>Civil Department facilities</b> PLUS final executive sanction over all forwarded <b>Centralised facilities</b> (KLE Tech Auditorium, Architecture Hall, SMSR Hall, Mech Hall).
-      </div>
-      <span style="background:#fef3c7; border:1px solid #fde68a; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800; color:#b45309; white-space:nowrap;">C&amp;M ALLOTMENT</span>
     </div>
 
     <!-- METRICS GRID -->
     <div class="metrics-grid">
       <div class="metric-card">
         <div>
-          <div class="stat-title" id="metricTitle1">Pending HOD Decisions</div>
+          <div class="stat-title" id="metricTitle1">Pending Academic Approval</div>
           <div class="stat-value" id="metricVal1">0</div>
         </div>
         <div class="metric-icon metric-amber">⏳</div>
       </div>
       <div class="metric-card">
         <div>
-          <div class="stat-title" id="metricTitle2">Confirmed Bookings</div>
+          <div class="stat-title" id="metricTitle2">Confirmed Department Bookings</div>
           <div class="stat-value" id="metricVal2">0</div>
         </div>
         <div class="metric-icon metric-green">🎓</div>
@@ -343,121 +324,114 @@
     </div>
 
     <!-- ROLE TABS -->
-    <div class="role-tabs" id="tabButtonsContainer">
-      <!-- Injected by JavaScript based on whether HOD is Civil (C&M Head) or Departmental -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+      <div class="role-switcher-pill">
+        <button id="btnTabDept" class="role-tab active" onclick="switchTab('dept')">
+          📥 Awaiting Academic Sign-Off (<span id="tabDeptBadge">0</span>)
+        </button>
+        <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
+          📋 Department Booking History (<span id="tabHistoryBadge">0</span>)
+        </button>
+        <button id="btnTabDir" class="role-tab" onclick="switchTab('dir')">
+          🏛️ Department Venues Directory
+        </button>
+      </div>
+
+      <div style="font-size:0.82rem; color:#64748b; font-weight:700;">
+        Governance Purview: <span id="jurisdictionBadge" style="color:#8B1528;">Civil Engineering Venues</span>
+      </div>
     </div>
 
-    <!-- TAB 1: CENTRALISED FACILITIES QUEUE (C&M HEAD ONLY) -->
-    <div id="tabContentCentral" class="panel" style="display:none;">
-      <div class="panel-header">
-        <div>
-          <h3><span>🏢</span> Centralised Facilities Awaiting C&amp;M Head Sanction</h3>
-          <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
-            Bookings for Auditorium and Central halls reviewed &amp; forwarded by Facility Manager
-          </p>
+    <!-- ============================================================== -->
+    <!-- TAB 1: PENDING DEPARTMENT REQUISITIONS                         -->
+    <!-- ============================================================== -->
+    <div id="tabContentDept">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3><span>📥</span> Requisitions Awaiting Department Academic Sign-Off</h3>
+            <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
+              Single-tier direct academic approval authority for your departmental seminar halls and laboratories.
+            </p>
+          </div>
+          <span id="badgePendingCount" class="panel-badge">0 Pending</span>
         </div>
-        <span class="panel-badge" id="cmBadgeCount">0 Action Needed</span>
-      </div>
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Req ID</th>
-              <th>Event / Activity</th>
-              <th>Central Facility</th>
-              <th>Date &amp; Time Slot</th>
-              <th>Attendees / Cap</th>
-              <th>Forwarding Note</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="cmPendingTbody"></tbody>
-        </table>
-      </div>
-    </div>
 
-    <!-- TAB 2: DEPARTMENTAL FACILITIES QUEUE -->
-    <div id="tabContentDept" class="panel">
-      <div class="panel-header">
-        <div>
-          <h3 id="deptQueueTitle"><span>📥</span> Department Requests Awaiting Academic Sign-Off</h3>
-          <p id="deptQueueSubtitle" style="font-size:0.8rem; color:#64748b; margin-top:3px;">
-            Student and faculty booking requests for your department's venues
-          </p>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Event / Activity</th>
+                <th>Requester</th>
+                <th>Department Venue</th>
+                <th>Date &amp; Time Window</th>
+                <th>Attendees</th>
+                <th>Priority</th>
+                <th>Academic Sign-Off</th>
+              </tr>
+            </thead>
+            <tbody id="deptRequestsTbody"></tbody>
+          </table>
         </div>
-        <span class="panel-badge" id="deptBadgeCount">0 Action Required</span>
-      </div>
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Req ID</th>
-              <th>Event / Activity</th>
-              <th>Department Venue</th>
-              <th>Date &amp; Time Slot</th>
-              <th>Attendees</th>
-              <th>Academic Decision</th>
-            </tr>
-          </thead>
-          <tbody id="deptPendingTbody"></tbody>
-        </table>
       </div>
     </div>
 
-    <!-- TAB 3: PROCESSED BOOKING AUDIT TRAIL -->
-    <div id="tabContentHistory" class="panel">
-      <div class="panel-header">
-        <div>
-          <h3><span>📋</span> Processed Bookings &amp; Academic Audit Trail</h3>
-          <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
-            Complete historical log of confirmed, sanctioned, and rejected facility bookings
-          </p>
+    <!-- ============================================================== -->
+    <!-- TAB 2: DEPARTMENT BOOKING HISTORY                             -->
+    <!-- ============================================================== -->
+    <div id="tabContentHistory" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3><span>📋</span> Department Decision Audit Trail &amp; History</h3>
+            <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
+              Complete audit record of approved, rejected, and AV-coordinated departmental bookings.
+            </p>
+          </div>
+          <span id="historyBadgeCount" class="panel-badge">0 Records</span>
         </div>
-        <span class="panel-badge">Permanent Audit</span>
-      </div>
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Req ID</th>
-              <th>Event / Activity</th>
-              <th>Facility / Venue</th>
-              <th>Date &amp; Time Slot</th>
-              <th>Approval Stage</th>
-              <th>Status</th>
-              <th>Remarks</th>
-            </tr>
-          </thead>
-          <tbody id="historyTbody"></tbody>
-        </table>
-      </div>
-    </div>
 
-    <!-- TAB 4: FACILITY DIRECTORY -->
-    <div id="tabContentDirectory" class="panel">
-      <div class="panel-header">
-        <div>
-          <h3 id="dirPanelTitle"><span>🏛️</span> Facilities Under Active Purview</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Event Name</th>
+                <th>Venue</th>
+                <th>Date &amp; Time Window</th>
+                <th>Requester</th>
+                <th>Status</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="historyTbody"></tbody>
+          </table>
         </div>
-        <span class="panel-badge" id="dirBadge">—</span>
-      </div>
-      <div id="facilitiesGridContainer" class="schedule-grid"></div>
-    </div>
-
-  </div>
-
-  <!-- DETAILS MODAL -->
-  <div id="modalDetails" class="modal-overlay" style="display:none;">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="detTitle">Request Details</h3>
-        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">✕</button>
-      </div>
-      <div class="modal-body" id="detBody"></div>
-      <div class="modal-footer">
-        <button class="btn-sm btn-details" onclick="closeModal('modalDetails')">Close</button>
       </div>
     </div>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: DEPARTMENT FACILITIES DIRECTORY                        -->
+    <!-- ============================================================== -->
+    <div id="tabContentDirectory" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3><span>🏛️</span> Department Facilities Under Active Jurisdiction</h3>
+            <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
+              Official seminar halls, research labs, and academic venues managed by this department.
+            </p>
+          </div>
+          <span id="venuesBadgeCount" class="panel-badge">1 Facility</span>
+        </div>
+
+        <div class="catalog-grid" id="deptVenuesGrid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script src="shared-store.js"></script>
@@ -472,8 +446,7 @@
       window.location.href = "index.html";
     }
 
-    function initPage() {
-      // 1. Read logged in user if available
+    document.addEventListener("DOMContentLoaded", () => {
       try {
         const user = JSON.parse(sessionStorage.getItem('fms_user') || '{}');
         if (user && user.email && user.role === 'hod') {
@@ -481,21 +454,20 @@
         }
       } catch(e) {}
 
-      // Set dropdown selection
       const sel = document.getElementById('deptSelect');
-      if (sel) {
-        sel.value = activeEmail;
-      }
+      if (sel) sel.value = activeEmail;
 
       refreshHODContext();
-    }
+    });
+
+    window.addEventListener('storage', () => {
+      refreshHODContext();
+    });
 
     function onSwitchDepartment(email) {
       activeEmail = email;
       const hodInfo = getHODInfoByEmail(email);
-      const isCivil = (email === 'hod.civil@kletech.ac.in');
 
-      // Update sessionStorage so page reloads or navigations persist
       sessionStorage.setItem('fms_user', JSON.stringify({
         role: 'hod',
         name: hodInfo ? hodInfo.name : 'Head of Department',
@@ -503,7 +475,7 @@
         dept: hodInfo ? hodInfo.dept : '',
         venue: hodInfo ? hodInfo.venue : null,
         deptVenues: hodInfo ? hodInfo.deptVenues : [],
-        isCMHead: isCivil
+        isCMHead: false
       }));
 
       refreshHODContext();
@@ -511,458 +483,201 @@
 
     function refreshHODContext() {
       currentHODInfo = getHODInfoByEmail(activeEmail) || {
-        name: 'Dr. S. S. Quadri (HOD Civil & C&M Head)',
+        name: 'Dr. S. S. Quadri (HOD Civil Engineering)',
         email: 'hod.civil@kletech.ac.in',
-        dept: 'Civil Engineering & C&M (Campus Maintenance)',
+        dept: 'Civil Engineering Department',
         venue: 'Civil Seminar Hall',
         deptVenues: ['Civil Seminar Hall', 'Civil CAD & Structural Lab'],
-        isCMHead: true
+        isCMHead: false
       };
 
-      // Set default tab based on whether HOD is Civil (C&M) or regular HOD
-      if (currentHODInfo.isCMHead) {
-        if (!['central', 'dept', 'history', 'dir'].includes(activeTab)) {
-          activeTab = 'central';
-        }
-      } else {
-        if (activeTab === 'central') {
-          activeTab = 'dept';
-        }
-      }
-
-      updateNavbarAndHeader();
-      renderTabsBar();
-      renderPage();
-    }
-
-    function updateNavbarAndHeader() {
-      const isCM = currentHODInfo.isCMHead;
-
-      // Navbar
+      // Navbar & Header
       document.getElementById('navHODName').innerText = currentHODInfo.name;
       document.getElementById('navHODEmail').innerText = currentHODInfo.email;
+      document.getElementById('headerTitle').innerText = `Head of Department — ${currentHODInfo.dept}`;
+      document.getElementById('headerSubtitle').innerText = `Academic Sign-Off & Governance for ${currentHODInfo.deptVenues.join(' & ')}`;
+      document.getElementById('headerScopePill').innerHTML = `🎓 ${currentHODInfo.dept}`;
+      document.getElementById('jurisdictionBadge').innerText = currentHODInfo.deptVenues.join(', ');
 
-      // Header
-      if (isCM) {
-        document.getElementById('headerTitle').innerText = "Head of Department (Civil) & Head of C&M";
-        document.getElementById('headerSubtitle').innerText = "Centralised Facilities Executive Purview + Civil Department Venues";
-        document.getElementById('headerScopePill').innerHTML = "🏢 C&amp;M Centralised Facilities + Civil Dept";
-        document.getElementById('cmNoticeBanner').style.display = 'flex';
-      } else {
-        document.getElementById('headerTitle').innerText = `Head of Department — ${currentHODInfo.dept}`;
-        document.getElementById('headerSubtitle').innerText = `Academic Sign-Off & Governance for ${currentHODInfo.venue || 'Department Venues'}`;
-        document.getElementById('headerScopePill').innerHTML = `🎓 ${currentHODInfo.dept} Scope`;
-        document.getElementById('cmNoticeBanner').style.display = 'none';
-      }
-    }
-
-    function renderTabsBar() {
-      const isCM = currentHODInfo.isCMHead;
-      const container = document.getElementById('tabButtonsContainer');
-      requests = getStoredRequests();
-
-      let centralCount = 0;
-      let deptCount = 0;
-
-      if (isCM) {
-        centralCount = requests.filter(r => r.facilityType === 'Centralised' && r.status === 'Pending C&M Head').length;
-        deptCount = requests.filter(r => 
-          r.facilityType === 'Departmental' && 
-          (r.facilityName === 'Civil Seminar Hall' || r.facilityName === 'Civil CAD & Structural Lab') && 
-          r.status === 'Under Review'
-        ).length;
-
-        container.innerHTML = `
-          <button class="role-tab-btn ${activeTab === 'central' ? 'active' : ''}" onclick="switchTab('central')">
-            🏢 Centralised Facilities (C&amp;M Sanction)
-            <span class="tab-badge">${centralCount}</span>
-          </button>
-          <button class="role-tab-btn ${activeTab === 'dept' ? 'active' : ''}" onclick="switchTab('dept')">
-            🏛️ Civil Department Facilities
-            <span class="tab-badge">${deptCount}</span>
-          </button>
-          <button class="role-tab-btn ${activeTab === 'history' ? 'active' : ''}" onclick="switchTab('history')">
-            📋 Audit Trail &amp; History
-          </button>
-          <button class="role-tab-btn ${activeTab === 'dir' ? 'active' : ''}" onclick="switchTab('dir')">
-            📑 Facility Directory
-          </button>
-        `;
-      } else {
-        const venueName = currentHODInfo.venue;
-        deptCount = requests.filter(r => 
-          r.facilityType === 'Departmental' && 
-          r.facilityName === venueName && 
-          r.status === 'Under Review'
-        ).length;
-
-        container.innerHTML = `
-          <button class="role-tab-btn ${activeTab === 'dept' ? 'active' : ''}" onclick="switchTab('dept')">
-            📥 Awaiting Academic Sign-Off
-            <span class="tab-badge">${deptCount}</span>
-          </button>
-          <button class="role-tab-btn ${activeTab === 'history' ? 'active' : ''}" onclick="switchTab('history')">
-            📋 Department Booking History
-          </button>
-          <button class="role-tab-btn ${activeTab === 'dir' ? 'active' : ''}" onclick="switchTab('dir')">
-            🏛️ My Department Facility
-          </button>
-        `;
-      }
+      renderPage();
     }
 
     function switchTab(tabKey) {
       activeTab = tabKey;
-      renderTabsBar();
+      document.getElementById('btnTabDept').classList.toggle('active', tabKey === 'dept');
+      document.getElementById('btnTabHistory').classList.toggle('active', tabKey === 'history');
+      document.getElementById('btnTabDir').classList.toggle('active', tabKey === 'dir');
+
+      document.getElementById('tabContentDept').style.display = (tabKey === 'dept') ? 'block' : 'none';
+      document.getElementById('tabContentHistory').style.display = (tabKey === 'history') ? 'block' : 'none';
+      document.getElementById('tabContentDirectory').style.display = (tabKey === 'dir') ? 'block' : 'none';
+
       renderPage();
     }
 
     function renderPage() {
       requests = getStoredRequests();
-      const isCM = currentHODInfo.isCMHead;
+      const venues = getStoredFacilities();
 
-      // Hide all panels
-      document.getElementById('tabContentCentral').style.display = 'none';
-      document.getElementById('tabContentDept').style.display = 'none';
-      document.getElementById('tabContentHistory').style.display = 'none';
-      document.getElementById('tabContentDirectory').style.display = 'none';
+      const myVenues = currentHODInfo.deptVenues || [currentHODInfo.venue];
 
-      // -------------------------------------------------------------
-      // METRICS
-      // -------------------------------------------------------------
-      if (isCM) {
-        const pendingCM = requests.filter(r => r.facilityType === 'Centralised' && r.status === 'Pending C&M Head');
-        const pendingCivil = requests.filter(r => 
-          r.facilityType === 'Departmental' && 
-          (r.facilityName === 'Civil Seminar Hall' || r.facilityName === 'Civil CAD & Structural Lab') && 
-          r.status === 'Under Review'
-        );
-        const confirmedCM = requests.filter(r => 
-          ['Confirmed', 'AV Notified'].includes(r.status) && 
-          (r.facilityType === 'Centralised' || r.facilityName.includes('Civil'))
-        );
+      // Filter requests belonging to this HOD's department venues
+      const myDeptRequests = requests.filter(r => 
+        r.facilityType === 'Departmental' && 
+        myVenues.includes(r.facilityName)
+      );
 
-        document.getElementById('metricTitle1').innerText = "Pending C&M Sanction";
-        document.getElementById('metricVal1').innerText = pendingCM.length;
+      const pendingReqs = myDeptRequests.filter(r => r.status === 'Under Review');
+      const confirmedReqs = myDeptRequests.filter(r => r.status === 'Confirmed' || r.status === 'AV Notified');
 
-        document.getElementById('metricTitle2').innerText = "Pending Civil Dept";
-        document.getElementById('metricVal2').innerText = pendingCivil.length;
+      // Update metrics
+      document.getElementById('metricVal1').innerText = pendingReqs.length;
+      document.getElementById('metricVal2').innerText = confirmedReqs.length;
+      document.getElementById('metricVal3').innerText = myVenues.length;
 
-        document.getElementById('metricTitle3').innerText = "Confirmed (Purview)";
-        document.getElementById('metricVal3').innerText = confirmedCM.length;
-      } else {
-        const venueName = currentHODInfo.venue;
-        const pendingDept = requests.filter(r => 
-          r.facilityType === 'Departmental' && 
-          r.facilityName === venueName && 
-          r.status === 'Under Review'
-        );
-        const confirmedDept = requests.filter(r => 
-          ['Confirmed', 'AV Notified'].includes(r.status) && 
-          r.facilityName === venueName
-        );
+      document.getElementById('badgePendingCount').innerText = `${pendingReqs.length} Pending`;
+      document.getElementById('tabDeptBadge').innerText = pendingReqs.length;
+      document.getElementById('tabHistoryBadge').innerText = myDeptRequests.length;
+      document.getElementById('venuesBadgeCount').innerText = `${myVenues.length} Facilities`;
 
-        document.getElementById('metricTitle1').innerText = "Pending Academic Sign-Off";
-        document.getElementById('metricVal1').innerText = pendingDept.length;
-
-        document.getElementById('metricTitle2').innerText = "Confirmed Department Events";
-        document.getElementById('metricVal2').innerText = confirmedDept.length;
-
-        const allFacs = getStoredFacilities();
-        const myFac = allFacs.find(f => f.name === venueName);
-        document.getElementById('metricTitle3').innerText = "Seating Capacity";
-        document.getElementById('metricVal3').innerText = myFac ? `${myFac.capacity} seats` : "—";
-      }
-
-      // -------------------------------------------------------------
-      // ACTIVE TAB VIEW
-      // -------------------------------------------------------------
-      if (activeTab === 'central' && isCM) {
-        document.getElementById('tabContentCentral').style.display = 'block';
-        renderCentralisedQueue();
-      } else if (activeTab === 'dept') {
-        document.getElementById('tabContentDept').style.display = 'block';
-        renderDepartmentQueue();
-      } else if (activeTab === 'history') {
-        document.getElementById('tabContentHistory').style.display = 'block';
-        renderHistory();
-      } else if (activeTab === 'dir') {
-        document.getElementById('tabContentDirectory').style.display = 'block';
-        renderFacilitiesDirectory();
-      }
-    }
-
-    // 1. Centralised Facilities Queue (C&M Head Sanction)
-    function renderCentralisedQueue() {
-      const pendingCM = requests.filter(r => r.facilityType === 'Centralised' && r.status === 'Pending C&M Head');
-      document.getElementById('cmBadgeCount').innerText = `${pendingCM.length} Awaiting Sanction`;
-
-      const tbody = document.getElementById('cmPendingTbody');
-      if (pendingCM.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
-          <div style="font-size:2rem; margin-bottom:8px;">🎉</div>
-          <div style="font-weight:700;">No centralised facility requests awaiting C&amp;M Head sanction!</div>
-          <div style="font-size:0.82rem; margin-top:4px;">All escalated bookings from Facility Manager are sanctioned.</div>
-        </td></tr>`;
-      } else {
-        tbody.innerHTML = pendingCM.map(r => {
-          const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-          return `<tr>
-            <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
-            <td>
-              <strong>${r.eventName}</strong>
-              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
-                By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
-              </div>
+      // 1. Render Pending Tab
+      const tbody = document.getElementById('deptRequestsTbody');
+      if (pendingReqs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; padding:36px; color:#64748b;">
+              <div style="font-size:2rem; margin-bottom:8px;">✅</div>
+              <strong>No Department Requisitions Awaiting Sign-Off</strong>
+              <p style="font-size:0.82rem; margin:4px 0 0 0;">All requests for ${myVenues.join(' and ')} are up to date.</p>
             </td>
-            <td><span class="badge badge-central">${r.facilityName}</span></td>
-            <td>
-              <div style="font-weight:700;">📅 ${r.date}</div>
-              <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
-            </td>
-            <td><b>${r.attendees}</b> <span style="font-size:0.78rem; color:#64748b;">delegates</span></td>
-            <td style="font-size:0.8rem; color:#0f172a; font-weight:600;">
-              <span style="color:#d97706;">⚡ Forwarded by FM:</span> ${r.remarks || 'Tier-1 verified'}
-            </td>
-            <td>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn-cm-sanction" onclick="handleCMSanction('${r.id}')">✓ Grant C&amp;M Sanction</button>
-                <button class="btn-sm btn-reject" onclick="handleReject('${r.id}', 'C&M')">✕ Reject</button>
-                <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
-              </div>
-            </td>
-          </tr>`;
-        }).join('');
-      }
-    }
-
-    // 2. Departmental Facilities Queue
-    function renderDepartmentQueue() {
-      const isCM = currentHODInfo.isCMHead;
-      let pendingDept = [];
-
-      if (isCM) {
-        document.getElementById('deptQueueTitle').innerHTML = `<span>🏛️</span> Civil Department Requests Awaiting Sign-Off`;
-        document.getElementById('deptQueueSubtitle').innerText = `Academic reviews for Civil Seminar Hall & Civil CAD Lab`;
-        pendingDept = requests.filter(r => 
-          r.facilityType === 'Departmental' && 
-          (r.facilityName === 'Civil Seminar Hall' || r.facilityName === 'Civil CAD & Structural Lab') && 
-          r.status === 'Under Review'
-        );
-      } else {
-        const venue = currentHODInfo.venue;
-        document.getElementById('deptQueueTitle').innerHTML = `<span>📥</span> ${currentHODInfo.dept} Requests Awaiting Sign-Off`;
-        document.getElementById('deptQueueSubtitle').innerText = `Academic reviews for ${venue || 'Department Hall'}`;
-        pendingDept = requests.filter(r => 
-          r.facilityType === 'Departmental' && 
-          r.facilityName === venue && 
-          r.status === 'Under Review'
-        );
-      }
-
-      document.getElementById('deptBadgeCount').innerText = `${pendingDept.length} Action Required`;
-      const tbody = document.getElementById('deptPendingTbody');
-
-      if (pendingDept.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:#64748b;">
-          <div style="font-size:2rem; margin-bottom:8px;">🎉</div>
-          <div style="font-weight:700;">No pending departmental requests.</div>
-          <div style="font-size:0.82rem; margin-top:4px;">All academic booking requests have been reviewed!</div>
-        </td></tr>`;
-      } else {
-        tbody.innerHTML = pendingDept.map(r => {
-          const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-          return `<tr>
-            <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
-            <td>
-              <strong>${r.eventName}</strong>
-              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
-                By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
-              </div>
-            </td>
-            <td><span class="badge badge-dept">${r.facilityName}</span></td>
-            <td>
-              <div style="font-weight:700;">📅 ${r.date}</div>
-              <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
-            </td>
-            <td><b>${r.attendees}</b> <span style="font-size:0.78rem; color:#64748b;">participants</span></td>
-            <td>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn-sm btn-approve" onclick="handleDeptApprove('${r.id}')">✓ Approve (Academic)</button>
-                <button class="btn-sm btn-reject" onclick="handleReject('${r.id}', 'HOD')">✕ Reject</button>
-                <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
-              </div>
-            </td>
-          </tr>`;
-        }).join('');
-      }
-    }
-
-    // 3. Processed History & Audit Trail
-    function renderHistory() {
-      const isCM = currentHODInfo.isCMHead;
-      let relevantRequests = [];
-
-      if (isCM) {
-        relevantRequests = requests.filter(r => 
-          (r.facilityType === 'Centralised' || r.facilityName.includes('Civil')) &&
-          r.status !== 'Under Review' && r.status !== 'Pending C&M Head'
-        );
-      } else {
-        const venue = currentHODInfo.venue;
-        relevantRequests = requests.filter(r => 
-          r.facilityType === 'Departmental' && 
-          r.facilityName === venue && 
-          r.status !== 'Under Review'
-        );
-      }
-
-      const tbody = document.getElementById('historyTbody');
-      if (relevantRequests.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">No processed bookings in audit trail yet.</td></tr>`;
-      } else {
-        tbody.innerHTML = relevantRequests.map(r => {
-          const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-          return `<tr>
-            <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
-            <td>
-              <strong>${r.eventName}</strong>
-              <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
-                By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
-              </div>
-            </td>
-            <td>
-              <span class="badge ${r.facilityType === 'Centralised' ? 'badge-central' : 'badge-dept'}">${r.facilityName}</span>
-            </td>
-            <td>
-              <div style="font-weight:700;">📅 ${r.date}</div>
-              <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
-            </td>
-            <td style="font-size:0.8rem; font-weight:600; color:#475569;">${r.currentStage}</td>
-            <td><span class="badge ${getStatusBadge(r.status)}">${r.status}</span></td>
-            <td style="font-size:0.8rem; color:#64748b; max-width:240px;">${r.remarks || '—'}</td>
-          </tr>`;
-        }).join('');
-      }
-    }
-
-    // 4. Facilities Directory
-    function renderFacilitiesDirectory() {
-      const isCM = currentHODInfo.isCMHead;
-      const allFacs = getStoredFacilities();
-      let facilities = [];
-
-      if (isCM) {
-        document.getElementById('dirPanelTitle').innerHTML = `<span>🏢</span> Centralised Venues &amp; Civil Facilities Purview`;
-        document.getElementById('dirBadge').innerText = "6 Facilities in Jurisdiction";
-        facilities = allFacs.filter(f => f.Is_Centralized || f.Department_ID === 'DEPT_CV');
-      } else {
-        const venue = currentHODInfo.venue;
-        document.getElementById('dirPanelTitle').innerHTML = `<span>🏛️</span> ${currentHODInfo.dept} Department Venue`;
-        document.getElementById('dirBadge').innerText = "Department Facility";
-        facilities = allFacs.filter(f => f.name === venue || f.Facility_Name === venue);
-      }
-
-      const container = document.getElementById('facilitiesGridContainer');
-      container.innerHTML = facilities.map(f => {
-        const confirmedCount = requests.filter(r => (r.facilityName === f.name || r.facilityName === f.Facility_Name) && ['Confirmed', 'AV Notified'].includes(r.status)).length;
-        return `
-          <div class="venue-card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
-              <h4 style="font-size:1.05rem; font-weight:800; color:#0f172a; margin:0;">${f.name}</h4>
-              <span class="badge ${f.Is_Centralized ? 'badge-central' : 'badge-dept'}">${f.Is_Centralized ? 'Centralised' : 'Departmental'}</span>
-            </div>
-            <div style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">
-              Category: <b>${f.Category || 'Hall'}</b> &bull; Capacity: <b>${f.capacity} seats</b>
-            </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:0.78rem; font-weight:700; color:#475569;">Confirmed Events:</span>
-              <span style="font-size:1rem; font-weight:900; color:var(--kle-crimson);">${confirmedCount}</span>
-            </div>
-          </div>
+          </tr>
         `;
-      }).join('');
-    }
-
-    // ACTIONS
-    function handleCMSanction(id) {
-      const r = requests.find(x => x.id === id);
-      if (!r) return;
-      if (confirm(`Grant Final Executive C&M Sanction for:\n\n"${r.eventName}"\nFacility: ${r.facilityName}\nDate: ${r.date}\n\nUpon confirmation, this booking will be marked CONFIRMED and routed to InfoCell for Audio-Visual clearance.`)) {
-        r.status = "Confirmed";
-        r.Status = "Confirmed";
-        r.currentStage = "Sanctioned by C&M Head (Civil HOD) - Awaiting AV Clearance";
-        r.remarks = `Final executive sanction granted by Dr. S. S. Quadri (Civil HOD & C&M Head). AV logistics routed to InfoCell.`;
-        saveStoredRequests(requests);
-        alert(`✅ C&M Executive Sanction granted for ${id}! InfoCell has been notified for AV logistics.`);
-        renderTabsBar();
-        renderPage();
+      } else {
+        tbody.innerHTML = pendingReqs.map(r => `
+          <tr>
+            <td><strong style="font-family:monospace; color:#0f172a;">${r.id || r.Request_ID}</strong></td>
+            <td>
+              <div style="font-weight:700; color:#0f172a;">${r.eventName || r.Purpose}</div>
+              <div style="font-size:0.75rem; color:#64748b;">${r.purpose || ''}</div>
+            </td>
+            <td>${r.requesterName || 'Student Coordinator'}</td>
+            <td><span class="badge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">🏛️ ${r.facilityName}</span></td>
+            <td>
+              <div style="font-weight:700;">${r.date || r.Booking_Date}</div>
+              <div style="font-size:0.78rem; color:#64748b;">${r.timeDisplay || r.timeSlot}</div>
+            </td>
+            <td><strong>${r.attendees || 0}</strong></td>
+            <td>
+              <span class="badge" style="${r.isFaculty ? 'background:#dcfce7; color:#166534; border:1px solid #bbf7d0;' : 'background:#f1f5f9; color:#475569;'}">
+                ${r.isFaculty ? 'Faculty (High)' : 'Student Club'}
+              </span>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-approve" onclick="approveDeptRequest('${r.id || r.Request_ID}')">
+                  ✅ Approve
+                </button>
+                <button class="btn-reject" onclick="rejectDeptRequest('${r.id || r.Request_ID}')">
+                  Reject
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
       }
-    }
 
-    function handleDeptApprove(id) {
-      const r = requests.find(x => x.id === id);
-      if (!r) return;
-      if (confirm(`Grant Academic Sign-Off for:\n\n"${r.eventName}"\nFacility: ${r.facilityName}\nDate: ${r.date}`)) {
-        r.status = "Confirmed";
-        r.Status = "Confirmed";
-        r.currentStage = `Academic Approval Granted by ${currentHODInfo.dept} HOD`;
-        r.remarks = `Approved by ${currentHODInfo.name}.`;
-        saveStoredRequests(requests);
-        alert(`✅ Booking ${id} confirmed!`);
-        renderTabsBar();
-        renderPage();
+      // 2. Render History Tab
+      const historyTbody = document.getElementById('historyTbody');
+      document.getElementById('historyBadgeCount').innerText = `${myDeptRequests.length} Records`;
+
+      if (myDeptRequests.length === 0) {
+        historyTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">No department booking records found.</td></tr>`;
+      } else {
+        historyTbody.innerHTML = myDeptRequests.map(r => {
+          const isConf = (r.status === 'Confirmed' || r.status === 'AV Notified');
+          return `
+            <tr>
+              <td><strong style="font-family:monospace; color:#0f172a;">${r.id || r.Request_ID}</strong></td>
+              <td><strong>${r.eventName || r.Purpose}</strong></td>
+              <td><span style="font-weight:600; color:#1d4ed8;">${r.facilityName}</span></td>
+              <td>
+                <div>${r.date || r.Booking_Date}</div>
+                <div style="font-size:0.78rem; color:#64748b;">${r.timeDisplay || r.timeSlot}</div>
+              </td>
+              <td>${r.requesterName || 'Student Coordinator'}</td>
+              <td>
+                <span class="badge ${isConf ? 'badge-confirmed' : (r.status === 'Rejected' ? 'badge-rejected' : 'badge-pending')}">
+                  ${isConf ? '✅ Approved' : r.status}
+                </span>
+              </td>
+              <td style="font-size:0.8rem; color:#475569;">${r.remarks || 'Academic sign-off processed.'}</td>
+            </tr>
+          `;
+        }).join('');
       }
+
+      // 3. Render Directory Tab
+      const grid = document.getElementById('deptVenuesGrid');
+      const myVenueObjects = venues.filter(v => myVenues.includes(v.name || v.Facility_Name));
+      grid.innerHTML = myVenueObjects.map(v => `
+        <div class="catalog-card">
+          <div class="catalog-header">
+            <h4 class="catalog-title">${v.name || v.Facility_Name}</h4>
+            <span class="badge badge-departmental">Departmental</span>
+          </div>
+          <div class="catalog-capacity-pill">
+            <span style="font-size:0.85rem; font-weight:700; color:#334155;">Seating Capacity:</span>
+            <span style="font-weight:800; font-size:1.05rem; color:#8B1528;">${v.capacity || v.Capacity} seats</span>
+          </div>
+          <div style="font-size:0.82rem; color:#475569; margin-bottom:14px; line-height:1.5;">
+            <strong>Department Scope:</strong> ${v.department || currentHODInfo.dept}<br>
+            <strong>Approval Authority:</strong> ${currentHODInfo.name}<br>
+            <strong>Category:</strong> ${v.Category || 'Seminar Hall'}
+          </div>
+          <div class="catalog-amenities">
+            <span class="amenity-tag">Audio-Visual System</span>
+            <span class="amenity-tag">Wi-Fi &amp; LAN</span>
+            <span class="amenity-tag">Air Conditioned</span>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function handleReject(id, roleType) {
-      const reason = prompt(`Enter mandatory rejection reason for ${id}:`, "Department curriculum event scheduled or academic conflict.");
-      if (reason && reason.trim()) {
-        const r = requests.find(x => x.id === id);
-        if (!r) return;
-        r.status = "Rejected";
-        r.Status = "Rejected";
-        r.currentStage = `Rejected by ${roleType} (${currentHODInfo.name})`;
-        r.remarks = `Rejected: ${reason.trim()}`;
-        saveStoredRequests(requests);
-        alert(`Request ${id} has been rejected.`);
-        renderTabsBar();
-        renderPage();
-      }
+    function approveDeptRequest(reqId) {
+      if (!confirm(`Grant direct academic approval for department requisition ${reqId}?`)) return;
+
+      requests = getStoredRequests();
+      const req = requests.find(r => (r.id || r.Request_ID) === reqId);
+      if (!req) return;
+
+      req.status = 'Confirmed';
+      req.Status = 'Confirmed';
+      req.currentStage = `Academic Approval Granted by HOD (${currentHODInfo.dept})`;
+      req.sanctionOrderId = `KLE/DEPT-SAN/2026/${Math.floor(100 + Math.random() * 900)}`;
+      req.sanctionTimestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+      req.sanctionedBy = currentHODInfo.name;
+      req.remarks = `Direct academic sign-off granted by ${currentHODInfo.name}. Dispatched to InfoCell.`;
+
+      saveStoredRequests(requests);
+      refreshHODContext();
     }
 
-    function openDetails(id) {
-      const r = requests.find(x => x.id === id);
-      if (!r) return;
-      const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-      document.getElementById('detTitle').innerText = `Request Details — ${r.id}`;
-      document.getElementById('detBody').innerHTML = `
-        <p style="margin-bottom:8px;"><strong>Event Name:</strong> ${r.eventName}</p>
-        <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
-        <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
-        <p style="margin-bottom:8px;"><strong>Date &amp; Time:</strong> 📅 ${r.date} &nbsp;⏰ ${timeLabel}</p>
-        <p style="margin-bottom:8px;"><strong>Expected Attendees:</strong> ${r.attendees} participants</p>
-        <p style="margin-bottom:8px;"><strong>Purpose / Description:</strong> ${r.purpose || '—'}</p>
-        <p style="margin-bottom:8px;"><strong>Current Stage:</strong> ${r.currentStage}</p>
-        <p style="margin-bottom:8px;"><strong>Status:</strong> <span class="badge ${getStatusBadge(r.status)}">${r.status}</span></p>
-        <p style="margin-bottom:0;"><strong>Remarks:</strong> ${r.remarks || '—'}</p>
-      `;
-      document.getElementById('modalDetails').style.display = 'flex';
-    }
+    function rejectDeptRequest(reqId) {
+      const reason = prompt("Enter the academic justification for rejecting this request:", "Scheduled academic lecture / internal department assessment.");
+      if (reason === null) return;
 
-    function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
-    }
+      requests = getStoredRequests();
+      const req = requests.find(r => (r.id || r.Request_ID) === reqId);
+      if (!req) return;
 
-    function getStatusBadge(status) {
-      if (status === 'Confirmed' || status === 'AV Notified') return 'badge-confirmed';
-      if (status === 'Rejected') return 'badge-rejected';
-      if (status === 'Pending C&M Head') return 'badge-forwarded';
-      return 'badge-pending';
-    }
+      req.status = 'Rejected';
+      req.Status = 'Rejected';
+      req.currentStage = `Rejected by HOD (${currentHODInfo.dept})`;
+      req.remarks = `Academic rejection: ${reason}`;
 
-    // Initialize on page load
-    initPage();
+      saveStoredRequests(requests);
+      refreshHODContext();
+    }
   </script>
 </body>
 </html>

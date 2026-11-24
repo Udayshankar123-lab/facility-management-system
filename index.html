@@ -422,9 +422,10 @@
               <select id="rolePicker" class="role-select" onchange="autoFillRole(this.value)" title="Choose quick role">
                 <option value="" disabled selected>⚡ Autofill Role</option>
                 <option value="fm">Facility Manager (Admin)</option>
+                <option value="cm">C&amp;M Head (Centralised Facilities)</option>
+                <option value="civil">Civil HOD (Civil Facilities)</option>
                 <option value="faculty">Authorized Faculty</option>
                 <option value="sc">Student Coordinator</option>
-                <option value="cm">Civil HOD &amp; C&amp;M Head</option>
                 <option value="cse">CSE Dept HOD</option>
                 <option value="ec">E&amp;C Dept HOD</option>
                 <option value="bt">Biotech Dept HOD</option>
@@ -460,6 +461,14 @@
         email: 'facility.manager@kletech.ac.in',
         pwd: 'Admin@1234'
       },
+      cm: {
+        email: 'cm.head@kletech.ac.in',
+        pwd: 'CM@kletech2026'
+      },
+      civil: {
+        email: 'hod.civil@kletech.ac.in',
+        pwd: 'KLE@hod123'
+      },
       faculty: {
         email: 'faculty@kletech.ac.in',
         pwd: 'KLE@faculty123'
@@ -467,10 +476,6 @@
       sc: {
         email: 'sc@kletech.ac.in',
         pwd: 'KLE@sc123'
-      },
-      cm: {
-        email: 'hod.civil@kletech.ac.in',
-        pwd: 'KLE@hod123'
       },
       cse: {
         email: 'hod.cse@kletech.ac.in',
@@ -531,7 +536,21 @@
           setTimeout(() => { window.location.href = "facility-manager.html"; }, 400);
         }
 
-        // 2. Authorized Faculty Login (Academic Priority Requisitions)
+        // 2. Head of Construction & Maintenance (C&M Head - Centralised Facilities Executive Sanction)
+        else if ((emailInput === "cm.head@kletech.ac.in" || emailInput === "cm@kletech.ac.in" || emailInput === "cm") && (password === "CM@kletech2026" || password === "Admin@1234" || password === "KLE@cm123")) {
+          sessionStorage.setItem('fms_user', JSON.stringify({
+            role: 'cm',
+            name: 'Er. B. R. Patil (Head, Construction & Maintenance)',
+            email: 'cm.head@kletech.ac.in',
+            scope: 'Centralised Campus Facilities'
+          }));
+          alertBox.className = "alert-msg alert-success";
+          alertBox.innerText = "Login Successful! Redirecting to C&M Head Portal (Centralised Facilities)...";
+          alertBox.style.display = 'block';
+          setTimeout(() => { window.location.href = "cm.html"; }, 400);
+        }
+
+        // 3. Authorized Faculty Login (Academic Priority Requisitions)
         else if ((emailInput === "faculty@kletech.ac.in" || emailInput === "faculty" || emailInput === "anitha.n@kletech.ac.in" || emailInput === "chetan.b@kletech.ac.in") && (password === "KLE@faculty123" || password === "FAC@kletech2026")) {
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'faculty',
@@ -545,7 +564,7 @@
           setTimeout(() => { window.location.href = "faculty.html"; }, 400);
         }
 
-        // 3. Student Coordinator Login
+        // 4. Student Coordinator Login
         else if ((emailInput === "sc@kletech.ac.in" || emailInput === "student" || emailInput === "sc") && (password === "KLE@sc123" || password === "SC@kletech2026")) {
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'sc',
@@ -558,7 +577,7 @@
           setTimeout(() => { window.location.href = "student-coordinator.html"; }, 400);
         }
 
-        // 4. Head of Department (HOD) - Civil HOD (C&M Head), CSE HOD, E&C HOD, BT HOD
+        // 5. Head of Department (HOD) - Civil HOD (Civil Facilities ONLY), CSE HOD, E&C HOD, BT HOD
         else if (['hod.civil@kletech.ac.in', 'hod.cse@kletech.ac.in', 'hod.ec@kletech.ac.in', 'hod.bt@kletech.ac.in', 'hod'].includes(emailInput) && (password === "KLE@hod123" || password === "HOD@kletech2026")) {
           const effectiveEmail = emailInput === 'hod' ? 'hod.civil@kletech.ac.in' : emailInput;
           const hodInfo = (typeof getHODInfoByEmail === 'function') ? getHODInfoByEmail(effectiveEmail) : null;
@@ -566,23 +585,23 @@
 
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'hod',
-            name: hodInfo ? hodInfo.name : (isCivil ? 'Prof. C. B. Shivayogimath (Civil HOD & C&M Head)' : 'Head of Department'),
+            name: hodInfo ? hodInfo.name : (isCivil ? 'Dr. S. S. Quadri (HOD Civil Engineering)' : 'Head of Department'),
             email: effectiveEmail,
-            dept: hodInfo ? hodInfo.dept : (isCivil ? 'DEPT_CIVIL' : 'DEPT_CSE'),
+            dept: hodInfo ? hodInfo.dept : (isCivil ? 'DEPT_CV' : 'DEPT_CSE'),
             venue: hodInfo ? hodInfo.venue : null,
             deptVenues: hodInfo ? hodInfo.deptVenues : [],
-            isCMHead: isCivil
+            isCMHead: false
           }));
 
           alertBox.className = "alert-msg alert-success";
           alertBox.innerText = isCivil
-            ? "Login Successful! Redirecting to Civil HOD & C&M Head Portal..."
+            ? "Login Successful! Redirecting to Civil Engineering HOD Portal..."
             : `Login Successful! Redirecting to ${hodInfo ? hodInfo.dept : 'Department'} HOD Portal...`;
           alertBox.style.display = 'block';
           setTimeout(() => { window.location.href = "hod.html"; }, 400);
         }
 
-        // 5. InfoCell Department Head Login
+        // 6. InfoCell Department Head Login
         else if ((emailInput === "infocell@kletech.ac.in" || emailInput === "infocell.head@kletech.ac.in" || emailInput === "infocell") && (password === "KLE@av123" || password === "AV@kletech2026")) {
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'av',
