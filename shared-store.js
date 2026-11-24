@@ -624,6 +624,43 @@ function saveStoredRequests(requests) {
   localStorage.setItem(key, JSON.stringify(requests));
   localStorage.setItem('fms_requests_v5', JSON.stringify(requests));
   recordApprovalAudit(requests);
+  pushSyncToServer(requests, getStoredApprovals());
+}
+
+// --- OPTIONAL MULTI-LAPTOP REAL-TIME SYNC ENGINE ---
+function pushSyncToServer(requests, approvals) {
+  try {
+    fetch('/api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requests, approvals, timestamp: Date.now() })
+    }).catch(() => {});
+  } catch(e) {}
+}
+
+async function pullSyncFromServer() {
+  try {
+    const res = await fetch('/api/sync');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.requests && Array.isArray(data.requests) && data.requests.length > 0) {
+      const currentReqs = localStorage.getItem(STORAGE_PREFIX + 'requests');
+      if (JSON.stringify(data.requests) !== currentReqs) {
+        localStorage.setItem(STORAGE_PREFIX + 'requests', JSON.stringify(data.requests));
+        if (data.approvals) {
+          localStorage.setItem(STORAGE_PREFIX + 'approvals', JSON.stringify(data.approvals));
+        }
+        window.dispatchEvent(new Event('storage'));
+      }
+    }
+  } catch(e) {}
+}
+
+// Background sync poll every 2.5 seconds when running on network
+if (typeof window !== 'undefined') {
+  setInterval(pullSyncFromServer, 2500);
+  window.addEventListener('focus', pullSyncFromServer);
+  pullSyncFromServer();
 }
 
 function getStoredApprovals() {
@@ -642,6 +679,7 @@ function getStoredApprovals() {
 
 function saveStoredApprovals(approvals) {
   localStorage.setItem(STORAGE_PREFIX + 'approvals', JSON.stringify(approvals));
+  pushSyncToServer(getStoredRequests(), approvals);
 }
 
 function recordApprovalAudit(requests) {
