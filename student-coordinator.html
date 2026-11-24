@@ -497,7 +497,7 @@
     let selectedFacilityForBooking = null;
 
     function initPage() {
-      venues = getStoredVenues();
+      venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
       requests = getStoredRequests();
       renderCatalog();
       renderHistory();
@@ -523,7 +523,12 @@
       document.getElementById('btnTabHistory').className = tabName === 'history' ? 'role-tab active' : 'role-tab';
       document.getElementById('btnTabRequest').className = tabName === 'request' ? 'role-tab active' : 'role-tab';
 
+      if (tabName === 'history') {
+        requests = getStoredRequests();
+        renderHistory();
+      }
       if (tabName === 'request') {
+        requests = getStoredRequests();
         evaluateFacilityAvailability();
       }
     }
@@ -532,23 +537,28 @@
     function renderCatalog() {
       const container = document.getElementById('catalogVenuesGrid');
       container.innerHTML = venues.map(v => {
-        const isCentral = v.type === 'Centralised';
+        const isCentral = v.Is_Centralized || v.type === 'Centralised';
+        const vName = v.Facility_Name || v.name;
+        const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
+        const vType = isCentral ? 'Centralised' : (v.type || 'Departmental');
+        const vDept = v.department || (v.Department_ID === 'DEPT_CENTRAL' ? 'Central Campus Administration' : 'Department');
+
         return `
           <div class="catalog-card">
             <div>
               <div class="catalog-header">
-                <h4 class="catalog-title">${v.name}</h4>
-                <span class="badge ${isCentral ? 'badge-central' : 'badge-dept'}">${v.type}</span>
+                <h4 class="catalog-title">${vName}</h4>
+                <span class="badge ${isCentral ? 'badge-central' : 'badge-dept'}">${vType}</span>
               </div>
               
               <div class="catalog-capacity-pill">
                 <span style="font-size:0.85rem; color:#475569; font-weight:600;">Seating Capacity:</span>
-                <span style="font-size:0.95rem; font-weight:800; color:#0f172a;">${v.capacity} seats</span>
+                <span style="font-size:0.95rem; font-weight:800; color:#0f172a;">${vCap} seats</span>
               </div>
 
               <div style="font-size:0.85rem; color:#334155; margin-bottom:12px;">
                 <strong>Governing Department:</strong><br/>
-                <span style="color:#64748b;">${v.department}</span>
+                <span style="color:#64748b;">${vDept}</span>
               </div>
 
               <div class="catalog-amenities">
@@ -560,7 +570,7 @@
               </div>
             </div>
 
-            <button class="btn-catalog-book" onclick="startBookingForVenue('${v.name}')">
+            <button class="btn-catalog-book" onclick="startBookingForVenue('${vName}')">
               ⚡ Request Booking for This Facility
             </button>
           </div>
@@ -577,8 +587,8 @@
     function renderHistory() {
       document.getElementById('tabHistoryCount').innerText = requests.length;
       document.getElementById('scTotalCount').innerText = requests.length;
-      document.getElementById('scPendingCount').innerText = requests.filter(r => r.status.includes('Review') || r.status.includes('Head')).length;
-      document.getElementById('scConfirmedCount').innerText = requests.filter(r => r.status === 'Confirmed').length;
+      document.getElementById('scPendingCount').innerText = requests.filter(r => !['Confirmed','Rejected','AV Notified'].includes(r.status)).length;
+      document.getElementById('scConfirmedCount').innerText = requests.filter(r => r.status === 'Confirmed' || r.status === 'AV Notified').length;
       document.getElementById('scBadgeCount').innerText = `${requests.length} Records`;
 
       const tbody = document.getElementById('scRequestsTbody');
@@ -617,6 +627,11 @@
 
     // ================= TAB 3: DYNAMIC REAL-TIME AVAILABILITY & READY-TO-USE TIME =================
     function evaluateFacilityAvailability(preferredVenueName = null) {
+      if (!venues || venues.length === 0) {
+        venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
+      }
+      requests = getStoredRequests();
+
       const eventName = document.getElementById('formEventName').value.trim();
       const date = document.getElementById('formDate').value;
       const startTime = document.getElementById('formStartTime').value;
@@ -659,7 +674,7 @@
       const sDisplay = minutesToDisplayTime(sMin);
       const eDisplay = minutesToDisplayTime(eMin);
       document.getElementById('analysisMetaText').innerHTML = 
-        `Evaluating 7 facilities for <b>${date}</b> | <b>${sDisplay} – ${eDisplay}</b> (${attendees} attendees)`;
+        `Evaluating ${venues.length} facilities for <b>${date}</b> | <b>${sDisplay} – ${eDisplay}</b> (${attendees} attendees)`;
 
       // Categorize facilities into Available, Busy, and Capacity Ineligible
       const availableVenues = [];
@@ -667,41 +682,53 @@
       const ineligibleVenues = [];
 
       venues.forEach(v => {
+        const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
+        const vName = v.Facility_Name || v.name;
+        const vId = v.Facility_ID || v.id;
+
         // Check capacity
-        if (v.capacity < attendees) {
+        if (vCap < attendees) {
           ineligibleVenues.push({
             venue: v,
-            reason: `Capacity insufficient: Venue accommodates ${v.capacity} seats (${attendees} requested).`
+            reason: `Capacity insufficient: Venue accommodates ${vCap} seats (${attendees} requested).`
           });
           return;
         }
 
-        // Check time-overlap with all non-rejected bookings on this date
-        const venueBookings = requests.filter(r => 
-          r.facilityName === v.name && 
-          r.date === date && 
-          r.status !== 'Rejected'
-        );
+        // Check time-overlap with all non-rejected bookings on this date (by Facility_ID or Facility_Name)
+        const venueBookings = requests.filter(r => {
+          const rFacId = r.Facility_ID || r.facilityId;
+          const rFacName = r.Facility_Name || r.facilityName;
+          const rDate = r.Booking_Date || r.date;
+          const rStatus = r.Status || r.status;
+          const matchesVenue = (rFacId && vId && rFacId === vId) || 
+                              (rFacName && vName && rFacName.trim().toLowerCase() === vName.trim().toLowerCase());
+          return matchesVenue && rDate === date && rStatus !== 'Rejected';
+        });
 
         let conflictingBooking = null;
+        let conflictStart = null;
+        let conflictEnd = null;
         for (const b of venueBookings) {
-          const bStart = b.startTime || b.timeSlot.split(" - ")[0];
-          const bEnd = b.endTime || b.timeSlot.split(" - ")[1];
-          if (checkIntervalOverlap(startTime, endTime, bStart, bEnd)) {
+          const bStart = b.Start_Time || b.startTime || (b.timeSlot ? b.timeSlot.split(" - ")[0] : null);
+          const bEnd = b.End_Time || b.endTime || (b.timeSlot ? b.timeSlot.split(" - ")[1] : null);
+          if (bStart && bEnd && checkIntervalOverlap(startTime, endTime, bStart, bEnd)) {
             conflictingBooking = b;
+            conflictStart = bStart;
+            conflictEnd = bEnd;
             break;
           }
         }
 
         if (conflictingBooking) {
-          // Calculate when the venue is next ready to use on this date
-          const bEndMins = timeStringToMinutes(conflictingBooking.endTime || conflictingBooking.timeSlot.split(" - ")[1]);
+          const bEnd = conflictEnd || conflictingBooking.End_Time || conflictingBooking.endTime || (conflictingBooking.timeSlot ? conflictingBooking.timeSlot.split(" - ")[1] : endTime);
+          const bEndMins = timeStringToMinutes(bEnd);
           const readyTimeDisplay = minutesToDisplayTime(bEndMins);
 
           busyVenues.push({
             venue: v,
-            clashEvent: conflictingBooking.eventName,
-            clashTime: conflictingBooking.timeDisplay || conflictingBooking.timeSlot,
+            clashEvent: conflictingBooking.Purpose || conflictingBooking.eventName || 'Scheduled Campus Event',
+            clashTime: conflictingBooking.timeDisplay || conflictingBooking.timeSlot || `${conflictStart} - ${conflictEnd}`,
             readyTime: readyTimeDisplay,
             readyDate: date
           });
@@ -720,14 +747,18 @@
         </div>`;
 
         availableVenues.forEach(v => {
-          const isSelected = selectedFacilityForBooking && selectedFacilityForBooking.name === v.name;
+          const vName = v.Facility_Name || v.name;
+          const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
+          const vType = v.Is_Centralized ? 'Centralised' : (v.type || 'Departmental');
+          const vDept = v.department || (v.Department_ID === 'DEPT_CENTRAL' ? 'Central Campus' : 'Department');
+          const isSelected = selectedFacilityForBooking && (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name) === vName;
           html += `
-            <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityForBooking('${v.name}')">
+            <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityForBooking('${vName}')">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                 <div>
-                  <h4 style="margin:0; font-size:1.02rem; font-weight:800; color:#0f172a;">${v.name}</h4>
+                  <h4 style="margin:0; font-size:1.02rem; font-weight:800; color:#0f172a;">${vName}</h4>
                   <div style="font-size:0.8rem; color:#475569; margin-top:2px;">
-                    ${v.type} | Dept: <b>${v.department}</b> | Capacity: <b>${v.capacity} seats</b>
+                    ${vType} | Dept: <b>${vDept}</b> | Capacity: <b>${vCap} seats</b>
                   </div>
                   <div style="font-size:0.8rem; color:#059669; font-weight:700; margin-top:6px;">
                     ✓ Zero Conflicts • Completely Available for ${sDisplay} – ${eDisplay}
@@ -806,24 +837,27 @@
 
       // Auto-select preferred venue if provided
       if (preferredVenueName) {
-        const match = availableVenues.find(v => v.name === preferredVenueName);
+        const match = availableVenues.find(v => (v.Facility_Name || v.name) === preferredVenueName);
         if (match) {
-          selectFacilityForBooking(match.name);
+          selectFacilityForBooking(match.Facility_Name || match.name);
         }
       }
 
       // Update submit container visibility
-      if (selectedFacilityForBooking && availableVenues.some(v => v.name === selectedFacilityForBooking.name)) {
+      if (selectedFacilityForBooking && availableVenues.some(v => (v.Facility_Name || v.name) === (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name))) {
         submitBox.style.display = 'block';
+        const sName = selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name;
+        const sCap = selectedFacilityForBooking.Capacity !== undefined ? selectedFacilityForBooking.Capacity : selectedFacilityForBooking.capacity;
+        const sType = selectedFacilityForBooking.Is_Centralized ? 'Centralised' : (selectedFacilityForBooking.type || 'Departmental');
         document.getElementById('selectedFacilityLabel').innerText = 
-          `${selectedFacilityForBooking.name} (${selectedFacilityForBooking.capacity} seats | ${selectedFacilityForBooking.type})`;
+          `${sName} (${sCap} seats | ${sType})`;
       } else {
         submitBox.style.display = 'none';
       }
     }
 
     function selectFacilityForBooking(venueName) {
-      selectedFacilityForBooking = venues.find(v => v.name === venueName);
+      selectedFacilityForBooking = venues.find(v => (v.Facility_Name || v.name) === venueName);
       evaluateFacilityAvailability();
     }
 
@@ -929,7 +963,8 @@
     }
 
     function getStatusBadge(status) {
-      if (status === 'Confirmed') return 'badge-confirmed';
+      if (status === 'Confirmed' || status === 'AV Notified') return 'badge-confirmed';
+      if (status === 'Pending C&M Head') return 'badge-forwarded';
       if (status === 'Rejected') return 'badge-rejected';
       return 'badge-pending';
     }

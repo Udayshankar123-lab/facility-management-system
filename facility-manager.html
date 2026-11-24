@@ -8,6 +8,131 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/pages/Dashboard.css">
+  <style>
+    :root {
+      --kle-crimson: #a80f0a;
+      --kle-dark-crimson: #450301;
+      --kle-gold: #fca311;
+      --kle-gold-hover: #ffb703;
+    }
+
+    .brand-text h2 { color: var(--kle-crimson) !important; }
+
+    /* HERO HEADER */
+    .dashboard-header {
+      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%) !important;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.3);
+      position: relative;
+      overflow: hidden;
+      padding: 32px 36px;
+    }
+    .dashboard-header::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .dashboard-header::before {
+      content: "";
+      position: absolute;
+      left: -30px;
+      bottom: -40px;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(252, 163, 17, 0.18) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .header-info h1 {
+      color: #ffffff !important;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .header-info p {
+      color: #fca311 !important;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .header-scope-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      z-index: 2;
+    }
+
+    .user-pill {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #991b1b;
+      background: #fef2f2;
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1px solid #fecaca;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-forward {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-weight: 700;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+      transition: all 0.2s ease;
+      font-size: 0.82rem;
+    }
+    .btn-forward:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-reject {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+    }
+    .btn-reject:hover { transform: translateY(-1px); }
+
+    .conflict-free-badge {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .av-badge {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
 
@@ -17,12 +142,12 @@
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
       <div class="brand-text">
         <h2>Campus Facility Scheduling System</h2>
-        <p>Centralised Facilities Operations & First-Tier Review</p>
+        <p>Centralised Facilities Operations &amp; First-Tier Review</p>
       </div>
     </div>
     <div class="nav-actions">
-      <div style="font-size:0.85rem; font-weight:700; color:#0f766e; background:#f0fdfa; padding:6px 14px; border-radius:20px; border:1px solid #99f6e4;">
-        🏛️ Logged in as: <b>Facility Manager</b> (facility.manager@kletech.ac.in)
+      <div class="user-pill">
+        🏛️ <b>Shashidhar Patil (Facility Manager)</b> &nbsp;(facility.manager@kletech.ac.in)
       </div>
       <button class="btn-logout" onclick="logout()">Logout ⎋</button>
     </div>
@@ -30,14 +155,14 @@
 
   <!-- DASHBOARD CONTAINER -->
   <div class="dashboard-container">
-    <div class="dashboard-header" style="background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);">
+
+    <!-- HERO HEADER BANNER -->
+    <div class="dashboard-header">
       <div class="header-info">
         <h1>Facility Manager Portal</h1>
-        <p>KLE Tech Auditorium (Capacity: 485) — Operational Review & Conflict Verification</p>
+        <p>KLE Tech Auditorium (485 seats) &amp; Central Halls — Operational Verification</p>
       </div>
-      <div style="background: rgba(255,255,255,0.2); padding: 10px 18px; border-radius: 12px; font-weight: 700;">
-        Scope: Centralised Facility (KLE Tech Auditorium)
-      </div>
+      <div class="header-scope-pill">⚡ Centralised Venues Purview</div>
     </div>
 
     <!-- METRICS -->
@@ -51,32 +176,37 @@
       </div>
       <div class="metric-card">
         <div>
-          <div class="stat-title">Forwarded to C&M Head</div>
+          <div class="stat-title">Forwarded to C&amp;M Head</div>
           <div class="stat-value" id="fmForwardedCount">0</div>
         </div>
         <div class="metric-icon metric-purple">➡️</div>
       </div>
       <div class="metric-card">
         <div>
-          <div class="stat-title">Confirmed Auditorium Events</div>
+          <div class="stat-title">Confirmed Events</div>
           <div class="stat-value" id="fmConfirmedCount">0</div>
         </div>
         <div class="metric-icon metric-green">🏛️</div>
       </div>
       <div class="metric-card">
         <div>
-          <div class="stat-title">Auditorium Seating Capacity</div>
-          <div class="stat-value" style="color:#0d9488;">485</div>
+          <div class="stat-title">Centralised Venues</div>
+          <div class="stat-value" style="color:var(--kle-crimson,#a80f0a);">4</div>
         </div>
-        <div class="metric-icon metric-blue">👥</div>
+        <div class="metric-icon metric-red">🏛️</div>
       </div>
     </div>
 
-    <!-- PENDING CENTRAL REQUESTS TABLE -->
+    <!-- PENDING REQUESTS TABLE -->
     <div class="panel">
       <div class="panel-header">
-        <h3><span>📥</span> KLE Tech Auditorium Requests Awaiting Decision</h3>
-        <span class="panel-badge" id="fmBadgeCount">Action Needed</span>
+        <div>
+          <h3><span>📥</span> Centralised Facility Requests Awaiting FM Review</h3>
+          <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
+            Verify scheduling, capacity eligibility, and forward to Civil HOD (C&amp;M Head) for final sanction
+          </p>
+        </div>
+        <span class="panel-badge" id="fmBadgeCount">0 Action Needed</span>
       </div>
       <div class="table-responsive">
         <table class="data-table">
@@ -85,9 +215,9 @@
               <th>Req ID</th>
               <th>Event / Activity</th>
               <th>Central Facility</th>
-              <th>Date & Slot</th>
+              <th>Date &amp; Time Slot</th>
               <th>Attendees / Cap</th>
-              <th>DSA Overlap Check</th>
+              <th>Conflict Check</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -96,10 +226,15 @@
       </div>
     </div>
 
-    <!-- PROCESSED / ESCALATED HISTORY -->
+    <!-- HISTORY TABLE -->
     <div class="panel">
       <div class="panel-header">
-        <h3><span>📋</span> Forwarded & Confirmed Auditorium Bookings History</h3>
+        <div>
+          <h3><span>📋</span> Forwarded &amp; Confirmed Central Facility Bookings</h3>
+          <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
+            Audit trail of escalated and sanctioned reservations
+          </p>
+        </div>
         <span class="panel-badge">Audit Trail</span>
       </div>
       <div class="table-responsive">
@@ -109,24 +244,25 @@
               <th>Req ID</th>
               <th>Event Name</th>
               <th>Facility</th>
-              <th>Date & Slot</th>
-              <th>Current Stage</th>
+              <th>Date &amp; Time Slot</th>
+              <th>Approval Stage</th>
               <th>Status</th>
-              <th>AV Support Coordination</th>
+              <th>AV Coordination</th>
             </tr>
           </thead>
           <tbody id="fmHistoryTbody"></tbody>
         </table>
       </div>
     </div>
+
   </div>
 
   <!-- DETAILS MODAL -->
-  <div id="modalDetails" class="modal-overlay">
+  <div id="modalDetails" class="modal-overlay" style="display:none;">
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="detTitle">Request Details</h3>
-        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer;">✕</button>
+        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">✕</button>
       </div>
       <div class="modal-body" id="detBody"></div>
       <div class="modal-footer">
@@ -137,7 +273,7 @@
 
   <script src="shared-store.js"></script>
   <script>
-    let requests = getStoredRequests();
+    let requests = [];
 
     function logout() {
       sessionStorage.removeItem('fms_user');
@@ -146,60 +282,82 @@
 
     function renderPage() {
       requests = getStoredRequests();
-      // Strictly centralised = KLE Tech Auditorium
       const centralRequests = requests.filter(r => r.facilityType === 'Centralised');
       const pendingFM = centralRequests.filter(r => r.status === 'Under Review');
 
+      // Pending table
       const tbody = document.getElementById('fmPendingTbody');
       if (pendingFM.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:26px;color:#64748b;">🎉 No pending requests for KLE Tech Auditorium! All bookings reviewed.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
+          <div style="font-size:2rem; margin-bottom:8px;">🎉</div>
+          <div style="font-weight:700;">No pending requests for Centralised Facilities!</div>
+          <div style="font-size:0.82rem; margin-top:4px;">All incoming requests have been reviewed and forwarded.</div>
+        </td></tr>`;
       } else {
-        tbody.innerHTML = pendingFM.map(r => `
-          <tr>
-            <td><b style="color:#0f766e;">${r.id}</b></td>
-            <td><strong>${r.eventName}</strong><div style="font-size:0.78rem;color:#64748b;">By: ${r.requesterName}</div></td>
-            <td><span class="badge badge-central">${r.facilityName}</span></td>
-            <td><div>📅 ${r.date}</div><div style="font-size:0.78rem;color:#64748b;">⏰ ${r.timeSlot}</div></td>
-            <td><b>${r.attendees}</b> / 485</td>
-            <td><span class="badge badge-confirmed">✓ Conflict-Free</span></td>
-            <td>
-              <div style="display:flex;gap:6px;">
-                <button class="btn-sm btn-forward" onclick="handleApprove('${r.id}')">Approve & Forward ➔</button>
-                <button class="btn-sm btn-reject" onclick="handleReject('${r.id}')">Reject</button>
-                <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
-              </div>
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = pendingFM.map(r => {
+          const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
+          return `
+            <tr>
+              <td><b style="color:var(--kle-crimson,#a80f0a);">${r.id}</b></td>
+              <td>
+                <strong>${r.eventName}</strong>
+                <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">By: ${r.requesterName}</div>
+              </td>
+              <td><span class="badge badge-central">${r.facilityName}</span></td>
+              <td>
+                <div style="font-weight:700;">📅 ${r.date}</div>
+                <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
+              </td>
+              <td><b>${r.attendees}</b> <span style="color:#64748b; font-size:0.78rem;">attendees</span></td>
+              <td><span class="conflict-free-badge">✓ Conflict-Free</span></td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn-forward" onclick="handleApprove('${r.id}')">Approve &amp; Forward ➔</button>
+                  <button class="btn-sm btn-reject" onclick="handleReject('${r.id}')">✕ Reject</button>
+                  <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
       // History table
       const histTbody = document.getElementById('fmHistoryTbody');
       const processed = centralRequests.filter(r => r.status !== 'Under Review');
-      histTbody.innerHTML = processed.map(r => `
-        <tr>
-          <td><b>${r.id}</b></td>
-          <td>${r.eventName}</td>
-          <td><span class="badge badge-central">${r.facilityName}</span></td>
-          <td>${r.date} (${r.timeSlot})</td>
-          <td><span style="font-weight:600;font-size:0.82rem;color:#475569;">${r.currentStage}</span></td>
-          <td><span class="badge ${getStatusBadge(r.status)}">${r.status}</span></td>
-          <td>
-            <span style="font-size:0.82rem;font-weight:700;color:#0284c7;">
-              🎧 InfoCell Coordinator (Auditorium AV Kit)
-            </span>
-          </td>
-        </tr>
-      `).join('');
+      if (processed.length === 0) {
+        histTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">No processed centralised bookings yet.</td></tr>`;
+      } else {
+        histTbody.innerHTML = processed.map(r => {
+          const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
+          return `
+            <tr>
+              <td><b style="color:var(--kle-crimson,#a80f0a);">${r.id}</b></td>
+              <td><strong>${r.eventName}</strong></td>
+              <td><span class="badge badge-central">${r.facilityName}</span></td>
+              <td>
+                <div style="font-weight:700;">📅 ${r.date}</div>
+                <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
+              </td>
+              <td style="font-weight:600; font-size:0.82rem; color:#475569;">${r.currentStage}</td>
+              <td><span class="badge ${getStatusBadge(r.status)}">${r.status}</span></td>
+              <td><span class="av-badge">🎧 InfoCell AV Kit</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const confirmed = centralRequests.filter(r => ['Confirmed', 'AV Notified'].includes(r.status)).length;
+      const forwarded = centralRequests.filter(r => r.status === 'Pending C&M Head').length;
 
       document.getElementById('fmPendingCount').innerText = pendingFM.length;
-      document.getElementById('fmForwardedCount').innerText = centralRequests.filter(r => r.status === 'Pending C&M Head').length;
-      document.getElementById('fmConfirmedCount').innerText = centralRequests.filter(r => r.status === 'Confirmed').length;
+      document.getElementById('fmForwardedCount').innerText = forwarded;
+      document.getElementById('fmConfirmedCount').innerText = confirmed;
       document.getElementById('fmBadgeCount').innerText = `${pendingFM.length} Action Needed`;
     }
 
     function getStatusBadge(status) {
-      if (status === 'Confirmed') return 'badge-confirmed';
+      if (status === 'Confirmed' || status === 'AV Notified') return 'badge-confirmed';
       if (status === 'Rejected') return 'badge-rejected';
       if (status === 'Pending C&M Head') return 'badge-forwarded';
       return 'badge-pending';
@@ -207,42 +365,50 @@
 
     function handleApprove(id) {
       const r = requests.find(x => x.id === id);
-      if (confirm(`Approve request ${id} (${r.eventName}) and forward to C&M Head for final approval?`)) {
+      if (!r) return;
+
+      if (confirm(`Approve request ${id} and forward to Civil HOD (C&M Head) for final sanction?\n\n"${r.eventName}"\nFacility: ${r.facilityName}\nDate: ${r.date}`)) {
         r.status = "Pending C&M Head";
+        r.Status = "Pending C&M Head";
         r.currentStage = "Pending C&M Head Final Approval";
-        r.remarks = "Approved by Facility Manager; forwarded to C&M Head.";
+        r.remarks = "Approved by Facility Manager; forwarded to Dr. S. S. Quadri (Civil HOD & C&M Head).";
+
         saveStoredRequests(requests);
-        alert(`Request ${id} approved and forwarded to C&M Head!`);
+        alert(`✅ Request ${id} approved and forwarded to Civil HOD (C&M Head)!`);
         renderPage();
       }
     }
 
     function handleReject(id) {
       const reason = prompt("Enter mandatory reason for rejection:", "Auditorium is reserved for University Annual Convocation rehearsal.");
-      if (reason) {
+      if (reason && reason.trim()) {
         const r = requests.find(x => x.id === id);
+        if (!r) return;
         r.status = "Rejected";
+        r.Status = "Rejected";
         r.currentStage = "Rejected by Facility Manager";
-        r.remarks = `Rejected by Facility Manager: ${reason}`;
+        r.remarks = `Rejected by Facility Manager: ${reason.trim()}`;
+
         saveStoredRequests(requests);
-        alert(`Request ${id} marked as Rejected.`);
+        alert(`Request ${id} has been rejected.`);
         renderPage();
       }
     }
 
     function openDetails(id) {
       const r = requests.find(x => x.id === id);
-      document.getElementById('detTitle').innerText = `Request Details – ${r.id}`;
+      if (!r) return;
+      const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
+      document.getElementById('detTitle').innerText = `Request Details — ${r.id}`;
       document.getElementById('detBody').innerHTML = `
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
-        <p style="margin-bottom:8px;"><strong>Date & Slot:</strong> ${r.date} (${r.timeSlot})</p>
-        <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} / 485 seats</p>
-        <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose}</p>
+        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${r.date} &nbsp;⏰ ${timeLabel}</p>
+        <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} delegates</p>
+        <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Stage:</strong> ${r.currentStage}</p>
-        <p style="margin-bottom:8px;"><strong>Status:</strong> <span class="badge ${getStatusBadge(r.status)}">${r.status}</span></p>
-        <p style="margin-bottom:8px;"><strong>Audit Notes:</strong> ${r.remarks || 'No remarks recorded'}</p>
+        <p style="margin-bottom:0;"><strong>Remarks:</strong> ${r.remarks || '—'}</p>
       `;
       document.getElementById('modalDetails').style.display = 'flex';
     }
@@ -251,6 +417,7 @@
       document.getElementById(id).style.display = 'none';
     }
 
+    // Initialize on page load
     renderPage();
   </script>
 </body>
