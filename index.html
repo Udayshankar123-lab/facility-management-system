@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login - Campus Facility Scheduling and Coordination System | KLE Tech</title>
+  <title>Login - Campus Facility Scheduling &amp; Coordination System | KLE Tech</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -18,8 +18,9 @@
     body {
       width: 100vw;
       min-height: 100vh;
-      overflow-y: auto;
       background: #0f172a;
+      color: #0f172a;
+      overflow-x: hidden;
     }
 
     .container {
@@ -29,7 +30,9 @@
       grid-template-columns: 1.15fr 0.85fr;
     }
 
-    /* LEFT SIDE - CAMPUS BVB BACKDROP */
+    /* ==========================================================================
+       LEFT HERO SECTION - CAMPUS BACKDROP & ENTERPRISE OVERVIEW
+       ========================================================================== */
     .left {
       position: sticky;
       top: 0;
@@ -41,8 +44,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 48px;
-      color: white;
+      padding: 52px 64px;
+      color: #ffffff;
+      overflow: hidden;
     }
 
     .overlay {
@@ -51,7 +55,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: linear-gradient(135deg, rgba(168, 15, 10, 0.88) 0%, rgba(15, 23, 42, 0.92) 100%);
+      background: linear-gradient(135deg, rgba(139, 21, 40, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%);
       z-index: 1;
     }
 
@@ -60,400 +64,735 @@
       z-index: 2;
     }
 
-    .logo-container {
+    /* Top Branding Bar */
+    .brand-header {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
     }
 
-    .logo {
-      height: 60px;
+    .brand-logo-wrap {
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo {
+      height: 48px;
       width: auto;
-      background: white;
-      padding: 6px 10px;
-      border-radius: 10px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      display: block;
     }
 
-    .title-group h1 {
+    .brand-meta h1 {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
+      color: #ffffff;
     }
 
-    .title-group p {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      font-weight: 500;
-      letter-spacing: 0.05em;
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fca311;
       text-transform: uppercase;
-      margin-top: 3px;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
     }
 
-    .hero-text {
+    /* Hero Typography */
+    .hero-body {
       margin-top: auto;
       margin-bottom: auto;
+      max-width: 580px;
     }
 
-    .hero-text h2 {
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(252, 163, 17, 0.15);
+      border: 1px solid rgba(252, 163, 17, 0.35);
+      color: #fca311;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-body h2 {
       font-family: 'Outfit', sans-serif;
-      font-size: 2.5rem;
+      font-size: 2.75rem;
       font-weight: 800;
       line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: #ffffff;
       margin-bottom: 16px;
-      letter-spacing: -0.02em;
     }
 
-    .hero-text p {
+    .hero-body p.hero-subtitle {
       font-size: 1.05rem;
       color: #e2e8f0;
       line-height: 1.6;
-      max-width: 520px;
+      font-weight: 400;
+      margin-bottom: 32px;
     }
 
-    .feature-tags {
+    /* Clean 3-Point Value Proposition */
+    .features-list {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 24px;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .feature-tag {
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(8px);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    .system-footer {
+    .feature-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(4px);
+    }
+
+    .feature-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(252, 163, 17, 0.18);
+      border: 1px solid rgba(252, 163, 17, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .feature-text h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .feature-text p {
       font-size: 0.82rem;
       color: #cbd5e1;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-      padding-top: 18px;
+      line-height: 1.45;
     }
 
-    /* RIGHT SIDE - CRIMSON UNIVERSITY LOGIN */
+    /* System Status Footer */
+    .system-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 20px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: #4ade80;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    /* ==========================================================================
+       RIGHT PANEL - CLEAN PROFESSIONAL LOGIN & ROLE PICKER
+       ========================================================================== */
     .right {
-      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%);
+      background: linear-gradient(135deg, #7a0c1e 0%, #30030a 100%);
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 36px 30px;
+      padding: 40px 32px;
       position: relative;
-      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+      box-shadow: -15px 0 35px rgba(0, 0, 0, 0.35);
     }
 
-    .login-box {
+    .login-card {
       width: 100%;
       max-width: 480px;
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(16px);
+      background: rgba(20, 5, 8, 0.55);
+      backdrop-filter: blur(24px);
       border-radius: 24px;
       padding: 36px 32px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      position: relative;
     }
 
-    .login-header {
-      margin-bottom: 22px;
+    .card-top-accent {
+      position: absolute;
+      top: 0;
+      left: 32px;
+      right: 32px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #fca311, transparent);
+      border-radius: 3px;
+    }
+
+    .card-header {
       text-align: center;
+      margin-bottom: 24px;
     }
 
-    .login-header h2 {
+    .card-header h3 {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.85rem;
+      font-size: 1.8rem;
       font-weight: 800;
       color: #ffffff;
       letter-spacing: -0.01em;
     }
 
-    .login-header p {
-      font-size: 0.85rem;
-      color: #fca311;
+    .card-header p {
+      font-size: 0.86rem;
+      color: #e2e8f0;
       margin-top: 4px;
-      font-weight: 600;
+      font-weight: 500;
     }
 
-    /* OFFICIAL CREDENTIALS CHIPS */
-    .credentials-card {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 14px;
-      padding: 14px 16px;
+    /* MODERN COMPACT ROLE SELECTOR */
+    .role-section {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 14px 12px;
       margin-bottom: 22px;
     }
 
-    .cred-title {
-      font-weight: 800;
-      font-size: 0.78rem;
+    .role-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 10px;
-      text-transform: uppercase;
+      padding: 0 2px;
+    }
+
+    .role-section-title {
+      font-size: 0.74rem;
+      font-weight: 800;
       color: #fca311;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 6px;
     }
 
-    .cred-row {
+    .role-badge {
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* 6-Card Interactive Grid */
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .role-btn {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 7px 10px;
-      margin-bottom: 5px;
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 8px;
+      gap: 9px;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      color: #ffffff;
       cursor: pointer;
-      transition: all 0.2s ease;
-      font-size: 0.78rem;
-      border: 1px solid transparent;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
     }
 
-    .cred-row:last-child {
-      margin-bottom: 0;
+    .role-btn:hover {
+      background: rgba(252, 163, 17, 0.14);
+      border-color: rgba(252, 163, 17, 0.4);
+      transform: translateY(-1px);
     }
 
-    .cred-row:hover {
+    .role-btn.active {
       background: rgba(252, 163, 17, 0.22);
       border-color: #fca311;
-      transform: translateX(3px);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(252, 163, 17, 0.25);
     }
 
-    .cred-role {
-      font-weight: 700;
+    .role-btn-icon {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .role-btn-label {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Sub-row for Other Academic HODs */
+    .hod-variants {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .hod-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 3px 8px;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .hod-chip:hover {
+      background: rgba(252, 163, 17, 0.2);
+      border-color: #fca311;
       color: #ffffff;
     }
 
-    .cred-details {
-      font-family: monospace;
-      color: #cbd5e1;
-      font-size: 0.72rem;
-    }
-
-    /* FORM STYLING */
-    .input-group {
-      margin-bottom: 18px;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 0.78rem;
+    .hod-chip.active {
+      background: #fca311;
+      color: #1a0201;
+      border-color: #fca311;
       font-weight: 700;
-      color: #f1f5f9;
+    }
+
+    /* Selected Role Info Micro-Banner */
+    .role-status-info {
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+    }
+
+    .role-status-info code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #fca311;
+      font-weight: 600;
+    }
+
+    /* FORM STYLES */
+    .input-field-group {
+      margin-bottom: 16px;
+    }
+
+    .input-field-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #e2e8f0;
       margin-bottom: 6px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
-    .input-group input {
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: #94a3b8;
+      font-size: 1rem;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-box input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 12px 14px 12px 42px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1.5px solid transparent;
-      font-size: 0.9rem;
-      color: #0f172a;
+      font-size: 0.92rem;
+      color: #ffffff;
       outline: none;
+      font-weight: 500;
       transition: all 0.2s ease;
-      font-weight: 600;
     }
 
-    .input-group input:focus {
-      background: #ffffff;
+    .input-box input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .input-box input:focus {
+      background: rgba(255, 255, 255, 0.14);
       border-color: #fca311;
-      box-shadow: 0 0 0 4px rgba(252, 163, 17, 0.3);
+      box-shadow: 0 0 0 3px rgba(252, 163, 17, 0.25);
     }
 
+    /* Eye toggle */
+    .pwd-toggle {
+      position: absolute;
+      right: 14px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .pwd-toggle:hover {
+      color: #ffffff;
+    }
+
+    /* Primary Submit Button */
     button#submitBtn {
       width: 100%;
       padding: 13px;
-      background: #fca311;
+      background: linear-gradient(135deg, #fca311 0%, #e88d05 100%);
       color: #1a0201;
       border: none;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 800;
       font-family: 'Outfit', sans-serif;
       cursor: pointer;
-      box-shadow: 0 10px 20px -5px rgba(252, 163, 17, 0.4);
-      transition: all 0.2s ease;
-      letter-spacing: 0.03em;
-      margin-top: 8px;
+      box-shadow: 0 10px 24px -4px rgba(252, 163, 17, 0.45);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.02em;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     button#submitBtn:hover {
-      background: #ffb703;
+      background: linear-gradient(135deg, #ffb703 0%, #fca311 100%);
       transform: translateY(-2px);
-      box-shadow: 0 15px 25px -5px rgba(252, 163, 17, 0.5);
+      box-shadow: 0 14px 28px -4px rgba(252, 163, 17, 0.55);
     }
 
+    button#submitBtn:active {
+      transform: translateY(0);
+    }
+
+    /* Alert / Feedback Messages */
     .alert-msg {
       margin-top: 14px;
       padding: 11px 14px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
       text-align: center;
       display: none;
-      animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.25s ease;
     }
 
     .alert-success {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
     }
 
     .alert-error {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    /* NFR Link Footer */
+    .login-footer-links {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .login-footer-links a {
+      font-size: 0.8rem;
+      color: #fca311;
+      text-decoration: none;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .login-footer-links a:hover {
+      color: #ffb703;
+      text-decoration: underline;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-6px); }
+      from { opacity: 0; transform: translateY(-4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (max-width: 960px) {
+    /* Responsive */
+    @media (max-width: 1024px) {
       .container { grid-template-columns: 1fr; }
       .left { display: none; }
-      .right { min-height: 100vh; }
+      .right { min-height: 100vh; padding: 32px 20px; }
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- LEFT PANEL: UNIVERSITY BACKDROP -->
+    <!-- LEFT PANEL: UNIVERSITY CAMPUS BACKDROP & ENTERPRISE OVERVIEW -->
     <div class="left">
       <div class="overlay"></div>
 
-      <div class="left-content logo-container">
-        <img src="public/kle2.jpeg" alt="KLE Tech Logo" class="logo" />
-        <div class="title-group">
+      <!-- University Branding Header -->
+      <div class="left-content brand-header">
+        <div class="brand-logo-wrap">
+          <img src="public/kle2.jpeg" alt="KLE Technological University" class="brand-logo" />
+        </div>
+        <div class="brand-meta">
           <h1>KLE Technological University</h1>
-          <p>Campus Facility Scheduling &amp; Coordination System</p>
+          <div class="brand-badge">
+            <span>🏛️ Institutional Facility Scheduling &amp; Governance</span>
+          </div>
         </div>
       </div>
 
-      <div class="left-content hero-text">
+      <!-- Value Proposition Body -->
+      <div class="left-content hero-body">
+        <div class="hero-pill">
+          <span>⚡ Real-Time Campus Infrastructure</span>
+        </div>
         <h2>Conflict-Free Multi-Tier Facility Scheduling</h2>
-        <p>
-          Transaction-safe reservation portal with interval conflict detection,
-          role-based academic governance, and InfoCell audio-visual logistics clearance.
+        <p class="hero-subtitle">
+          Transaction-safe reservation portal with interval conflict detection, 
+          two-tier administrative governance, and InfoCell audio-visual logistics clearance.
         </p>
 
-        <div class="feature-tags">
-          <span class="feature-tag">⚡ Interval Overlap DSA Engine</span>
-          <span class="feature-tag">👨‍🏫 Authorized Faculty Requisitions</span>
-          <span class="feature-tag">🏛️ Centralised &amp; Dept Venues</span>
-          <span class="feature-tag">🎓 HOD Department Decisions</span>
-          <span class="feature-tag">🏢 Civil HOD as C&amp;M Head</span>
-          <span class="feature-tag">🎧 InfoCell AV Technical Clearance</span>
+        <!-- Structured 3-Point Feature Cards (Professional Value Prop) -->
+        <div class="features-list">
+          <div class="feature-item">
+            <div class="feature-icon-box">⚡</div>
+            <div class="feature-text">
+              <h4>Real-Time Interval Overlap Engine</h4>
+              <p>Continuous slot-conflict evaluation ensures zero concurrent double-booking across all auditoriums and halls.</p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon-box">🏛️</div>
+            <div class="feature-text">
+              <h4>Dual-Tier Administrative Governance</h4>
+              <p>Streamlined approval workflow with Facility Manager operational review and Civil HOD (C&amp;M Head) sanction orders.</p>
+            </div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon-box">🎧</div>
+            <div class="feature-text">
+              <h4>InfoCell Audio-Visual Clearance</h4>
+              <p>Integrated AV logistics coordination, stage technician assignment, and official clearance seals.</p>
+            </div>
+          </div>
         </div>
       </div>
 
+      <!-- System Footer -->
       <div class="left-content system-footer">
-        KLE Technological University, Hubballi &bull; Department of Computer Science &amp; Engineering &bull; Team 8
+        <div>KLE Technological University, Hubballi &bull; Dept. of Computer Science &amp; Engineering</div>
+        <div class="live-status">
+          <span class="live-dot"></span>
+          <span>System Live</span>
+        </div>
       </div>
     </div>
 
-    <!-- RIGHT PANEL: ROLE-BASED LOGIN -->
+    <!-- RIGHT PANEL: STREAMLINED ROLE-BASED LOGIN -->
     <div class="right">
-      <div class="login-box">
-        <div class="login-header">
-          <h2>CAMPUS PORTAL LOGIN</h2>
-          <p>Select a designated role to access your portal</p>
+      <div class="login-card">
+        <div class="card-top-accent"></div>
+
+        <div class="card-header">
+          <h3>Campus Portal Login</h3>
+          <p>Select a designated role to auto-fill or enter credentials</p>
         </div>
 
-        <!-- QUICK CREDENTIAL AUTOFILL CHIPS -->
-        <div class="credentials-card">
-          <div class="cred-title">
-            <span>🔑 One-Click Demo Role Logins:</span>
-            <span style="font-size:0.7rem; color:#cbd5e1; font-weight:500;">Click to autofill</span>
+        <!-- SLEEK COMPACT ROLE SELECTOR -->
+        <div class="role-section">
+          <div class="role-section-head">
+            <span class="role-section-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              Quick Demo Personas
+            </span>
+            <span class="role-badge">Click to switch</span>
           </div>
 
-          <!-- 1. Student Coordinator -->
-          <div class="cred-row" onclick="fillCreds('sc@kletech.ac.in', 'SC@kletech2026')">
-            <span class="cred-role">👤 Student Coordinator:</span>
-            <span class="cred-details">sc@kletech.ac.in</span>
+          <!-- 6 Primary Roles in 2x3 Grid -->
+          <div class="role-grid">
+            <button type="button" class="role-btn active" id="btn-sc" onclick="selectRole('sc')">
+              <span class="role-btn-icon">👤</span>
+              <span class="role-btn-label">Student Coord</span>
+            </button>
+
+            <button type="button" class="role-btn" id="btn-faculty" onclick="selectRole('faculty')">
+              <span class="role-btn-icon">👨‍🏫</span>
+              <span class="role-btn-label">Faculty</span>
+            </button>
+
+            <button type="button" class="role-btn" id="btn-fm" onclick="selectRole('fm')">
+              <span class="role-btn-icon">🏛️</span>
+              <span class="role-btn-label">Facility Mgr</span>
+            </button>
+
+            <button type="button" class="role-btn" id="btn-cm" onclick="selectRole('cm')">
+              <span class="role-btn-icon">🏢</span>
+              <span class="role-btn-label">C&amp;M Head</span>
+            </button>
+
+            <button type="button" class="role-btn" id="btn-cse" onclick="selectRole('cse')">
+              <span class="role-btn-icon">🎓</span>
+              <span class="role-btn-label">CSE HOD</span>
+            </button>
+
+            <button type="button" class="role-btn" id="btn-infocell" onclick="selectRole('infocell')">
+              <span class="role-btn-icon">🎧</span>
+              <span class="role-btn-label">InfoCell AV</span>
+            </button>
           </div>
 
-          <!-- 2. Authorized Faculty -->
-          <div class="cred-row" onclick="fillCreds('faculty@kletech.ac.in', 'FAC@kletech2026')">
-            <span class="cred-role">👨‍🏫 Authorized Faculty:</span>
-            <span class="cred-details">faculty@kletech.ac.in</span>
+          <!-- Sub-Row for Other HODs -->
+          <div class="hod-variants">
+            <span>Other Depts:</span>
+            <span class="hod-chip" id="chip-ec" onclick="selectRole('ec')">E&amp;C HOD</span>
+            <span class="hod-chip" id="chip-bt" onclick="selectRole('bt')">Biotech HOD</span>
           </div>
 
-          <!-- 3. Facility Manager -->
-          <div class="cred-row" onclick="fillCreds('facility.manager@kletech.ac.in', 'FM@kletech2026')">
-            <span class="cred-role">🏛️ Facility Manager:</span>
-            <span class="cred-details">facility.manager@kletech.ac.in</span>
-          </div>
-
-          <!-- 3. Civil HOD (allotted as C&M Head) -->
-          <div class="cred-row" onclick="fillCreds('hod.civil@kletech.ac.in', 'HOD@kletech2026')">
-            <span class="cred-role">🏢 Civil HOD &amp; C&amp;M Head:</span>
-            <span class="cred-details">hod.civil@kletech.ac.in</span>
-          </div>
-
-          <!-- 4. Department HODs -->
-          <div class="cred-row" onclick="fillCreds('hod.cse@kletech.ac.in', 'HOD@kletech2026')">
-            <span class="cred-role">🎓 HOD (Computer Science):</span>
-            <span class="cred-details">hod.cse@kletech.ac.in</span>
-          </div>
-
-          <div class="cred-row" onclick="fillCreds('hod.ec@kletech.ac.in', 'HOD@kletech2026')">
-            <span class="cred-role">🎓 HOD (Electronics &amp; Comm):</span>
-            <span class="cred-details">hod.ec@kletech.ac.in</span>
-          </div>
-
-          <div class="cred-row" onclick="fillCreds('hod.bt@kletech.ac.in', 'HOD@kletech2026')">
-            <span class="cred-role">🎓 HOD (Biotechnology):</span>
-            <span class="cred-details">hod.bt@kletech.ac.in</span>
-          </div>
-
-          <!-- 5. InfoCell Head -->
-          <div class="cred-row" onclick="fillCreds('infocell@kletech.ac.in', 'AV@kletech2026')">
-            <span class="cred-role">🎧 InfoCell Department Head:</span>
-            <span class="cred-details">infocell@kletech.ac.in</span>
+          <!-- Selected Persona Feedback Banner -->
+          <div class="role-status-info">
+            <span id="roleLabel">Role: Student Coordinator</span>
+            <code id="roleEmail">sc@kletech.ac.in</code>
           </div>
         </div>
 
-        <!-- LOGIN FORM -->
-        <form onsubmit="handleLogin(event)">
-          <div class="input-group">
-            <label for="email">Institutional Email Address</label>
-            <input
-              type="email"
-              id="email"
-              placeholder="e.g. hod.civil@kletech.ac.in"
-              required
-            />
+        <!-- AUTHENTICATION FORM -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="input-field-group">
+            <label for="email">Institutional Email</label>
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </span>
+              <input
+                type="email"
+                id="email"
+                value="sc@kletech.ac.in"
+                placeholder="e.g. sc@kletech.ac.in"
+                required
+                autocomplete="username"
+              />
+            </div>
           </div>
 
-          <div class="input-group">
+          <div class="input-field-group">
             <label for="password">Account Password</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="Enter password"
-              required
-            />
+            <div class="input-box">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </span>
+              <input
+                type="password"
+                id="password"
+                value="SC@kletech2026"
+                placeholder="Enter password"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="pwd-toggle" onclick="togglePasswordVisibility()" title="Toggle visibility">
+                <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
           </div>
 
-          <button type="submit" id="submitBtn">SIGN IN TO PORTAL</button>
+          <button type="submit" id="submitBtn">
+            <span>SIGN IN TO PORTAL</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
 
           <div id="alertBox" class="alert-msg"></div>
 
-          <div style="text-align:center; margin-top:14px;">
-            <a href="nfr-demo.html" style="font-size:0.78rem; color:#fca311; text-decoration:none; font-weight:700; transition:color 0.2s ease;">
-              📊 Live Non-Functional Requirements (NFR) Verification Suite ➔
+          <div class="login-footer-links">
+            <a href="nfr-demo.html">
+              <span>📊 Live Non-Functional Requirements (NFR) Benchmark Suite</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
             </a>
           </div>
         </form>
@@ -463,9 +802,94 @@
 
   <script src="shared-store.js"></script>
   <script>
-    function fillCreds(email, pwd) {
-      document.getElementById('email').value = email;
-      document.getElementById('password').value = pwd;
+    // Persona configuration map
+    const ROLES = {
+      sc: {
+        label: 'Student Coordinator',
+        email: 'sc@kletech.ac.in',
+        pwd: 'SC@kletech2026'
+      },
+      faculty: {
+        label: 'Authorized Faculty',
+        email: 'faculty@kletech.ac.in',
+        pwd: 'FAC@kletech2026'
+      },
+      fm: {
+        label: 'Facility Manager',
+        email: 'facility.manager@kletech.ac.in',
+        pwd: 'FM@kletech2026'
+      },
+      cm: {
+        label: 'Civil HOD & C&M Head',
+        email: 'hod.civil@kletech.ac.in',
+        pwd: 'HOD@kletech2026'
+      },
+      cse: {
+        label: 'HOD (Computer Science)',
+        email: 'hod.cse@kletech.ac.in',
+        pwd: 'HOD@kletech2026'
+      },
+      ec: {
+        label: 'HOD (Electronics & Comm)',
+        email: 'hod.ec@kletech.ac.in',
+        pwd: 'HOD@kletech2026'
+      },
+      bt: {
+        label: 'HOD (Biotechnology)',
+        email: 'hod.bt@kletech.ac.in',
+        pwd: 'HOD@kletech2026'
+      },
+      infocell: {
+        label: 'InfoCell Department Head',
+        email: 'infocell@kletech.ac.in',
+        pwd: 'AV@kletech2026'
+      }
+    };
+
+    function selectRole(key) {
+      const role = ROLES[key];
+      if (!role) return;
+
+      // Update Form Inputs
+      document.getElementById('email').value = role.email;
+      document.getElementById('password').value = role.pwd;
+
+      // Update Feedback Text
+      document.getElementById('roleLabel').innerText = `Role: ${role.label}`;
+      document.getElementById('roleEmail').innerText = role.email;
+
+      // Clear all active classes
+      document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.hod-chip').forEach(chip => chip.classList.remove('active'));
+
+      // Highlight active button or chip
+      const btn = document.getElementById(`btn-${key}`);
+      if (btn) btn.classList.add('active');
+
+      const chip = document.getElementById(`chip-${key}`);
+      if (chip) chip.classList.add('active');
+
+      // Clear alert box if showing
+      const alertBox = document.getElementById('alertBox');
+      alertBox.style.display = 'none';
+    }
+
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        eyeIcon.innerHTML = `
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        `;
+      } else {
+        pwdInput.type = 'password';
+        eyeIcon.innerHTML = `
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        `;
+      }
     }
 
     function handleLogin(e) {
@@ -477,11 +901,17 @@
 
       alertBox.style.display = 'none';
       submitBtn.disabled = true;
-      submitBtn.innerText = "AUTHENTICATING...";
+      submitBtn.innerHTML = `<span>AUTHENTICATING...</span>`;
 
       setTimeout(() => {
         submitBtn.disabled = false;
-        submitBtn.innerText = "SIGN IN TO PORTAL";
+        submitBtn.innerHTML = `
+          <span>SIGN IN TO PORTAL</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        `;
 
         // 1. Student Coordinator Login
         if (email === "sc@kletech.ac.in" && (password === "SC@kletech2026" || password === "KLE@sc123")) {
@@ -491,12 +921,12 @@
             email: email
           }));
           alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to Student Coordinator Portal...";
+          alertBox.innerText = "✓ Login Successful! Redirecting to Student Coordinator Portal...";
           alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "student-coordinator.html"; }, 500);
+          setTimeout(() => { window.location.href = "student-coordinator.html"; }, 400);
         }
 
-        // 2. Authorized Faculty Login (Academic Priority)
+        // 2. Authorized Faculty Login (Academic Priority Requisitions)
         else if ((email === "faculty@kletech.ac.in" || email === "anitha.n@kletech.ac.in" || email === "chetan.b@kletech.ac.in") && (password === "FAC@kletech2026" || password === "KLE@fac123")) {
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'faculty',
@@ -505,9 +935,9 @@
             dept: email === "chetan.b@kletech.ac.in" ? "DEPT_EC" : "DEPT_CSE"
           }));
           alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to Authorized Faculty Portal...";
+          alertBox.innerText = "✓ Login Successful! Redirecting to Authorized Faculty Portal...";
           alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "faculty.html"; }, 500);
+          setTimeout(() => { window.location.href = "faculty.html"; }, 400);
         }
 
         // 3. Facility Manager Login
@@ -518,21 +948,21 @@
             email: email
           }));
           alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to Facility Manager Portal...";
+          alertBox.innerText = "✓ Login Successful! Redirecting to Facility Manager Portal...";
           alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "facility-manager.html"; }, 500);
+          setTimeout(() => { window.location.href = "facility-manager.html"; }, 400);
         }
 
-        // 3. Head of Department (HOD) - Civil HOD allotted as C&M Head, CSE HOD, E&C HOD, BT HOD
+        // 4. Head of Department (HOD) - Civil HOD (C&M Head), CSE HOD, E&C HOD, BT HOD
         else if (['hod.civil@kletech.ac.in', 'hod.cse@kletech.ac.in', 'hod.ec@kletech.ac.in', 'hod.bt@kletech.ac.in'].includes(email) && (password === "HOD@kletech2026" || password === "KLE@hod123")) {
-          const hodInfo = getHODInfoByEmail(email);
+          const hodInfo = (typeof getHODInfoByEmail === 'function') ? getHODInfoByEmail(email) : null;
           const isCivil = (email === "hod.civil@kletech.ac.in");
 
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'hod',
-            name: hodInfo ? hodInfo.name : 'Head of Department',
+            name: hodInfo ? hodInfo.name : (isCivil ? 'Prof. C. B. Shivayogimath (Civil HOD & C&M Head)' : 'Head of Department'),
             email: email,
-            dept: hodInfo ? hodInfo.dept : '',
+            dept: hodInfo ? hodInfo.dept : (isCivil ? 'DEPT_CIVIL' : 'DEPT_CSE'),
             venue: hodInfo ? hodInfo.venue : null,
             deptVenues: hodInfo ? hodInfo.deptVenues : [],
             isCMHead: isCivil
@@ -540,13 +970,13 @@
 
           alertBox.className = "alert-msg alert-success";
           alertBox.innerText = isCivil
-            ? "Login Successful! Redirecting to Civil HOD & C&M Head Portal..."
-            : `Login Successful! Redirecting to ${hodInfo ? hodInfo.dept : ''} HOD Portal...`;
+            ? "✓ Login Successful! Redirecting to Civil HOD & C&M Head Portal..."
+            : `✓ Login Successful! Redirecting to ${hodInfo ? hodInfo.dept : 'Department'} HOD Portal...`;
           alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "hod.html"; }, 500);
+          setTimeout(() => { window.location.href = "hod.html"; }, 400);
         }
 
-        // 4. InfoCell Department Head Login
+        // 5. InfoCell Department Head Login
         else if ((email === "infocell@kletech.ac.in" || email === "infocell.head@kletech.ac.in") && (password === "AV@kletech2026" || password === "KLE@av123")) {
           sessionStorage.setItem('fms_user', JSON.stringify({
             role: 'av',
@@ -555,18 +985,18 @@
             dept: 'InfoCell & Audio-Visual Support'
           }));
           alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to InfoCell Department Head Portal...";
+          alertBox.innerText = "✓ Login Successful! Redirecting to InfoCell Department Head Portal...";
           alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "infocell.html"; }, 500);
+          setTimeout(() => { window.location.href = "infocell.html"; }, 400);
         }
 
         // Invalid Credentials
         else {
           alertBox.className = "alert-msg alert-error";
-          alertBox.innerText = "Invalid credentials. Please click any demo login above or enter valid institutional details.";
+          alertBox.innerText = "Invalid credentials. Please click any persona above or enter valid institutional details.";
           alertBox.style.display = 'block';
         }
-      }, 400);
+      }, 350);
     }
   </script>
 </body>
