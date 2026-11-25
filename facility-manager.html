@@ -147,7 +147,7 @@
     </div>
     <div class="nav-actions">
       <div class="user-pill">
-        🏛️ <b>Shashidhar Patil (Facility Manager)</b> &nbsp;(facility.manager@kletech.ac.in)
+        🏛️ <b id="navFMName">Shashidhar Patil (Facility Manager)</b> &nbsp;(<span id="navFMEmail">facility.manager@kletech.ac.in</span>)
       </div>
       <button class="btn-logout" onclick="logout()">Logout ⎋</button>
     </div>
@@ -213,10 +213,10 @@
           <thead>
             <tr>
               <th>Req ID</th>
-              <th>Event / Activity</th>
-              <th>Central Facility</th>
+              <th>Event / Activity &amp; Dept</th>
+              <th>Central Facility &amp; AV Route</th>
               <th>Date &amp; Time Slot</th>
-              <th>Attendees / Cap</th>
+              <th>Submitted At (Exact Time)</th>
               <th>Conflict Check</th>
               <th>Actions</th>
             </tr>
@@ -242,12 +242,13 @@
           <thead>
             <tr>
               <th>Req ID</th>
-              <th>Event Name</th>
+              <th>Event Name &amp; Dept</th>
               <th>Facility</th>
               <th>Date &amp; Time Slot</th>
+              <th>Submission &amp; Forwarding Timing</th>
               <th>Approval Stage</th>
               <th>Status</th>
-              <th>AV Coordination</th>
+              <th>AV Route (FR8/FR9)</th>
             </tr>
           </thead>
           <tbody id="fmHistoryTbody"></tbody>
@@ -274,11 +275,25 @@
   <script src="shared-store.js"></script>
   <script>
     let requests = [];
+    let fmUser = null;
 
     function logout() {
       sessionStorage.removeItem('fms_user');
       window.location.href = "index.html";
     }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      fmUser = requirePortalAuth(['fm']);
+      if (!fmUser) return;
+      document.getElementById('navFMName').innerText = fmUser.name || 'Shashidhar Patil (Facility Manager)';
+      document.getElementById('navFMEmail').innerText = fmUser.email || 'facility.manager@kletech.ac.in';
+      mountDbStatusPill('.nav-actions');
+      await pullBootstrapFromServer();
+      renderPage();
+    });
+
+    window.addEventListener('storage', renderPage);
+    window.addEventListener('fms-sync', renderPage);
 
     function renderPage() {
       requests = getStoredRequests();
@@ -296,6 +311,9 @@
       } else {
         tbody.innerHTML = pendingFM.map(r => {
           const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
+          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
+          const avRoute = isAud ? '🎧 InfoCell AV (FR9)' : `🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)`;
+          const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.71rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
           return `
             <tr>
               <td><b style="color:var(--kle-crimson,#a80f0a);">${r.id}</b></td>
@@ -304,13 +322,17 @@
                 <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
                   By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
                 </div>
+                <div style="margin-top:3px;">${deptTag}</div>
               </td>
-              <td><span class="badge badge-central">${r.facilityName}</span></td>
+              <td>
+                <span class="badge badge-central">${r.facilityName}</span>
+                <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees}</b> attendees &bull; ${avRoute}</div>
+              </td>
               <td>
                 <div style="font-weight:700;">📅 ${r.date}</div>
                 <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
               </td>
-              <td><b>${r.attendees}</b> <span style="color:#64748b; font-size:0.78rem;">attendees</span></td>
+              <td>${renderTimestampTimelineHtml(r)}</td>
               <td><span class="conflict-free-badge">✓ Conflict-Free</span></td>
               <td>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -328,22 +350,28 @@
       const histTbody = document.getElementById('fmHistoryTbody');
       const processed = centralRequests.filter(r => r.status !== 'Under Review');
       if (processed.length === 0) {
-        histTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">No processed centralised bookings yet.</td></tr>`;
+        histTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px; color:#64748b;">No processed centralised bookings yet.</td></tr>`;
       } else {
         histTbody.innerHTML = processed.map(r => {
           const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
+          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
+          const avRoute = isAud ? '🎧 InfoCell AV (FR9)' : `🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)`;
           return `
             <tr>
               <td><b style="color:var(--kle-crimson,#a80f0a);">${r.id}</b></td>
-              <td><strong>${r.eventName}</strong></td>
+              <td>
+                <strong>${r.eventName}</strong>
+                <div style="font-size:0.72rem; color:#64748b;">${r.requesterDeptName || ''}</div>
+              </td>
               <td><span class="badge badge-central">${r.facilityName}</span></td>
               <td>
                 <div style="font-weight:700;">📅 ${r.date}</div>
                 <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
               </td>
+              <td>${renderTimestampTimelineHtml(r)}</td>
               <td style="font-weight:600; font-size:0.82rem; color:#475569;">${r.currentStage}</td>
               <td><span class="badge ${getStatusBadge(r.status)}">${r.status}</span></td>
-              <td><span class="av-badge">🎧 InfoCell AV Kit</span></td>
+              <td><span class="av-badge">${avRoute}</span></td>
             </tr>
           `;
         }).join('');
@@ -365,34 +393,37 @@
       return 'badge-pending';
     }
 
-    function handleApprove(id) {
+    async function handleApprove(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
 
-      if (confirm(`Approve request ${id} and forward to C&M Head for final executive sanction?\n\n"${r.eventName}"\nFacility: ${r.facilityName}\nDate: ${r.date}`)) {
-        r.status = "Pending C&M Head";
-        r.Status = "Pending C&M Head";
-        r.currentStage = "Pending C&M Head Final Approval";
-        r.remarks = "Approved by Facility Manager; forwarded to Er. B. R. Patil (Head of Construction & Maintenance).";
-
-        saveStoredRequests(requests);
+      if (confirm(`Approve request ${id} (Submitted: ${r.submittedAt || '—'}) and forward to C&M Head for final sanction?\n\n"${r.eventName}"\nFacility: ${r.facilityName}\nDate: ${r.date}`)) {
+        const res = await apiSubmitDecision(id, "fm_approve", {
+          actorName: fmUser ? fmUser.name : "Shashidhar Patil (Facility Manager)",
+          actorUserId: (fmUser && fmUser.userId) || "USR_05"
+        });
+        if (!res.ok) {
+          alert(`⚠️ Error: ${res.error}`);
+          return;
+        }
         alert(`✅ Request ${id} approved and forwarded to C&M Head!`);
         renderPage();
       }
     }
 
-    function handleReject(id) {
+    async function handleReject(id) {
       const reason = prompt("Enter mandatory reason for rejection:", "Auditorium is reserved for University Annual Convocation rehearsal.");
       if (reason && reason.trim()) {
-        const r = requests.find(x => x.id === id);
-        if (!r) return;
-        r.status = "Rejected";
-        r.Status = "Rejected";
-        r.currentStage = "Rejected by Facility Manager";
-        r.remarks = `Rejected by Facility Manager: ${reason.trim()}`;
-
-        saveStoredRequests(requests);
-        alert(`Request ${id} has been rejected.`);
+        const res = await apiSubmitDecision(id, "fm_reject", {
+          reason: reason.trim(),
+          actorName: fmUser ? fmUser.name : "Shashidhar Patil (Facility Manager)",
+          actorUserId: (fmUser && fmUser.userId) || "USR_05"
+        });
+        if (!res.ok) {
+          alert(`⚠️ Error: ${res.error}`);
+          return;
+        }
+        alert(`❌ Request ${id} rejected and requester notified (FR10).`);
         renderPage();
       }
     }
@@ -405,8 +436,10 @@
       document.getElementById('detBody').innerHTML = `
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
-        <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
+        <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName} (${r.requesterDeptName || 'Campus'})</p>
         <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${r.date} &nbsp;⏰ ${timeLabel}</p>
+        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
+        <p style="margin-bottom:8px;"><strong>AV Support Route:</strong> 🎧 ${r.avSupportAuthority || 'InfoCell / Dept AV'}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} delegates</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Stage:</strong> ${r.currentStage}</p>
@@ -418,9 +451,6 @@
     function closeModal(id) {
       document.getElementById(id).style.display = 'none';
     }
-
-    // Initialize on page load
-    renderPage();
   </script>
 </body>
 </html>

@@ -474,10 +474,10 @@
             <thead>
               <tr>
                 <th>Requisition ID</th>
-                <th>Academic Event</th>
-                <th>Venue Name</th>
+                <th>Academic Event &amp; Dept</th>
+                <th>Venue &amp; AV Route</th>
                 <th>Date &amp; Time Window</th>
-                <th>Attendees</th>
+                <th>Submission &amp; Forwarding Timing</th>
                 <th>Academic Type</th>
                 <th>Governance Status</th>
                 <th>Actions</th>
@@ -514,6 +514,11 @@
             <div class="form-group">
               <label>Event / Academic Activity Name *</label>
               <input type="text" id="formEventName" class="form-control" placeholder="e.g. AICTE-ATAL Workshop on Machine Learning" value="AICTE-ATAL Faculty Development Program" required oninput="evaluateFacilityAvailability()" />
+            </div>
+
+            <div class="form-group">
+              <label>Submitting Faculty / Authorised Staff Department (11 Depts) *</label>
+              <select id="formFacultyDept" class="form-control" required></select>
             </div>
 
             <div class="form-group">
@@ -701,31 +706,38 @@
     let venues = [];
     let selectedFacilityId = null;
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const stored = sessionStorage.getItem('fms_user');
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed.role === 'faculty') {
-            facultyUser = parsed;
-          }
-        } catch(e) {}
-      }
+    document.addEventListener("DOMContentLoaded", async () => {
+      const authed = requirePortalAuth(['faculty']);
+      if (!authed) return;
+      facultyUser = authed;
 
-      document.getElementById('navFacultyName').innerText = facultyUser.name || 'Prof. Anitha Naragund';
+      document.getElementById('navFacultyName').innerText = facultyUser.name || 'Authorized Faculty';
       document.getElementById('navFacultyEmail').innerText = facultyUser.email || 'faculty@kletech.ac.in';
 
-      // Initialize default event date to 3 days from now
+      mountDbStatusPill('.nav-actions');
+      await pullBootstrapFromServer();
+
+      // Populate all 11 academic departments for FR2 faculty/staff requisitions
+      const deptSel = document.getElementById('formFacultyDept');
+      const acDepts = getAcademicDepartments();
+      deptSel.innerHTML = acDepts.map(d =>
+        `<option value="${d.Department_ID}" ${d.Department_ID === (facultyUser.deptId || 'DEPT_CSE') ? 'selected' : ''}>${d.Department_Name} (${d.shortCode})</option>`
+      ).join('');
+
       const d = new Date();
       d.setDate(d.getDate() + 3);
       document.getElementById('formDate').value = d.toISOString().split('T')[0];
 
+      mountRequesterNotifications('.nav-actions', '.dashboard-container', 'faculty', facultyUser.email);
       renderAll();
     });
 
-    window.addEventListener('storage', () => {
+    const handleSyncUpdate = () => {
+      if (facultyUser) refreshRequesterNotifications('faculty', facultyUser.email);
       renderAll();
-    });
+    };
+    window.addEventListener('storage', handleSyncUpdate);
+    window.addEventListener('fms-sync', handleSyncUpdate);
 
     function logout() {
       sessionStorage.removeItem('fms_user');
@@ -768,7 +780,7 @@
             <div>
               <div class="catalog-header">
                 <h4 class="catalog-title">${v.name || v.Facility_Name}</h4>
-                <span class="badge ${isCent ? 'badge-centralised' : 'badge-departmental'}">
+                <span class="badge ${isCent ? 'badge-central' : 'badge-dept'}">
                   ${isCent ? 'Centralised' : 'Departmental'}
                 </span>
               </div>
@@ -803,7 +815,12 @@
     // 2. Render History
     function renderHistory() {
       // Filter faculty requests
-      const myReqs = requests.filter(r => r.isFaculty || r.User_ID === 'USR_20' || r.User_ID === 'USR_21' || (r.requesterName || '').includes('Faculty'));
+      const myReqs = requests.filter(r =>
+        r.isFaculty || r.requesterRole === 'faculty' ||
+        (facultyUser && r.User_ID === facultyUser.userId) ||
+        ['USR_20', 'USR_21', 'USR_22', 'USR_23', 'USR_24'].includes(r.User_ID) ||
+        (r.requesterName || '').includes('Faculty')
+      );
       
       // Update KPIs
       const confirmed = myReqs.filter(r => r.status === 'Confirmed' || r.status === 'AV Notified').length;
@@ -826,34 +843,50 @@
 
       tbody.innerHTML = myReqs.map(r => {
         const isConf = r.status === 'Confirmed' || r.status === 'AV Notified';
-        const isPend = r.status === 'Under Review' || r.status === 'Pending C&M Head';
         let badgeClass = 'badge-pending';
         let badgeText = r.status;
 
-        if (isConf) {
+        if (r.status === 'AV Notified') {
+          badgeClass = 'badge-confirmed';
+          badgeText = '🎧 AV Cleared';
+        } else if (isConf) {
           badgeClass = 'badge-confirmed';
           badgeText = '✅ Sanctioned';
         } else if (r.status === 'Pending C&M Head') {
           badgeClass = 'badge-forwarded';
           badgeText = '⏳ Awaiting C&M Head';
+        } else if (r.status === 'Rejected') {
+          badgeClass = 'badge-rejected';
+          badgeText = '❌ Rejected';
         } else if (r.status === 'Under Review') {
           badgeClass = 'badge-pending';
           badgeText = '⏳ In Governance Review';
         }
+
+        const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
+        const avBadge = isAud
+          ? `<span style="font-size:0.72rem; color:#7c3aed; font-weight:700;">🎧 InfoCell AV (FR9)</span>`
+          : `<span style="font-size:0.72rem; color:#0369a1; font-weight:700;">🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)</span>`;
+        const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.72rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
 
         return `
           <tr>
             <td><strong style="font-family:monospace; color:#0f172a;">${r.id || r.Request_ID}</strong></td>
             <td>
               <div style="font-weight:700; color:#0f172a;">${r.eventName || r.Purpose}</div>
-              <div style="font-size:0.75rem; color:#64748b;">${r.purpose || ''}</div>
+              <div style="font-size:0.74rem; color:#64748b; margin-top:2px;">By: ${r.requesterName || 'Authorized Faculty'}</div>
+              <div style="margin-top:3px;">${deptTag}</div>
             </td>
-            <td><span style="font-weight:600; color:#1d4ed8;">${r.facilityName}</span></td>
+            <td>
+              <span style="font-weight:700; color:#1d4ed8;">${r.facilityName}</span>
+              <div style="font-size:0.74rem; color:#64748b;">${r.facilityType} &bull; <b>${r.attendees || 0}</b> seats</div>
+              <div style="margin-top:2px;">${avBadge}</div>
+            </td>
             <td>
               <div style="font-weight:700;">${r.date || r.Booking_Date}</div>
               <div style="font-size:0.78rem; color:#64748b;">${r.timeDisplay || r.timeSlot}</div>
             </td>
-            <td><strong>${r.attendees || 0}</strong></td>
+            <td>${renderTimestampTimelineHtml(r)}</td>
             <td><span class="badge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">${r.academicType || 'Curricular / FDP'}</span></td>
             <td><span class="badge ${badgeClass}">${badgeText}</span></td>
             <td>
@@ -862,7 +895,7 @@
                   📜 Print Sanction Order
                 </button>
               ` : `
-                <span style="font-size:0.78rem; color:#94a3b8;">Review in progress</span>
+                <span style="font-size:0.78rem; color:#64748b;">${r.currentStage || 'In review'}</span>
               `}
             </td>
           </tr>
@@ -1027,13 +1060,16 @@
       }
     }
 
-    function submitFacultyRequisition() {
+    async function submitFacultyRequisition() {
       if (!selectedFacilityId) {
         alert("Please select an available facility from the recommendations list.");
         return;
       }
 
       const eventName = document.getElementById('formEventName').value.trim();
+      const deptSel = document.getElementById('formFacultyDept');
+      const deptId = deptSel.value;
+      const deptName = deptSel.options[deptSel.selectedIndex]?.text || deptId;
       const dateVal = document.getElementById('formDate').value;
       const startVal = document.getElementById('formStartTime').value;
       const endVal = document.getElementById('formEndTime').value;
@@ -1048,48 +1084,34 @@
         return;
       }
 
-      const venue = venues.find(v => (v.id || v.Facility_ID) === selectedFacilityId);
-      if (!venue) return;
-
-      const isCent = (venue.Is_Centralized || venue.type === 'Centralised');
-      const newReqId = `REQ-FAC-${Math.floor(100 + Math.random() * 900)}`;
-
-      const newRequisition = {
-        Request_ID: newReqId,
-        id: newReqId,
-        eventName: eventName,
+      const res = await apiCreateBookingRequest({
+        userId: facultyUser.userId || "USR_20",
+        requesterName: facultyUser.name || "Prof. Anitha Naragund",
+        requesterEmail: facultyUser.email || "faculty@kletech.ac.in",
+        requesterRole: "faculty",
+        requesterDeptId: deptId,
+        requesterDeptName: deptName,
         facilityId: selectedFacilityId,
-        Facility_ID: selectedFacilityId,
-        facilityName: venue.name || venue.Facility_Name,
-        facilityType: isCent ? 'Centralised' : 'Departmental',
+        eventName,
         date: dateVal,
-        Booking_Date: dateVal,
         startTime: startVal,
-        Start_Time: startVal,
         endTime: endVal,
-        End_Time: endVal,
-        timeDisplay: `${minutesToDisplayTime(timeStringToMinutes(startVal))} - ${minutesToDisplayTime(timeStringToMinutes(endVal))}`,
-        timeSlot: `${minutesToDisplayTime(timeStringToMinutes(startVal))} - ${minutesToDisplayTime(timeStringToMinutes(endVal))}`,
         attendees: attendeesVal,
-        purpose: purpose,
-        academicType: academicType,
+        academicType,
         fundingAgency: courseCode,
         avRequirements: avNeeds,
-        isFaculty: true,
-        priority: "Academic (High Priority)",
-        requesterName: facultyUser.name || 'Prof. Anitha Naragund',
-        User_ID: 'USR_20',
-        status: 'Under Review',
-        currentStage: isCent ? 'Pending Facility Manager Review' : `Pending HOD (${venue.department}) Approval`,
-        submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
-        Submitted_At: new Date().toISOString().replace('T', ' ').substring(0, 19),
-        remarks: 'Academic Priority requisition submitted by Authorized Faculty.'
-      };
+        purpose,
+        isFaculty: true
+      });
 
-      requests.unshift(newRequisition);
-      saveStoredRequests(requests);
+      if (!res.ok) {
+        alert(`⚠️ Academic Requisition Blocked:\n\n${res.error}`);
+        evaluateFacilityAvailability();
+        return;
+      }
 
-      alert(`✅ Academic Requisition Submitted Successfully!\n\nRequisition ID: ${newReqId}\nVenue: ${newRequisition.facilityName}\nStatus: ${newRequisition.currentStage}\n\nYour requisition has been forwarded through the institutional academic governance hierarchy.`);
+      const created = res.request;
+      alert(`✅ Academic Requisition Committed!\n\nRequisition ID: ${created.id}\nVenue: ${created.facilityName}\nSubmitted At: ${created.submittedAt}\nStage: ${created.currentStage}`);
 
       switchTab('history');
       renderAll();
@@ -1103,10 +1125,19 @@
       document.getElementById('slipReqId').innerText = req.id || req.Request_ID;
       document.getElementById('slipVenue').innerText = req.facilityName;
       document.getElementById('slipEvent').innerText = req.eventName || req.Purpose;
-      document.getElementById('slipRequester').innerText = req.requesterName || 'Prof. Anitha Naragund';
+      document.getElementById('slipRequester').innerText = req.requesterName || 'Authorized Faculty';
       document.getElementById('slipTime').innerText = `${req.date || req.Booking_Date} (${req.timeDisplay || req.timeSlot})`;
       document.getElementById('slipAttendees').innerText = `${req.attendees || 0} Attendees`;
-      document.getElementById('slipRemarks').innerText = req.remarks || 'Academic Priority sanction granted. InfoCell audio-visual clearance verified.';
+      document.getElementById('slipRemarks').innerText = req.remarks || 'Academic Priority sanction granted.';
+
+      const isAud = (req.Facility_ID || req.facilityId) === 'FAC_01' || req.facilityName === 'KLE Tech Auditorium';
+      const sealEls = document.querySelectorAll('#sanctionModal .seal-box');
+      if (sealEls.length >= 2) {
+        const avTitle = sealEls[1].querySelectorAll('div')[1];
+        const avSub = sealEls[1].querySelectorAll('div')[2];
+        if (avTitle) avTitle.innerText = isAud ? 'InfoCell Coordinator' : (req.avSupportAuthority || 'Department AV Team');
+        if (avSub) avSub.innerText = isAud ? 'KLE Tech Auditorium AV (FR9)' : 'Respective Department AV Support (FR8)';
+      }
 
       document.getElementById('sanctionModal').style.display = 'flex';
     }

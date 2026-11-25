@@ -266,8 +266,8 @@
       </div>
     </div>
     <div class="nav-actions">
-      <div style="font-size:0.85rem; font-weight:700; color:#991b1b; background:#fef2f2; padding:6px 14px; border-radius:20px; border:1px solid #fecaca;">
-        🎓 Logged in as: <b>Student Coordinator</b> (sc@kletech.ac.in)
+      <div id="scUserPill" style="font-size:0.85rem; font-weight:700; color:#991b1b; background:#fef2f2; padding:6px 14px; border-radius:20px; border:1px solid #fecaca;">
+        🎓 Logged in as: <b id="navSCName">Student Coordinator</b> (<span id="navSCEmail">sc@kletech.ac.in</span>)
       </div>
       <button class="btn-logout" onclick="logout()">Logout ⎋</button>
     </div>
@@ -310,10 +310,10 @@
           <div>
             <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              1 Centralised Auditorium + 6 Department-Wise Seminar Halls. Verified capacities and technical specifications.
+              4 Centralised Campus Halls (Auditorium, Arch, SMSR, Mech) + 5 Departmental Venues (Civil, CSE, E&amp;C, Biotech).
             </p>
           </div>
-          <span class="panel-badge">7 Official Venues</span>
+          <span class="panel-badge">9 Official Venues</span>
         </div>
 
         <div class="catalog-grid" id="catalogVenuesGrid">
@@ -352,7 +352,7 @@
         <div class="metric-card">
           <div>
             <div class="stat-title">Available Facilities</div>
-            <div class="stat-value">7</div>
+            <div class="stat-value" id="scFacilityCount">9</div>
           </div>
           <div class="metric-icon metric-purple">🏛️</div>
         </div>
@@ -361,7 +361,7 @@
       <!-- REQUESTS TABLE -->
       <div class="panel">
         <div class="panel-header">
-          <h3><span>📝</span> My Submitted Booking History</h3>
+          <h3><span>📝</span> Submitted Booking History &amp; Live Approval Status</h3>
           <span id="scBadgeCount" class="panel-badge">0 Records</span>
         </div>
         <div class="table-responsive">
@@ -369,10 +369,10 @@
             <thead>
               <tr>
                 <th>Request ID</th>
-                <th>Event / Activity</th>
-                <th>Facility Name</th>
-                <th>Date & Time Window</th>
-                <th>Attendees</th>
+                <th>Event / Activity &amp; Dept</th>
+                <th>Facility &amp; AV Route</th>
+                <th>Date &amp; Time Window</th>
+                <th>Submission &amp; Forwarding Timing</th>
                 <th>Approval Stage</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -409,6 +409,17 @@
             <div class="form-group">
               <label>Event / Activity Name *</label>
               <input type="text" id="formEventName" class="form-control" placeholder="e.g. National Level Technical Symposium 2026" value="National Level Technical Symposium 2026" required oninput="evaluateFacilityAvailability()" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Student / Club Name (FR2 Manual Entry) *</label>
+                <input type="text" id="formRequesterOrg" class="form-control" placeholder="e.g. GDSC Club / Rahul Belagavi" value="Student Technical Association" required />
+              </div>
+              <div class="form-group">
+                <label>Organizing Department (11 Depts) *</label>
+                <select id="formRequesterDept" class="form-control" required></select>
+              </div>
             </div>
 
             <div class="form-group">
@@ -495,21 +506,59 @@
     let venues = [];
     let requests = [];
     let selectedFacilityForBooking = null;
+    let scUser = null;
 
-    function initPage() {
-      venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
+    async function initPage() {
+      scUser = requirePortalAuth(['sc']);
+      if (!scUser) return;
+
+      document.getElementById('navSCName').innerText = scUser.name || 'Student Coordinator';
+      document.getElementById('navSCEmail').innerText = scUser.email || 'sc@kletech.ac.in';
+
+      mountDbStatusPill('.nav-actions');
+      await pullBootstrapFromServer();
+
+      // Populate all 11 academic departments for FR2 manual student request entry
+      const deptSel = document.getElementById('formRequesterDept');
+      const acDepts = getAcademicDepartments();
+      deptSel.innerHTML = acDepts.map(d =>
+        `<option value="${d.Department_ID}" ${d.Department_ID === (scUser.deptId || 'DEPT_CSE') ? 'selected' : ''}>${d.Department_Name} (${d.shortCode})</option>`
+      ).join('');
+
+      // Default event date cleanly 3 days ahead
+      const d = new Date();
+      d.setDate(d.getDate() + 3);
+      document.getElementById('formDate').value = d.toISOString().split('T')[0];
+
+      venues = getStoredFacilities();
       requests = getStoredRequests();
+      document.getElementById('scFacilityCount').innerText = venues.length;
+
+      mountRequesterNotifications('.nav-actions', '.dashboard-container', 'sc', scUser.email);
       renderCatalog();
       renderHistory();
       evaluateFacilityAvailability();
 
-      // Support query parameters for direct tab navigation
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('tab');
       if (tab) switchTab(tab);
     }
 
+    function refreshOnSync() {
+      requests = getStoredRequests();
+      venues = getStoredFacilities();
+      if (scUser) refreshRequesterNotifications('sc', scUser.email);
+      renderHistory();
+      if (document.getElementById('viewRequest').style.display !== 'none') {
+        evaluateFacilityAvailability();
+      }
+    }
+
+    window.addEventListener('storage', refreshOnSync);
+    window.addEventListener('fms-sync', refreshOnSync);
+
     function logout() {
+      sessionStorage.removeItem('fms_user');
       window.location.href = 'index.html';
     }
 
@@ -597,22 +646,31 @@
         return;
       }
 
-      tbody.innerHTML = requests.map(r => `
+      tbody.innerHTML = requests.map(r => {
+        const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
+        const avBadge = isAud
+          ? `<span style="font-size:0.72rem; color:#7c3aed; font-weight:700;">🎧 InfoCell AV (FR9)</span>`
+          : `<span style="font-size:0.72rem; color:#0369a1; font-weight:700;">🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)</span>`;
+        const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.72rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
+
+        return `
         <tr>
           <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
           <td>
             <strong>${r.eventName}</strong>
-            <div style="font-size:0.75rem; color:#64748b;">By: ${r.requesterName}</div>
+            <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">By: ${r.requesterName}</div>
+            <div style="margin-top:3px;">${deptTag}</div>
           </td>
           <td>
             <strong>${r.facilityName}</strong>
-            <div style="font-size:0.75rem; color:#64748b;">${r.facilityType}</div>
+            <div style="font-size:0.74rem; color:#64748b;">${r.facilityType} &bull; <b>${r.attendees}</b> seats</div>
+            <div style="margin-top:2px;">${avBadge}</div>
           </td>
           <td>
             <b>📅 ${r.date}</b>
             <div style="font-size:0.78rem; color:#0f172a; font-weight:700;">⏰ ${r.timeDisplay || r.timeSlot}</div>
           </td>
-          <td><b>${r.attendees}</b> participants</td>
+          <td>${renderTimestampTimelineHtml(r)}</td>
           <td style="font-size:0.8rem; color:#475569; font-weight:600;">${r.currentStage}</td>
           <td><span class="badge ${getStatusBadge(r.status)}">${r.status}</span></td>
           <td>
@@ -622,7 +680,7 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;}).join('');
     }
 
     // ================= TAB 3: DYNAMIC REAL-TIME AVAILABILITY & READY-TO-USE TIME =================
@@ -861,81 +919,69 @@
       evaluateFacilityAvailability();
     }
 
-    function handleSubmitBooking() {
+    async function handleSubmitBooking() {
       if (!selectedFacilityForBooking) {
         alert("Please select one of the available facilities first.");
         return;
       }
 
       const eventName = document.getElementById('formEventName').value.trim();
+      const orgName = document.getElementById('formRequesterOrg').value.trim();
+      const deptSel = document.getElementById('formRequesterDept');
+      const deptId = deptSel.value;
+      const deptName = deptSel.options[deptSel.selectedIndex]?.text || deptId;
       const date = document.getElementById('formDate').value;
       const startTime = document.getElementById('formStartTime').value;
       const endTime = document.getElementById('formEndTime').value;
       const attendees = parseInt(document.getElementById('formAttendees').value, 10) || 100;
       const purpose = document.getElementById('formPurpose').value.trim();
 
-      if (!eventName || !date || !startTime || !endTime || !purpose) {
-        alert("Please fill in all event details.");
+      if (!eventName || !orgName || !date || !startTime || !endTime || !purpose) {
+        alert("Please fill in all event, requester, and timing details.");
         return;
       }
 
-      const sDisplay = minutesToDisplayTime(timeStringToMinutes(startTime));
-      const eDisplay = minutesToDisplayTime(timeStringToMinutes(endTime));
-      const timeDisplay = `${sDisplay} - ${eDisplay}`;
-
-      const newId = `REQ-${Date.now().toString().slice(-4)}`;
       const facId = selectedFacilityForBooking.Facility_ID || selectedFacilityForBooking.id || "FAC_01";
-      const submittedAt = new Date().toISOString().replace('T', ' ').substring(0, 19);
+      const facName = selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name;
 
-      const newReq = {
-        // Official ER Attributes
-        Request_ID: newId,
-        User_ID: "USR_01",
-        Facility_ID: facId,
-        Booking_Date: date,
-        Start_Time: startTime,
-        End_Time: endTime,
-        Purpose: eventName,
-        Status: "Under Review",
-        Submitted_At: submittedAt,
-
-        // UI Compatibility
-        id: newId,
+      const res = await apiCreateBookingRequest({
+        userId: (scUser && scUser.userId) || "USR_01",
+        requesterName: `${orgName} (Entered by ${scUser ? scUser.name : 'SC'})`,
+        requesterEmail: (scUser && scUser.email) || "sc@kletech.ac.in",
+        requesterRole: "sc",
+        studentOrgName: orgName,
+        requesterDeptId: deptId,
+        requesterDeptName: deptName,
+        facilityId: facId,
         eventName,
-        requesterName: "Udayshankar (Student Coordinator)",
-        facilityName: selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name,
-        facilityType: selectedFacilityForBooking.type || (selectedFacilityForBooking.Is_Centralized ? "Centralised" : "Departmental"),
         date,
         startTime,
         endTime,
-        timeDisplay,
-        timeSlot: timeDisplay,
         attendees,
         purpose,
-        status: "Under Review",
-        currentStage: selectedFacilityForBooking.type === "Centralised" || selectedFacilityForBooking.Is_Centralized ? "Pending Facility Manager Review" : "Pending HOD Approval",
-        remarks: "Submitted via Time-Based Facility Booking Engine"
-      };
+        isFaculty: false
+      });
 
-      requests.unshift(newReq);
-      saveStoredRequests(requests);
+      if (!res.ok) {
+        alert(`⚠️ Booking Blocked:\n\n${res.error}`);
+        evaluateFacilityAvailability();
+        return;
+      }
 
-      alert(`🎉 Success! Booking Request ${newId} for ${selectedFacilityForBooking.name} submitted successfully!`);
-      
+      const created = res.request;
+      requests = getStoredRequests();
+      alert(`🎉 Success! Request ${created.id} for ${facName} committed at ${created.submittedAt}!\n\nRouting: ${created.currentStage}`);
+
       selectedFacilityForBooking = null;
       renderHistory();
       switchTab('history');
     }
 
-    function cancelRequest(id) {
+    async function cancelRequest(id) {
       if (confirm(`Cancel booking request ${id}?`)) {
-        const r = requests.find(x => x.id === id);
-        if (r) {
-          r.status = "Rejected";
-          r.remarks = "Cancelled by Student Coordinator.";
-          saveStoredRequests(requests);
-          renderHistory();
-        }
+        await apiSubmitDecision(id, "cancel", { actorName: scUser ? scUser.name : "Student Coordinator" });
+        requests = getStoredRequests();
+        renderHistory();
       }
     }
 
@@ -947,13 +993,16 @@
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
-        <p style="margin-bottom:8px;"><strong>Date:</strong> 📅 ${r.date}</p>
-        <p style="margin-bottom:8px;"><strong>Time Window:</strong> ⏰ ${r.timeDisplay || r.timeSlot}</p>
+        <p style="margin-bottom:8px;"><strong>Department:</strong> ${r.requesterDeptName || 'University Event'}</p>
+        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${r.date} &nbsp;⏰ ${r.timeDisplay || r.timeSlot}</p>
+        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
+        ${r.forwardedAt ? `<p style="margin-bottom:8px;"><strong>Last Forwarded / Reviewed:</strong> ➡️ ${r.forwardedAt}</p>` : ''}
+        <p style="margin-bottom:8px;"><strong>AV Support Route:</strong> 🎧 ${r.avSupportAuthority || ((r.Facility_ID === 'FAC_01') ? 'InfoCell Coordinator (FR9)' : 'Department AV Support (FR8)')}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} participants</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose}</p>
         <p style="margin-bottom:8px;"><strong>Approval Stage:</strong> ${r.currentStage}</p>
         <p style="margin-bottom:8px;"><strong>Status:</strong> <span class="badge ${getStatusBadge(r.status)}">${r.status}</span></p>
-        <p style="margin-bottom:8px;"><strong>Audit Trail:</strong> ${r.remarks || 'No remarks recorded'}</p>
+        <p style="margin-bottom:0;"><strong>Audit Trail:</strong> ${r.remarks || 'No remarks recorded'}</p>
       `;
       document.getElementById('modalDetails').style.display = 'flex';
     }

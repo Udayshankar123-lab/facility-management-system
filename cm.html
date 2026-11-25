@@ -67,6 +67,49 @@
       gap: 6px;
     }
 
+    .user-pill {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #8B1528;
+      background: #fef2f2;
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1px solid #fecaca;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .catalog-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: all 0.2s ease;
+    }
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .catalog-title { font-size: 1.12rem; font-weight: 800; color: #0f172a; margin: 0; }
+    .catalog-capacity-pill {
+      background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 10px;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .catalog-amenities { display: flex; flex-wrap: wrap; gap: 6px; }
+    .amenity-tag { background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; color: #475569; }
+
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -304,7 +347,7 @@
       </div>
       <div class="metric-card">
         <div>
-          <div class="stat-title">InfoCell AV Synchronized</div>
+          <div class="stat-title">AV Support Dispatched</div>
           <div class="stat-value" id="statAVCount">0</div>
         </div>
         <div class="metric-icon metric-purple">🎧</div>
@@ -350,11 +393,10 @@
             <thead>
               <tr>
                 <th>Request ID</th>
-                <th>Event / Purpose</th>
-                <th>Requester</th>
-                <th>Facility Name</th>
+                <th>Event / Purpose &amp; Dept</th>
+                <th>Facility &amp; AV Route</th>
                 <th>Date &amp; Time Window</th>
-                <th>Attendees</th>
+                <th>Submitted &amp; FM Forwarded Timing</th>
                 <th>FM Status</th>
                 <th>Executive Decision</th>
               </tr>
@@ -406,10 +448,10 @@
             <thead>
               <tr>
                 <th>Request ID</th>
-                <th>Event Name</th>
-                <th>Facility Name</th>
+                <th>Event Name &amp; Dept</th>
+                <th>Facility &amp; AV Route</th>
                 <th>Date &amp; Time Window</th>
-                <th>Requester</th>
+                <th>Submitted &amp; Sanction Timing</th>
                 <th>Sanction Status</th>
                 <th>Sanction Order</th>
               </tr>
@@ -515,24 +557,20 @@
   <script>
     let activeTab = 'queue';
     let requests = [];
+    let cmUser = null;
 
-    // Session validation
-    document.addEventListener("DOMContentLoaded", () => {
-      const storedUser = sessionStorage.getItem('fms_user');
-      if (storedUser) {
-        try {
-          const user = JSON.parse(storedUser);
-          if (user.role === 'cm') {
-            document.getElementById('navCMName').innerText = user.name || 'Er. B. R. Patil';
-          }
-        } catch(e) {}
-      }
+    document.addEventListener("DOMContentLoaded", async () => {
+      cmUser = requirePortalAuth(['cm']);
+      if (!cmUser) return;
+
+      document.getElementById('navCMName').innerText = cmUser.name || 'Er. B. R. Patil';
+      mountDbStatusPill('.nav-actions');
+      await pullBootstrapFromServer();
       renderPage();
     });
 
-    window.addEventListener('storage', () => {
-      renderPage();
-    });
+    window.addEventListener('storage', renderPage);
+    window.addEventListener('fms-sync', renderPage);
 
     function logout() {
       sessionStorage.removeItem('fms_user');
@@ -541,9 +579,9 @@
 
     function switchTab(tabId) {
       activeTab = tabId;
-      document.getElementById('btnTabQueue').classList.toggle('active', tabId === 'queue');
-      document.getElementById('btnTabDirectory').classList.toggle('active', tabId === 'directory');
-      document.getElementById('btnTabHistory').classList.toggle('active', tabId === 'history');
+      document.getElementById('btnTabQueue').className = (tabId === 'queue') ? 'role-tab active' : 'role-tab';
+      document.getElementById('btnTabDirectory').className = (tabId === 'directory') ? 'role-tab active' : 'role-tab';
+      document.getElementById('btnTabHistory').className = (tabId === 'history') ? 'role-tab active' : 'role-tab';
 
       document.getElementById('viewQueue').style.display = (tabId === 'queue') ? 'block' : 'none';
       document.getElementById('viewDirectory').style.display = (tabId === 'directory') ? 'block' : 'none';
@@ -556,10 +594,11 @@
       requests = getStoredRequests();
       const venues = getStoredFacilities();
 
-      // Filter Centralised Requests
-      const centralRequests = requests.filter(r => r.facilityType === 'Centralised' || r.Facility_ID === 'FAC_01' || r.Facility_ID === 'FAC_03' || r.Facility_ID === 'FAC_04' || r.Facility_ID === 'FAC_05');
+      const centralRequests = requests.filter(r =>
+        r.facilityType === 'Centralised' ||
+        ['FAC_01', 'FAC_03', 'FAC_04', 'FAC_05'].includes(r.Facility_ID || r.facilityId)
+      );
 
-      // Metric calculations
       const pendingCount = centralRequests.filter(r => r.status === 'Pending C&M Head').length;
       const confirmedCount = centralRequests.filter(r => r.status === 'Confirmed' || r.status === 'AV Notified').length;
       const avCount = centralRequests.filter(r => r.status === 'AV Notified').length;
@@ -577,7 +616,7 @@
       if (pendingList.length === 0) {
         queueTbody.innerHTML = `
           <tr>
-            <td colspan="8" style="text-align:center; padding:36px; color:#64748b;">
+            <td colspan="7" style="text-align:center; padding:36px; color:#64748b;">
               <div style="font-size:2rem; margin-bottom:8px;">✅</div>
               <strong>No Centralised Requisitions Pending Executive Sanction</strong>
               <p style="font-size:0.82rem; margin:4px 0 0 0;">All requests forwarded by the Facility Manager have been processed.</p>
@@ -585,52 +624,63 @@
           </tr>
         `;
       } else {
-        queueTbody.innerHTML = pendingList.map(r => `
-          <tr>
-            <td><strong style="font-family:monospace; color:#0f172a;">${r.id || r.Request_ID}</strong></td>
-            <td>
-              <div style="font-weight:700; color:#0f172a;">${r.eventName || r.Purpose}</div>
-              <div style="font-size:0.75rem; color:#64748b;">${r.purpose || r.Purpose}</div>
-            </td>
-            <td><span style="font-weight:600; color:#334155;">${r.requesterName || 'Student Coordinator'}</span></td>
-            <td><span class="badge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">🏛️ ${r.facilityName}</span></td>
-            <td>
-              <div style="font-weight:700; color:#0f172a;">${r.date || r.Booking_Date}</div>
-              <div style="font-size:0.78rem; color:#64748b;">${r.timeDisplay || r.timeSlot}</div>
-            </td>
-            <td><strong>${r.attendees || 0}</strong></td>
-            <td><span class="badge badge-forwarded">Forwarded by FM</span></td>
-            <td>
-              <div style="display:flex; gap:6px;">
-                <button class="btn-sanction" onclick="sanctionRequest('${r.id || r.Request_ID}')">
-                  ✅ Sanction
-                </button>
-                <button class="btn-reject" onclick="rejectRequest('${r.id || r.Request_ID}')">
-                  Reject
-                </button>
-              </div>
-            </td>
-          </tr>
-        `).join('');
+        queueTbody.innerHTML = pendingList.map(r => {
+          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
+          const avRoute = isAud ? '🎧 Routes to InfoCell AV (FR9)' : `🏢 Routes to ${r.avSupportAuthority || 'Host Dept AV'} (FR8)`;
+          const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.71rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
+          return `
+            <tr>
+              <td><strong style="font-family:monospace; color:#0f172a;">${r.id || r.Request_ID}</strong></td>
+              <td>
+                <div style="font-weight:700; color:#0f172a;">${r.eventName || r.Purpose}</div>
+                <div style="font-size:0.74rem; color:#64748b; margin-top:2px;">By: ${r.requesterName || 'Campus Requester'}</div>
+                <div style="margin-top:3px;">${deptTag}</div>
+              </td>
+              <td>
+                <span class="badge badge-central">🏛️ ${r.facilityName}</span>
+                <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees || 0}</b> seats &bull; ${avRoute}</div>
+              </td>
+              <td>
+                <div style="font-weight:700; color:#0f172a;">📅 ${r.date || r.Booking_Date}</div>
+                <div style="font-size:0.78rem; color:#64748b;">⏰ ${r.timeDisplay || r.timeSlot}</div>
+              </td>
+              <td>${renderTimestampTimelineHtml(r)}</td>
+              <td><span class="badge badge-forwarded">Forwarded by FM</span></td>
+              <td>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-sanction" onclick="sanctionRequest('${r.id || r.Request_ID}')">
+                    ✅ Sanction
+                  </button>
+                  <button class="btn-reject" onclick="rejectRequest('${r.id || r.Request_ID}')">
+                    Reject
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
       // 2. Render Centralised Venues Directory
       const centralVenues = venues.filter(v => v.Is_Centralized || v.type === 'Centralised');
       const centralVenuesGrid = document.getElementById('centralVenuesGrid');
-      centralVenuesGrid.innerHTML = centralVenues.map(v => `
+      centralVenuesGrid.innerHTML = centralVenues.map(v => {
+        const isAud = (v.Facility_ID || v.id) === 'FAC_01';
+        return `
         <div class="catalog-card">
           <div class="catalog-header">
             <h4 class="catalog-title">${v.name || v.Facility_Name}</h4>
-            <span class="badge badge-centralised">Centralised</span>
+            <span class="badge badge-central">Centralised</span>
           </div>
           <div class="catalog-capacity-pill">
             <span style="font-size:0.85rem; font-weight:700; color:#334155;">Seating Capacity:</span>
-            <span style="font-weight:800; font-size:1.05rem; color:#8B1528;">${v.capacity || v.Capacity}</span>
+            <span style="font-weight:800; font-size:1.05rem; color:#8B1528;">${v.capacity || v.Capacity} seats</span>
           </div>
-          <div style="font-size:0.82rem; color:#475569; margin-bottom:14px; line-height:1.5;">
-            <strong>Department Scope:</strong> ${v.department || 'Central Campus'}<br>
-            <strong>Operational Review:</strong> Shashidhar Patil (Facility Manager)<br>
-            <strong>Sanctioning Authority:</strong> Er. B. R. Patil (C&amp;M Head)
+          <div style="font-size:0.82rem; color:#475569; margin-bottom:14px; line-height:1.55;">
+            <strong>Host Dept:</strong> ${v.department || 'Central Campus'}<br>
+            <strong>Tier-1 Review:</strong> Shashidhar Patil (Facility Manager)<br>
+            <strong>Tier-2 Sanction:</strong> Er. B. R. Patil (C&amp;M Head)<br>
+            <strong>AV Support:</strong> ${isAud ? '🎧 InfoCell Coordinator (FR9)' : `🏢 ${v.avSupportType || 'Host Dept AV Team'} (FR8)`}
           </div>
           <div class="catalog-amenities">
             <span class="amenity-tag">Audio-Visual Stage</span>
@@ -639,7 +689,7 @@
             <span class="amenity-tag">Air Conditioned</span>
           </div>
         </div>
-      `).join('');
+      `;}).join('');
 
       // 3. Render History Tab
       const historyTbody = document.getElementById('historyTbody');
@@ -653,19 +703,27 @@
       } else {
         historyTbody.innerHTML = processedList.map(r => {
           const isApproved = r.status === 'Confirmed' || r.status === 'AV Notified';
+          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
+          const avRoute = isAud ? '🎧 InfoCell AV (FR9)' : `🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)`;
           return `
             <tr>
               <td><strong style="font-family:monospace; color:#0f172a;">${r.id || r.Request_ID}</strong></td>
-              <td><strong>${r.eventName || r.Purpose}</strong></td>
-              <td><span style="font-weight:600; color:#1d4ed8;">${r.facilityName}</span></td>
               <td>
-                <div>${r.date || r.Booking_Date}</div>
-                <div style="font-size:0.78rem; color:#64748b;">${r.timeDisplay || r.timeSlot}</div>
+                <strong>${r.eventName || r.Purpose}</strong>
+                <div style="font-size:0.74rem; color:#64748b;">By: ${r.requesterName || 'Campus Requester'} (${r.requesterDeptName || ''})</div>
               </td>
-              <td>${r.requesterName || 'Student Coordinator'}</td>
+              <td>
+                <span class="badge badge-central">${r.facilityName}</span>
+                <div style="font-size:0.74rem; color:#475569; margin-top:3px;">${avRoute}</div>
+              </td>
+              <td>
+                <div>📅 ${r.date || r.Booking_Date}</div>
+                <div style="font-size:0.78rem; color:#64748b;">⏰ ${r.timeDisplay || r.timeSlot}</div>
+              </td>
+              <td>${renderTimestampTimelineHtml(r)}</td>
               <td>
                 <span class="badge ${isApproved ? 'badge-confirmed' : 'badge-rejected'}">
-                  ${isApproved ? '✅ Sanctioned' : '❌ Rejected'}
+                  ${r.status === 'AV Notified' ? '🎧 AV Dispatched' : (isApproved ? '✅ Sanctioned' : '❌ Rejected')}
                 </span>
               </td>
               <td>
@@ -681,42 +739,43 @@
       }
     }
 
-    function sanctionRequest(reqId) {
-      if (!confirm(`Are you sure you want to GRANT OFFICIAL SANCTION for requisition ${reqId}?\n\nThis will issue an executive Sanction Order and notify the InfoCell team for AV clearance.`)) {
+    async function sanctionRequest(reqId) {
+      const target = requests.find(r => (r.id || r.Request_ID) === reqId);
+      const isAud = target && ((target.Facility_ID || target.facilityId) === 'FAC_01' || target.facilityName === 'KLE Tech Auditorium');
+      const avMsg = isAud
+        ? "notify InfoCell Coordinator (FR9 — KLE Tech Auditorium AV)"
+        : "notify the host Department AV team (FR8 — Non-Auditorium AV Support)";
+
+      if (!confirm(`GRANT OFFICIAL SANCTION for ${reqId} (Submitted: ${target?.submittedAt || '—'})?\n\nThis will issue a Sanction Order, notify the requester (FR10), and ${avMsg}.`)) {
         return;
       }
 
-      requests = getStoredRequests();
-      const req = requests.find(r => (r.id || r.Request_ID) === reqId);
-      if (!req) return;
-
-      req.status = 'Confirmed';
-      req.Status = 'Confirmed';
-      req.currentStage = 'Sanctioned & Confirmed - InfoCell AV Notified';
-      req.sanctionOrderId = `KLE/CM-SAN/2026/${Math.floor(100 + Math.random() * 900)}`;
-      req.sanctionTimestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
-      req.sanctionedBy = 'Er. B. R. Patil (Head, Construction & Maintenance)';
-      req.remarks = 'Official Sanction Order granted by C&M Head. Dispatched to InfoCell.';
-
-      saveStoredRequests(requests);
+      const res = await apiSubmitDecision(reqId, "cm_sanction", {
+        actorName: (cmUser && cmUser.name) || "Er. B. R. Patil (Head, Construction & Maintenance)",
+        actorUserId: (cmUser && cmUser.userId) || "USR_15"
+      });
+      if (!res.ok) {
+        alert(`⚠️ Sanction Blocked:\n\n${res.error}`);
+        return;
+      }
       renderPage();
       openSanctionModal(reqId);
     }
 
-    function rejectRequest(reqId) {
+    async function rejectRequest(reqId) {
       const reason = prompt("Enter the reason for rejecting this centralized venue requisition:", "Facility reserved for scheduled university central event / campus maintenance.");
       if (reason === null) return;
 
-      requests = getStoredRequests();
-      const req = requests.find(r => (r.id || r.Request_ID) === reqId);
-      if (!req) return;
-
-      req.status = 'Rejected';
-      req.Status = 'Rejected';
-      req.currentStage = 'Rejected by C&M Head';
-      req.remarks = `Executive rejection by C&M Head: ${reason}`;
-
-      saveStoredRequests(requests);
+      const res = await apiSubmitDecision(reqId, "cm_reject", {
+        reason: reason.trim(),
+        actorName: (cmUser && cmUser.name) || "Er. B. R. Patil (Head, Construction & Maintenance)",
+        actorUserId: (cmUser && cmUser.userId) || "USR_15"
+      });
+      if (!res.ok) {
+        alert(`⚠️ Error: ${res.error}`);
+        return;
+      }
+      alert(`❌ Request ${reqId} rejected and requester notified (FR10).`);
       renderPage();
     }
 
@@ -737,6 +796,18 @@
         .replace(/Dr\.\s*S\.\s*S\.\s*Quadri/gi, 'Er. B. R. Patil (C&M Head)')
         .replace(/Civil\s*HOD\s*\(C&M\s*Head\)/gi, 'C&M Head (Er. B. R. Patil)');
       document.getElementById('slipRemarks').innerText = cleanRemarks;
+
+      // Dynamic FR8 vs FR9 Technical Clearance Seal
+      const isAud = (req.Facility_ID || req.facilityId) === 'FAC_01' || req.facilityName === 'KLE Tech Auditorium';
+      const sealEls = document.querySelectorAll('#sanctionModal .seal-box');
+      if (sealEls.length >= 2) {
+        const avTitle = sealEls[1].querySelectorAll('div')[1];
+        const avSub = sealEls[1].querySelectorAll('div')[2];
+        const avStamp = sealEls[1].querySelector('.seal-stamp');
+        if (avTitle) avTitle.innerText = isAud ? 'InfoCell Coordinator' : (req.avSupportAuthority || 'Host Department AV');
+        if (avSub) avSub.innerText = isAud ? 'KLE Tech Auditorium AV (FR9)' : 'Respective Department AV Support (FR8)';
+        if (avStamp) avStamp.innerText = (req.status === 'AV Notified') ? 'AV DISPATCHED' : 'AV ASSIGNED';
+      }
 
       document.getElementById('sanctionModal').style.display = 'flex';
     }

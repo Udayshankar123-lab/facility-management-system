@@ -2,3 +2,4 @@
 node_modules/
 *.log
 fms_shared_data.json
+.env

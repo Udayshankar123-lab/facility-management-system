@@ -233,7 +233,7 @@
     </div>
     <div class="nav-actions">
       <div class="user-pill">
-        🎧 <b>Prof. Raghavendra Rao (InfoCell Dept Head)</b> &nbsp;(infocell@kletech.ac.in)
+        🎧 <b id="navAVName">Prof. Raghavendra Rao (InfoCell Coordinator)</b> &nbsp;(<span id="navAVEmail">infocell@kletech.ac.in</span>)
       </div>
       <button class="btn-logout" onclick="logout()">Logout ⎋</button>
     </div>
@@ -287,9 +287,9 @@
     <div class="panel">
       <div class="panel-header">
         <div>
-          <h3><span>🎧</span> Confirmed Events Requiring AV Technical Clearance</h3>
+          <h3><span>🎧</span> KLE Tech Auditorium — Events Requiring InfoCell AV Clearance (FR9)</h3>
           <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
-            Verify PA acoustics, projector feeds, microphones, and operator assignments for approved reservations
+            Per FR8 &amp; FR9: InfoCell handles AV technical clearance strictly for <b>KLE Tech Auditorium</b>. Approved bookings for all other halls are routed directly to their respective departments.
           </p>
         </div>
         <span class="panel-badge" id="avBadgeCount">0 Events</span>
@@ -315,12 +315,12 @@
           <thead>
             <tr>
               <th>Req ID</th>
-              <th>Event / Activity</th>
+              <th>Event / Activity &amp; Dept</th>
               <th>Facility</th>
               <th>Date &amp; Time Slot</th>
-              <th>Delegates</th>
+              <th>Submission &amp; Approval Timing</th>
               <th>Booking Status</th>
-              <th>AV Clearance</th>
+              <th>AV Support Authority (FR8/FR9)</th>
             </tr>
           </thead>
           <tbody id="masterScheduleTbody"></tbody>
@@ -362,37 +362,55 @@
   <script src="shared-store.js"></script>
   <script>
     let requests = [];
+    let avUser = null;
 
     function logout() {
       sessionStorage.removeItem('fms_user');
       window.location.href = "index.html";
     }
 
+    document.addEventListener("DOMContentLoaded", async () => {
+      avUser = requirePortalAuth(['av']);
+      if (!avUser) return;
+      document.getElementById('navAVName').innerText = avUser.name || 'Prof. Raghavendra Rao (InfoCell Coordinator)';
+      document.getElementById('navAVEmail').innerText = avUser.email || 'infocell@kletech.ac.in';
+      mountDbStatusPill('.nav-actions');
+      await pullBootstrapFromServer();
+      renderPage();
+    });
+
+    window.addEventListener('storage', renderPage);
+    window.addEventListener('fms-sync', renderPage);
+
     function renderPage() {
       requests = getStoredRequests();
 
-      // Confirmed events across the university
-      const confirmedEvents = requests.filter(r => ['Confirmed', 'AV Notified'].includes(r.status));
-      const pendingAV = confirmedEvents.filter(r => r.status === 'Confirmed');
-      const clearedAV = confirmedEvents.filter(r => r.status === 'AV Notified');
+      const allConfirmed = requests.filter(r => ['Confirmed', 'AV Notified'].includes(r.status));
+      // FR9 Strict Scope: InfoCell handles KLE Tech Auditorium ONLY!
+      const auditoriumConfirmed = allConfirmed.filter(r =>
+        (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium'
+      );
+
+      const pendingAV = auditoriumConfirmed.filter(r => r.status === 'Confirmed');
+      const clearedAV = auditoriumConfirmed.filter(r => r.status === 'AV Notified');
 
       document.getElementById('avPendingCount').innerText = pendingAV.length;
       document.getElementById('avClearedCount').innerText = clearedAV.length;
-      document.getElementById('avTotalCount').innerText = confirmedEvents.length;
-      document.getElementById('avBadgeCount').innerText = `${confirmedEvents.length} Active`;
+      document.getElementById('avTotalCount').innerText = auditoriumConfirmed.length;
+      document.getElementById('avBadgeCount').innerText = `${auditoriumConfirmed.length} Auditorium Events`;
 
-      // 1. Render AV Event Cards
+      // 1. Render Auditorium AV Event Cards (FR9)
       const container = document.getElementById('avEventsContainer');
-      if (confirmedEvents.length === 0) {
+      if (auditoriumConfirmed.length === 0) {
         container.innerHTML = `
           <div style="text-align:center; padding:36px; color:#64748b;">
             <div style="font-size:2rem; margin-bottom:8px;">🎧</div>
-            <div style="font-weight:700;">No confirmed events in the queue.</div>
-            <div style="font-size:0.82rem; margin-top:4px;">Events confirmed by C&amp;M Head or HODs will appear here for technical clearance.</div>
+            <div style="font-weight:700;">No confirmed KLE Tech Auditorium events in the InfoCell queue.</div>
+            <div style="font-size:0.82rem; margin-top:4px;">Sanctioned KLE Tech Auditorium events will appear here automatically (non-Auditorium halls go to their respective Dept AV teams per FR8).</div>
           </div>
         `;
       } else {
-        container.innerHTML = confirmedEvents.map(r => {
+        container.innerHTML = auditoriumConfirmed.map(r => {
           const isCleared = (r.status === 'AV Notified');
           const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
 
@@ -400,25 +418,27 @@
             <div class="av-event-card ${!isCleared ? 'needs-clearance' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px;">
                 <div style="flex:1; min-width:280px;">
-                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
+                    <strong style="font-family:monospace; color:#8B1528;">${r.id}</strong>
                     <h4 style="margin:0; font-size:1.15rem; font-weight:800; color:#0f172a;">${r.eventName}</h4>
                     ${!isCleared 
-                      ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">🔔 Awaiting AV Clearance</span>'
-                      : '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">✅ AV Cleared &amp; Dispatched</span>'
+                      ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">🔔 Awaiting Auditorium AV Clearance (FR9)</span>'
+                      : '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">✅ Auditorium AV Cleared &amp; Dispatched</span>'
                     }
                   </div>
                   <div style="font-size:0.86rem; color:#475569; margin-bottom:6px;">
                     🏛️ <b>${r.facilityName}</b> (${r.facilityType}) &bull; 📅 <b>${r.date}</b> &bull; ⏰ <b>${timeLabel}</b> &bull; 👥 <b>${r.attendees} delegates</b>
                   </div>
-                  <div style="font-size:0.8rem; color:#64748b;">
-                    Requester: <b>${r.requesterName}</b> &bull; Approval: <i>${r.currentStage}</i>
+                  <div style="font-size:0.8rem; color:#64748b; margin-bottom:6px;">
+                    Requester: <b>${r.requesterName}</b> (${r.requesterDeptName || 'Campus'}) &bull; Approval: <i>${r.currentStage}</i>
                   </div>
+                  ${renderTimestampTimelineHtml(r)}
                   ${r.purpose ? `<div style="font-size:0.82rem; color:#0f172a; margin-top:6px; background:#f1f5f9; padding:6px 12px; border-radius:8px; display:inline-block;">Purpose: ${r.purpose}</div>` : ''}
                 </div>
 
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                   ${!isCleared
-                    ? `<button class="av-action-btn" onclick="grantAVClearance('${r.id}')">🎧 Grant AV Technical Clearance</button>`
+                    ? `<button class="av-action-btn" onclick="grantAVClearance('${r.id}')">🎧 Grant Auditorium AV Clearance</button>`
                     : `<button class="av-done-btn">✅ Clearance Granted</button>`
                   }
                   <button class="btn-slip" onclick="openJobCard('${r.id}')">📄 AV Job Card</button>
@@ -428,7 +448,7 @@
 
               <!-- AV EQUIPMENT & LOGISTICS CHECKLIST -->
               <div class="av-checklist-box">
-                <div class="av-checklist-title">Audio-Visual &amp; Stage Technical Checklist:</div>
+                <div class="av-checklist-title">Auditorium Audio-Visual &amp; Stage Technical Checklist:</div>
                 <div class="av-checklist-grid">
                   <label class="av-check-item">
                     <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 🎤 PA System &amp; Podium Mic
@@ -458,13 +478,14 @@
         }).join('');
       }
 
-      // 2. Master Schedule Table
+      // 2. Master Schedule Table (All Confirmed Campus Bookings with FR8/FR9 Routing Indicator)
       const schedTbody = document.getElementById('masterScheduleTbody');
-      if (confirmedEvents.length === 0) {
+      if (allConfirmed.length === 0) {
         schedTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">No confirmed campus events scheduled yet.</td></tr>`;
       } else {
-        schedTbody.innerHTML = confirmedEvents.map(r => {
+        schedTbody.innerHTML = allConfirmed.map(r => {
           const isCleared = (r.status === 'AV Notified');
+          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
           const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
 
           return `
@@ -472,21 +493,26 @@
               <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
               <td>
                 <strong>${r.eventName}</strong>
-                <div style="font-size:0.76rem; color:#64748b;">By: ${r.requesterName}</div>
+                <div style="font-size:0.74rem; color:#64748b;">By: ${r.requesterName} (${r.requesterDeptName || ''})</div>
               </td>
               <td>
                 <span class="badge ${r.facilityType === 'Centralised' ? 'badge-central' : 'badge-dept'}">${r.facilityName}</span>
+                <div style="font-size:0.74rem; color:#475569; margin-top:2px;"><b>${r.attendees}</b> delegates</div>
               </td>
               <td>
                 <div style="font-weight:700;">📅 ${r.date}</div>
                 <div style="font-size:0.78rem; color:#64748b;">⏰ ${timeLabel}</div>
               </td>
-              <td><b>${r.attendees}</b></td>
-              <td><span class="badge badge-confirmed">Confirmed</span></td>
+              <td>${renderTimestampTimelineHtml(r)}</td>
+              <td><span class="badge badge-confirmed">${isCleared ? 'AV Cleared' : 'Confirmed'}</span></td>
               <td>
-                ${isCleared
-                  ? '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:800;">✅ AV Cleared</span>'
-                  : '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:800;">🔔 Setup Pending</span>'
+                ${isAud
+                  ? (isCleared
+                      ? '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">✅ InfoCell AV Cleared (FR9)</span>'
+                      : '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">🔔 InfoCell Setup Pending (FR9)</span>')
+                  : (isCleared
+                      ? `<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">✅ ${r.avSupportAuthority || 'Dept AV'} Cleared (FR8)</span>`
+                      : `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">🏢 Routed to ${r.avSupportAuthority || 'Dept AV'} (FR8)</span>`)
                 }
               </td>
             </tr>
@@ -495,18 +521,20 @@
       }
     }
 
-    function grantAVClearance(id) {
+    async function grantAVClearance(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
 
-      if (confirm(`Grant Audio-Visual Technical Clearance for:\n\n"${r.eventName}"\nFacility: ${r.facilityName}\nDate: ${r.date}\n\nThis will dispatch on-duty AV technicians and log official clearance.`)) {
-        r.status = "AV Notified";
-        r.Status = "AV Notified";
-        r.currentStage = "AV Clearance Granted & Support Dispatched";
-        r.remarks = `AV Technical Clearance granted by Prof. Raghavendra Rao (InfoCell Dept Head). Equipment and operator dispatched.`;
-
-        saveStoredRequests(requests);
-        alert(`✅ Audio-Visual Technical Clearance successfully granted for ${id}!`);
+      if (confirm(`Grant Auditorium Audio-Visual Technical Clearance (FR9) for:\n\n"${r.eventName}"\nSubmitted: ${r.submittedAt || '—'}\nDate: ${r.date}\n\nThis will dispatch on-duty InfoCell technicians and notify the requester.`)) {
+        const res = await apiSubmitDecision(id, "infocell_clear", {
+          actorName: (avUser && avUser.name) || "Prof. Raghavendra Rao (InfoCell Coordinator)",
+          actorUserId: (avUser && avUser.userId) || "USR_07"
+        });
+        if (!res.ok) {
+          alert(`⚠️ Error: ${res.error}`);
+          return;
+        }
+        alert(`✅ Auditorium AV Clearance granted for ${id}!`);
         renderPage();
       }
     }
@@ -574,6 +602,7 @@
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
         <p style="margin-bottom:8px;"><strong>Date &amp; Time:</strong> 📅 ${r.date} &nbsp;⏰ ${timeLabel}</p>
+        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees}</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Current Stage:</strong> ${r.currentStage}</p>
@@ -585,9 +614,6 @@
     function closeModal(id) {
       document.getElementById(id).style.display = 'none';
     }
-
-    // Initialize on page load
-    renderPage();
   </script>
 </body>
 </html>

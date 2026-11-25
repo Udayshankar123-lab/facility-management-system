@@ -422,14 +422,19 @@
               <select id="rolePicker" class="role-select" onchange="autoFillRole(this.value)" title="Choose quick role">
                 <option value="" disabled selected>⚡ Autofill Role</option>
                 <option value="fm">Facility Manager (Admin)</option>
-                <option value="cm">C&amp;M Head (Centralised Facilities)</option>
-                <option value="civil">Civil HOD (Civil Facilities)</option>
-                <option value="faculty">Authorized Faculty</option>
+                <option value="cm">C&amp;M Head (Centralised Venues)</option>
+                <option value="civil">Civil HOD (Civil Venues)</option>
+                <option value="cse">CSE HOD (CSE Seminar Hall)</option>
+                <option value="ec">E&amp;C HOD (E&amp;C Seminar Hall)</option>
+                <option value="bt">Biotech HOD (BT Seminar Hall)</option>
+                <option value="arch">Arch HOD (Dept AV - FR8)</option>
+                <option value="mech">Mech HOD (Dept AV - FR8)</option>
+                <option value="smsr">SMSR HOD (Dept AV - FR8)</option>
+                <option value="faculty">Authorized Faculty (CSE)</option>
+                <option value="eee_fac">Faculty — EEE Dept</option>
+                <option value="staff">Authorised Staff (A&amp;R Dept)</option>
                 <option value="sc">Student Coordinator</option>
-                <option value="cse">CSE Dept HOD</option>
-                <option value="ec">E&amp;C Dept HOD</option>
-                <option value="bt">Biotech Dept HOD</option>
-                <option value="infocell">InfoCell AV Head</option>
+                <option value="infocell">InfoCell (Auditorium AV - FR9)</option>
               </select>
             </div>
           </div>
@@ -444,8 +449,11 @@
 
           <div id="alertBox" class="alert-msg"></div>
 
-          <!-- NFR Demo Suite Link -->
-          <div class="nfr-link-wrap">
+          <!-- Neo4j Multi-Laptop Status + NFR Demo Link -->
+          <div id="dbHealthLogin" style="text-align:center; margin-top:12px; font-size:0.72rem; color:#e2e8f0; opacity:0.9;">
+            ⏳ Connecting to shared database...
+          </div>
+          <div class="nfr-link-wrap" style="margin-top:8px;">
             <a href="nfr-demo.html" class="nfr-link">📊 Live Non-Functional Requirements (NFR) Benchmark Suite &rarr;</a>
           </div>
         </form>
@@ -455,62 +463,48 @@
 
   <script src="shared-store.js"></script>
   <script>
-    // Role definitions for quick autofill
     const ROLE_CREDS = {
-      fm: {
-        email: 'facility.manager@kletech.ac.in',
-        pwd: 'Admin@1234'
-      },
-      cm: {
-        email: 'cm.head@kletech.ac.in',
-        pwd: 'CM@kletech2026'
-      },
-      civil: {
-        email: 'hod.civil@kletech.ac.in',
-        pwd: 'KLE@hod123'
-      },
-      faculty: {
-        email: 'faculty@kletech.ac.in',
-        pwd: 'KLE@faculty123'
-      },
-      sc: {
-        email: 'sc@kletech.ac.in',
-        pwd: 'KLE@sc123'
-      },
-      cse: {
-        email: 'hod.cse@kletech.ac.in',
-        pwd: 'KLE@hod123'
-      },
-      ec: {
-        email: 'hod.ec@kletech.ac.in',
-        pwd: 'KLE@hod123'
-      },
-      bt: {
-        email: 'hod.bt@kletech.ac.in',
-        pwd: 'KLE@hod123'
-      },
-      infocell: {
-        email: 'infocell@kletech.ac.in',
-        pwd: 'KLE@av123'
-      }
+      fm:       { email: 'facility.manager@kletech.ac.in', pwd: 'Admin@1234' },
+      cm:       { email: 'cm.head@kletech.ac.in',          pwd: 'CM@kletech2026' },
+      civil:    { email: 'hod.civil@kletech.ac.in',        pwd: 'KLE@hod123' },
+      cse:      { email: 'hod.cse@kletech.ac.in',          pwd: 'KLE@hod123' },
+      ec:       { email: 'hod.ec@kletech.ac.in',           pwd: 'KLE@hod123' },
+      bt:       { email: 'hod.bt@kletech.ac.in',           pwd: 'KLE@hod123' },
+      arch:     { email: 'hod.arch@kletech.ac.in',         pwd: 'KLE@hod123' },
+      mech:     { email: 'hod.mech@kletech.ac.in',         pwd: 'KLE@hod123' },
+      smsr:     { email: 'hod.smsr@kletech.ac.in',         pwd: 'KLE@hod123' },
+      faculty:  { email: 'faculty@kletech.ac.in',          pwd: 'KLE@faculty123' },
+      eee_fac:  { email: 'nalini.eee@kletech.ac.in',       pwd: 'KLE@faculty123' },
+      staff:    { email: 'staff@kletech.ac.in',            pwd: 'KLE@faculty123' },
+      sc:       { email: 'sc@kletech.ac.in',               pwd: 'KLE@sc123' },
+      infocell: { email: 'infocell@kletech.ac.in',         pwd: 'KLE@av123' }
     };
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const el = document.getElementById("dbHealthLogin");
+      const h = await fetchDbHealth();
+      if (h.neo4jConnected) {
+        el.innerHTML = `<span style="color:#86efac; font-weight:700;">🟢 Neo4j Graph DB Connected</span> &bull; LAN Share: <code style="color:#fca311;">http://${h.hostIp}:${h.port}</code>`;
+      } else {
+        el.innerHTML = `<span style="color:#fde68a; font-weight:700;">🟡 Shared Server Sync Active</span> &bull; <span style="opacity:0.85;">DB: ${h.db || "local"}</span>`;
+      }
+    });
 
     function autoFillRole(roleKey) {
       const data = ROLE_CREDS[roleKey];
       if (!data) return;
       document.getElementById('email').value = data.email;
       document.getElementById('password').value = data.pwd;
-      const alertBox = document.getElementById('alertBox');
-      alertBox.style.display = 'none';
+      document.getElementById('alertBox').style.display = 'none';
     }
 
     function handleForgotPassword() {
       alert("Password Reset Assistance:\n\nPlease contact the Campus System Administrator at admin@kletech.ac.in or use the default institutional credentials listed in the demo box.");
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
-      const emailInput = document.getElementById('email').value.trim().toLowerCase();
+      const emailInput = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value.trim();
       const alertBox = document.getElementById('alertBox');
       const submitBtn = document.getElementById('submitBtn');
@@ -519,109 +513,22 @@
       submitBtn.disabled = true;
       submitBtn.innerText = "AUTHENTICATING...";
 
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerText = "SIGN IN";
+      const res = await apiAuthenticate(emailInput, password);
+      submitBtn.disabled = false;
+      submitBtn.innerText = "SIGN IN";
 
-        // 1. Facility Manager / Default Admin Login
-        if ((emailInput === "facility.manager@kletech.ac.in" || emailInput === "admin" || emailInput === "admin@kletech.ac.in") && (password === "Admin@1234" || password === "FM@kletech2026")) {
-          sessionStorage.setItem('fms_user', JSON.stringify({
-            role: 'fm',
-            name: 'Shashidhar Patil (Facility Manager)',
-            email: 'facility.manager@kletech.ac.in'
-          }));
-          alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to Facility Manager Portal...";
-          alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "facility-manager.html"; }, 400);
-        }
+      if (!res.ok) {
+        alertBox.className = "alert-msg alert-error";
+        alertBox.innerText = res.error || "Invalid credentials. Please select an autofill role or enter valid institutional details.";
+        alertBox.style.display = 'block';
+        return;
+      }
 
-        // 2. Head of Construction & Maintenance (C&M Head - Centralised Facilities Executive Sanction)
-        else if ((emailInput === "cm.head@kletech.ac.in" || emailInput === "cm@kletech.ac.in" || emailInput === "cm") && (password === "CM@kletech2026" || password === "Admin@1234" || password === "KLE@cm123")) {
-          sessionStorage.setItem('fms_user', JSON.stringify({
-            role: 'cm',
-            name: 'Er. B. R. Patil (Head, Construction & Maintenance)',
-            email: 'cm.head@kletech.ac.in',
-            scope: 'Centralised Campus Facilities'
-          }));
-          alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to C&M Head Portal (Centralised Facilities)...";
-          alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "cm.html"; }, 400);
-        }
-
-        // 3. Authorized Faculty Login (Academic Priority Requisitions)
-        else if ((emailInput === "faculty@kletech.ac.in" || emailInput === "faculty" || emailInput === "anitha.n@kletech.ac.in" || emailInput === "chetan.b@kletech.ac.in") && (password === "KLE@faculty123" || password === "FAC@kletech2026")) {
-          sessionStorage.setItem('fms_user', JSON.stringify({
-            role: 'faculty',
-            name: emailInput === "chetan.b@kletech.ac.in" ? "Dr. Chetan Balaji (Faculty E&C)" : "Prof. Anitha Naragund (Authorized Faculty - CSE)",
-            email: emailInput.includes('@') ? emailInput : 'faculty@kletech.ac.in',
-            dept: emailInput === "chetan.b@kletech.ac.in" ? "DEPT_EC" : "DEPT_CSE"
-          }));
-          alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to Authorized Faculty Portal...";
-          alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "faculty.html"; }, 400);
-        }
-
-        // 4. Student Coordinator Login
-        else if ((emailInput === "sc@kletech.ac.in" || emailInput === "student" || emailInput === "sc") && (password === "KLE@sc123" || password === "SC@kletech2026")) {
-          sessionStorage.setItem('fms_user', JSON.stringify({
-            role: 'sc',
-            name: 'Udayshankar (Student Coordinator)',
-            email: 'sc@kletech.ac.in'
-          }));
-          alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to Student Coordinator Portal...";
-          alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "student-coordinator.html"; }, 400);
-        }
-
-        // 5. Head of Department (HOD) - Civil HOD (Civil Facilities ONLY), CSE HOD, E&C HOD, BT HOD
-        else if (['hod.civil@kletech.ac.in', 'hod.cse@kletech.ac.in', 'hod.ec@kletech.ac.in', 'hod.bt@kletech.ac.in', 'hod'].includes(emailInput) && (password === "KLE@hod123" || password === "HOD@kletech2026")) {
-          const effectiveEmail = emailInput === 'hod' ? 'hod.civil@kletech.ac.in' : emailInput;
-          const hodInfo = (typeof getHODInfoByEmail === 'function') ? getHODInfoByEmail(effectiveEmail) : null;
-          const isCivil = (effectiveEmail === "hod.civil@kletech.ac.in");
-
-          sessionStorage.setItem('fms_user', JSON.stringify({
-            role: 'hod',
-            name: hodInfo ? hodInfo.name : (isCivil ? 'Dr. S. S. Quadri (HOD Civil Engineering)' : 'Head of Department'),
-            email: effectiveEmail,
-            dept: hodInfo ? hodInfo.dept : (isCivil ? 'DEPT_CV' : 'DEPT_CSE'),
-            venue: hodInfo ? hodInfo.venue : null,
-            deptVenues: hodInfo ? hodInfo.deptVenues : [],
-            isCMHead: false
-          }));
-
-          alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = isCivil
-            ? "Login Successful! Redirecting to Civil Engineering HOD Portal..."
-            : `Login Successful! Redirecting to ${hodInfo ? hodInfo.dept : 'Department'} HOD Portal...`;
-          alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "hod.html"; }, 400);
-        }
-
-        // 6. InfoCell Department Head Login
-        else if ((emailInput === "infocell@kletech.ac.in" || emailInput === "infocell.head@kletech.ac.in" || emailInput === "infocell") && (password === "KLE@av123" || password === "AV@kletech2026")) {
-          sessionStorage.setItem('fms_user', JSON.stringify({
-            role: 'av',
-            name: 'Prof. Raghavendra Rao (InfoCell Department Head)',
-            email: 'infocell@kletech.ac.in',
-            dept: 'InfoCell & Audio-Visual Support'
-          }));
-          alertBox.className = "alert-msg alert-success";
-          alertBox.innerText = "Login Successful! Redirecting to InfoCell Department Head Portal...";
-          alertBox.style.display = 'block';
-          setTimeout(() => { window.location.href = "infocell.html"; }, 400);
-        }
-
-        // Invalid Credentials
-        else {
-          alertBox.className = "alert-msg alert-error";
-          alertBox.innerText = "Invalid credentials. Please select an autofill role or enter valid institutional details.";
-          alertBox.style.display = 'block';
-        }
-      }, 350);
+      sessionStorage.setItem('fms_user', JSON.stringify(res.user));
+      alertBox.className = "alert-msg alert-success";
+      alertBox.innerText = `✓ Authenticated via ${res.db === 'neo4j' ? 'Neo4j Database' : 'Local Store'}! Redirecting to ${res.user.name}...`;
+      alertBox.style.display = 'block';
+      setTimeout(() => { window.location.href = res.user.routePage; }, 350);
     }
   </script>
 </body>
