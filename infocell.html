@@ -521,6 +521,7 @@
       }
     }
 
+    // [TC-E3-04] E3 FR9 Auditorium-Only InfoCell AV Clearance Test: Clears sound/projection strictly for KLE Tech Auditorium (FAC_01)
     async function grantAVClearance(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;

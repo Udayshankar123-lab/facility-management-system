@@ -342,7 +342,7 @@
       const syncTime = Math.max(0.05, (tSync1 - tSync0)).toFixed(2);
       document.getElementById('nfr3SyncVal').innerText = syncTime + " ms";
 
-      // 3. Live Neo4j Health Check
+      // [TC-E4-04] E4 Live Neo4j & NFR Telemetry Test: Verifies Bolt connectivity & live 14 Dept / 9 Venue / 19 User node counts
       const health = await fetchDbHealth();
       const badge = document.getElementById('neo4jNfrBadge');
       const dbVal = document.getElementById('nfr4DbVal');

@@ -28,6 +28,7 @@ UNWIND [
 MERGE (r:Role { roleId: rData.roleId })
 SET r.roleName = rData.roleName;
 
+// [TC-E3-01] E3 DBMS Neo4j Graph Schema Test: Seeds 14 Departments (11 Academic + 3 Admin), 19 Users, 9 Facilities & Governance Edges
 // 3. Department Nodes (All 11 University Academic Departments + Admin/AV Units)
 UNWIND [
   { departmentId: 'DEPT_CSE',     departmentName: 'Computer Science & Engineering', shortCode: 'CSE',      ownsFacility: true,  isAcademic: true,  approvalMode: 'HOD' },

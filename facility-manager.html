@@ -393,6 +393,7 @@
       return 'badge-pending';
     }
 
+    // [TC-E3-03] E3 Centralised Tier-1 FM Review Test (FR3 -> FR4): Forwards venue request to C&M Head with timestamp
     async function handleApprove(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
@@ -411,6 +412,7 @@
       }
     }
 
+    // [TC-E3-05] E3 FM Rejection & FR10 Notification Test: Rejects request with reason and notifies requester automatically
     async function handleReject(id) {
       const reason = prompt("Enter mandatory reason for rejection:", "Auditorium is reserved for University Annual Convocation rehearsal.");
       if (reason && reason.trim()) {

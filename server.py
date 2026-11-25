@@ -51,6 +51,7 @@ def now_timestamps():
     now = datetime.now()
     return now.strftime("%d %b %Y, %I:%M:%S %p"), now.isoformat(timespec="seconds")
 
+# [TC-E2-01] E2 DSA Time Normalizer Test: Converts 12h AM/PM & 24h strings into 0-1440 integer minutes
 def parse_minutes(time_str):
     if not time_str:
         return 0
@@ -74,6 +75,7 @@ def minutes_to_display(total_mins):
     h12 = h % 12 or 12
     return f"{h12:02d}:{m:02d} {ampm}"
 
+# [TC-E2-02 & TC-E2-03] E2 DSA Backend Interval Overlap Formula (FR13): max(sa,sb) < min(ea,eb); back-to-back slots return False
 def intervals_overlap(start_a, end_a, start_b, end_b):
     sa, ea = parse_minutes(start_a), parse_minutes(end_a)
     sb, eb = parse_minutes(start_b), parse_minutes(end_b)
@@ -496,6 +498,7 @@ class Neo4jDatabase:
             self.last_error = str(e)
             return {"neo4jConnected": False, "db": "json-fallback", "error": str(e)}
 
+    # [TC-E1-01 & TC-E1-02] E1/E3 Login Auth Test (FR1): Queries Neo4j :User & validates password (returns None -> HTTP 401 on wrong password)
     def authenticate(self, email_or_alias, password):
         raw = (email_or_alias or "").strip().lower()
         alias_map = {
@@ -627,6 +630,7 @@ class Neo4jDatabase:
             attendees = int(payload.get("attendees", 0) or 0)
             if attendees <= 0:
                 return {"error": "Attendees must be greater than zero.", "code": 400}
+            # [TC-E3-02] E3 Capacity Boundary Test: Rejects attendees > capacity with HTTP 400
             if attendees > int(fac["capacity"]):
                 return {"error": f"Capacity exceeded: {fac['facilityName']} holds {fac['capacity']} seats ({attendees} requested).", "code": 400}
 
@@ -635,10 +639,11 @@ class Neo4jDatabase:
             end_t = payload.get("endTime") or payload.get("End_Time")
             if not b_date or not start_t or not end_t:
                 return {"error": "Date, Start Time, and End Time are required.", "code": 400}
+            # [TC-E2-04] E2 Invalid Time Boundary Test: Rejects End Time <= Start Time with HTTP 400
             if parse_minutes(end_t) <= parse_minutes(start_t):
                 return {"error": "End Time must be strictly after Start Time.", "code": 400}
 
-            # FR13 Atomic Overlap Check in Neo4j Write Transaction
+            # [TC-E4-01] E4 OS Atomic Submit Lock (FR13): Serialized inside Neo4j execute_write -> HTTP 409 Conflict on overlap
             existing = tx.run(
                 """
                 MATCH (b:BookingRequest)-[:IS_FOR]->(f:Facility { facilityId: $facId })
@@ -780,7 +785,7 @@ class Neo4jDatabase:
             actor_id = payload.get("actorUserId") or payload.get("actorId") or "USR_05"
             ts_disp, ts_iso = now_timestamps()
 
-            # Check overlap right before granting final confirmation (FR13)
+            # [TC-E4-02] E4 OS Approval-Time Conflict Guard (FR13): Blocks approve/sanction if confirmed clash exists -> HTTP 409
             if action in ("cm_sanction", "hod_approve"):
                 clashes = tx.run(
                     """
@@ -909,6 +914,7 @@ class Neo4jDatabase:
                     "message": f"Rejected by {actor_name} at {ts_disp}. Reason: {reason or 'Academic conflict'}."
                 }
 
+            # [TC-E3-04] E3 FR8 vs FR9 Split Guard: InfoCell only clears KLE Tech Auditorium (FAC_01); non-Auditorium returns 400
             elif action == "infocell_clear":
                 if fac_id != "FAC_01":
                     return {
@@ -955,6 +961,7 @@ class Neo4jDatabase:
 
             tx.run("MATCH (b:BookingRequest { requestId: $reqId }) SET b += $props", reqId=req_id, props=b)
 
+            # [TC-E3-05] E3 DBMS Audit & Notification Test (FR10, FR11): Writes :Approval & :Notification nodes in Neo4j
             if approval_decision:
                 app_id = f"APP_{int(datetime.now().timestamp() * 1000) % 100000:05d}"
                 tx.run(

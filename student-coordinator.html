@@ -684,6 +684,7 @@
     }
 
     // ================= TAB 3: DYNAMIC REAL-TIME AVAILABILITY & READY-TO-USE TIME =================
+    // [TC-E2-04 & TC-E2-05] E2 DSA Availability & Time Guard Test (FR12): Validates Start < End and scans 9 venues for clashes & Ready-To-Use time
     function evaluateFacilityAvailability(preferredVenueName = null) {
       if (!venues || venues.length === 0) {
         venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
@@ -919,6 +920,7 @@
       evaluateFacilityAvailability();
     }
 
+    // [TC-E1-04 & TC-E4-01] E1/E4 SC Booking Intake & Atomic Submit Lock Test (FR2, 11 Depts, FR13): Sends club + dept to Neo4j API
     async function handleSubmitBooking() {
       if (!selectedFacilityForBooking) {
         alert("Please select one of the available facilities first.");

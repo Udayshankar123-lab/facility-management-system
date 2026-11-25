@@ -502,6 +502,7 @@
       alert("Password Reset Assistance:\n\nPlease contact the Campus System Administrator at admin@kletech.ac.in or use the default institutional credentials listed in the demo box.");
     }
 
+    // [TC-E1-01 & TC-E1-02] E1 Login Test (FR1): Valid credentials redirect to role portal; invalid password shows HTTP 401 red error alert
     async function handleLogin(e) {
       e.preventDefault();
       const emailInput = document.getElementById('email').value.trim();

@@ -1117,6 +1117,7 @@
       renderAll();
     }
 
+    // [TC-E1-05] E1/E3 Faculty Sanction Slip Test: Generates printable order showing InfoCell (FR9 Auditorium) or Dept AV (FR8 Halls) seal
     function openSanctionModal(reqId) {
       const req = requests.find(r => (r.id || r.Request_ID) === reqId);
       if (!req) return;

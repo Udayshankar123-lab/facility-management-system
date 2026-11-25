@@ -767,6 +767,7 @@
       `).join('');
     }
 
+    // [TC-E3-04] E3 Departmental HOD Approval Test (FR6, FR7): Approves Dept seminar hall & forwards AV to Dept AV Support (FR8)
     async function approveDeptRequest(reqId) {
       const target = requests.find(r => (r.id || r.Request_ID) === reqId);
       if (!confirm(`Grant academic approval for ${reqId} (Submitted: ${target?.submittedAt || '—'})?\n\nThis confirms the slot, notifies the requester (FR10), and forwards AV setup to ${currentHODInfo.dept} AV Support (FR8).`)) return;
@@ -782,6 +783,7 @@
       refreshHODContext();
     }
 
+    // [TC-E3-05] E3 HOD Rejection & FR10 Notification Test: Rejects request with academic justification and notifies requester
     async function rejectDeptRequest(reqId) {
       const reason = prompt("Enter the academic justification for rejecting this request:", "Scheduled academic lecture / internal department assessment.");
       if (reason === null) return;
@@ -799,6 +801,7 @@
       refreshHODContext();
     }
 
+    // [TC-E3-04] E3 FR8 Departmental AV Support Clearance Test: Clears non-Auditorium hall AV readiness without routing to InfoCell
     async function clearDeptAVSupport(reqId) {
       if (!confirm(`Confirm ${currentHODInfo.dept} AV Equipment & Technician Dispatch for ${reqId} (FR8)?`)) return;
       const res = await apiSubmitDecision(reqId, "dept_av_clear", {

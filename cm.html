@@ -739,6 +739,7 @@
       }
     }
 
+    // [TC-E3-03] E3 Decoupled C&M Head Sanction Test (FR5): Grants final sanction on Centralised venues & dispatches FR8/FR9 AV route
     async function sanctionRequest(reqId) {
       const target = requests.find(r => (r.id || r.Request_ID) === reqId);
       const isAud = target && ((target.Facility_ID || target.facilityId) === 'FAC_01' || target.facilityName === 'KLE Tech Auditorium');
@@ -762,6 +763,7 @@
       openSanctionModal(reqId);
     }
 
+    // [TC-E3-05] E3 C&M Head Rejection & FR10 Notification Test: Rejects request and sends FR10 alert to requester
     async function rejectRequest(reqId) {
       const reason = prompt("Enter the reason for rejecting this centralized venue requisition:", "Facility reserved for scheduled university central event / campus maintenance.");
       if (reason === null) return;

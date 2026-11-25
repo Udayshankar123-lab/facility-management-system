@@ -254,6 +254,7 @@ function isHttpServerMode() {
   return typeof window !== "undefined" && window.location && window.location.protocol.startsWith("http");
 }
 
+// [TC-E4-03] E4 Multi-Laptop Live Sync Test: Polls /api/bootstrap every 2.5s and fires storage/fms-sync events across tabs/laptops
 async function pullBootstrapFromServer() {
   if (!isHttpServerMode()) return false;
   try {
@@ -506,6 +507,7 @@ async function apiMarkNotificationsRead(filter = {}) {
 // ==========================================
 // 8. SHARED UI COMPONENTS (RBAC GUARD, TIMESTAMPS, DB STATUS & NOTIFICATIONS)
 // ==========================================
+// [TC-E1-03] E1 Security & RBAC Test (FR1): Blocks unauthorized direct URL access and redirects to index.html
 function requirePortalAuth(allowedRoles) {
   try {
     const raw = sessionStorage.getItem("fms_user");
@@ -540,6 +542,7 @@ function formatNowTimestamp() {
   return `${day} ${mon} ${yr}, ${hh}:${mm}:${ss} ${ampm}`;
 }
 
+// [TC-E1-05] E1 Submission & Forwarding Timestamps Test: Displays exact IST Submitted, Processed/Fwd, and AV Routed timestamps
 function renderTimestampTimelineHtml(r) {
   const sub = r.submittedAt || r.Submitted_At || "—";
   const fwd = r.fmReviewedAt || r.cmSanctionedAt || r.hodReviewedAt || r.forwardedAt;
@@ -580,6 +583,7 @@ function mountDbStatusPill(containerSelector = ".nav-actions") {
   updatePill();
 }
 
+// [TC-E3-05] E3 FR10 Requester Notification Bell & Banner Test: Displays Approval/Rejection/AV Ready alerts live
 function mountRequesterNotifications(navContainerSelector, dashboardContainerSelector, roleFilter, emailFilter) {
   const nav = document.querySelector(navContainerSelector);
   const dash = document.querySelector(dashboardContainerSelector);
@@ -676,6 +680,8 @@ function refreshRequesterNotifications(roleFilter, emailFilter) {
 // ==========================================
 // 9. TIME & DSA INTERVAL ENGINE (Matches Engine E2)
 // ==========================================
+// [TC-E2-01, TC-E2-02 & TC-E2-03] E2 DSA Time Normalizer & Continuous Interval Overlap Test (FR13):
+// Converts AM/PM to 0-1440 min; strict max(sA,sB) < min(eA,eB) detects overlap while adjacent back-to-back slots return false
 function timeStringToMinutes(timeStr) {
   if (!timeStr) return 0;
   const str = timeStr.toString().trim().toUpperCase();
