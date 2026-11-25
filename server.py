@@ -198,7 +198,7 @@ INITIAL_SEED_REQUESTS = [
         "forwardedTo": "CSE HOD",
         "submittedAt": "25 Nov 2026, 10:15:40 AM",
         "submittedAtIso": "2026-11-25T10:15:40",
-        "forwardedAt": "2026-11-25T10:15:40 AM",
+        "forwardedAt": "25 Nov 2026, 10:15:40 AM",
         "avSupportAuthority": "CSE AV Support",
         "avDepartmentId": "DEPT_CSE",
         "avStatus": "Awaiting HOD Approval",
@@ -630,7 +630,7 @@ class Neo4jDatabase:
             if attendees > int(fac["capacity"]):
                 return {"error": f"Capacity exceeded: {fac['facilityName']} holds {fac['capacity']} seats ({attendees} requested).", "code": 400}
 
-            b_date = payload.get("date") or payload.get("Booking_Date")
+            b_date = payload.get("date") or payload.get("bookingDate") or payload.get("Booking_Date")
             start_t = payload.get("startTime") or payload.get("Start_Time")
             end_t = payload.get("endTime") or payload.get("End_Time")
             if not b_date or not start_t or not end_t:
@@ -690,7 +690,13 @@ class Neo4jDatabase:
 
             user_id = payload.get("userId") or payload.get("User_ID") or ("USR_20" if is_fac else "USR_01")
             req_dept_id = payload.get("requesterDeptId") or "DEPT_CSE"
-            req_dept_name = payload.get("requesterDeptName") or "Computer Science & Engineering"
+            req_dept_name = payload.get("requesterDeptName")
+            if not req_dept_name:
+                rd_rec = tx.run(
+                    "MATCH (rd:Department { departmentId: $rdId }) RETURN rd.departmentName AS dn",
+                    rdId=req_dept_id
+                ).single()
+                req_dept_name = rd_rec["dn"] if rd_rec else req_dept_id
 
             props = {
                 "requestId": req_id,
@@ -769,9 +775,9 @@ class Neo4jDatabase:
             fac_dept_code = rec["facDeptCode"] or fac_dept_id
 
             action = payload.get("action")
-            reason = (payload.get("reason") or "").strip()
+            reason = (payload.get("reason") or payload.get("remarks") or "").strip()
             actor_name = (payload.get("actorName") or "Authorized Reviewer").strip()
-            actor_id = payload.get("actorUserId") or "USR_05"
+            actor_id = payload.get("actorUserId") or payload.get("actorId") or "USR_05"
             ts_disp, ts_iso = now_timestamps()
 
             # Check overlap right before granting final confirmation (FR13)
