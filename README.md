@@ -122,8 +122,6 @@ facility-management-system/
 ├── infocell.html                # InfoCell Coordinator Portal (strictly KLE Tech Auditorium AV per FR9)
 ├── nfr-demo.html                # Non-Functional Requirements telemetry & live Neo4j connectivity check
 ├── schema.sql                   # SQL DDL/DML reference script (14 departments, 19 users, 9 facilities)
-├── Sprint2_Student_Handbook_Team8.md   # Sprint 2 Student Handbook (Markdown workbook)
-├── Sprint2_Student_Handbook_Team8.docx # Official University Sprint 2 Handbook (Word Document)
 ├── src/pages/Dashboard.css      # Shared university crimson design system
 └── public/                      # Official KLE Tech logo & campus backdrop
 ```
