@@ -310,10 +310,10 @@
           <div>
             <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              4 Centralised Campus Halls (Auditorium, Arch, SMSR, Mech) + 5 Departmental Venues (Civil, CSE, E&amp;C, Biotech).
+              4 Centralised Campus Halls (Auditorium, Arch, SMSR, Mech) + 4 Departmental Venues (Civil, E&amp;C, Biotech).
             </p>
           </div>
-          <span class="panel-badge">9 Official Venues</span>
+          <span class="panel-badge">8 Official Venues</span>
         </div>
 
         <div class="catalog-grid" id="catalogVenuesGrid">
@@ -684,7 +684,7 @@
     }
 
     // ================= TAB 3: DYNAMIC REAL-TIME AVAILABILITY & READY-TO-USE TIME =================
-    // [TC-E2-04 & TC-E2-05] E2 DSA Availability & Time Guard Test (FR12): Validates Start < End and scans 9 venues for clashes & Ready-To-Use time
+    // [TC-E2-04 & TC-E2-05] E2 DSA Availability & Time Guard Test (FR12): Validates Start < End and scans 8 venues for clashes & Ready-To-Use time
     function evaluateFacilityAvailability(preferredVenueName = null) {
       if (!venues || venues.length === 0) {
         venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();

@@ -423,7 +423,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
-          🏛️ Campus Facilities Catalog (9 Venues)
+          🏛️ Campus Facilities Catalog (8 Venues)
         </button>
         <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
           📋 My Academic Requisitions (<span id="tabHistoryCount">0</span>)
@@ -447,10 +447,10 @@
           <div>
             <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              4 Centralised Auditoriums &amp; Halls + 5 Departmental Venues. Verified seating capacities and AV technical specifications.
+              4 Centralised Auditoriums &amp; Halls + 4 Departmental Venues. Verified seating capacities and AV technical specifications.
             </p>
           </div>
-          <span class="panel-badge">9 Official Venues</span>
+          <span class="panel-badge">8 Official Venues</span>
         </div>
 
         <div class="catalog-grid" id="catalogVenuesGrid">
@@ -629,18 +629,18 @@
           </div>
           <div style="text-align:right;">
             <div style="font-size:0.75rem; color:#64748b;">Sanction Slip ID:</div>
-            <strong id="slipSanctionId" style="font-family:monospace; color:#0f172a;">KLE/FAC-SAN/2026/105</strong>
+            <strong id="slipSanctionId" style="font-family:monospace; color:#0f172a;">KLE/FAC-SAN/2026/205</strong>
           </div>
         </div>
 
         <div class="slip-meta-grid">
           <div>
             <span style="font-size:0.75rem; color:#64748b; font-weight:700;">REQUISITION ID:</span>
-            <div id="slipReqId" style="font-weight:700; font-family:monospace; color:#0f172a;">REQ-105</div>
+            <div id="slipReqId" style="font-weight:700; font-family:monospace; color:#0f172a;">REQ-205</div>
           </div>
           <div>
             <span style="font-size:0.75rem; color:#64748b; font-weight:700;">ALLOCATED FACILITY:</span>
-            <div id="slipVenue" style="font-weight:700; color:#8B1528;">CSE Seminar Hall</div>
+            <div id="slipVenue" style="font-weight:700; color:#8B1528;">New E&amp;C Seminar Hall</div>
           </div>
           <div>
             <span style="font-size:0.75rem; color:#64748b; font-weight:700;">ACADEMIC EVENT:</span>
@@ -935,7 +935,7 @@
       }
 
       document.getElementById('analysisMetaText').innerText = 
-        `Evaluating 9 facilities for ${dateVal} | ${minutesToDisplayTime(sMin)} – ${minutesToDisplayTime(eMin)} (${attendeesVal} attendees needed)`;
+        `Evaluating ${venues.length} facilities for ${dateVal} | ${minutesToDisplayTime(sMin)} – ${minutesToDisplayTime(eMin)} (${attendeesVal} attendees needed)`;
 
       // DSA Interval Check on all facilities
       const evaluated = venues.map(facility => {

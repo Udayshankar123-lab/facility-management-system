@@ -146,7 +146,7 @@ INSERT INTO `USER` (User_ID, Name, Email, Password, Department_ID, Role_ID) VALU
 ('USR_23', 'Dr. Prakash Shastry (Faculty EC-VLSI)',        'vlsi.faculty@kletech.ac.in',     'FAC@kletech2026', 'DEPT_EC_VLSI', 'R_FACULTY'),
 ('USR_24', 'Mr. Kiran Deshpande (Authorised Staff - A&R)', 'staff@kletech.ac.in',            'FAC@kletech2026', 'DEPT_AR',      'R_FACULTY');
 
--- 4. Insert Facilities (4 Centralised + 5 Departmental; FR8/FR9 AV Coordinator mapped per venue)
+-- 4. Insert Facilities (4 Centralised + 4 Departmental; FR8/FR9 AV Coordinator mapped per venue)
 INSERT INTO FACILITY (Facility_ID, Facility_Name, Capacity, Category, Is_Centralized, Manager_ID, Department_ID, Infocell_ID) VALUES
 ('FAC_01', 'KLE Tech Auditorium',         485, 'Auditorium',   TRUE,  'USR_05', 'DEPT_CENTRAL', 'USR_07'),
 ('FAC_03', 'Architecture Seminar Hall',   167, 'Seminar Hall', TRUE,  'USR_05', 'DEPT_ARCH',    'USR_13'),
@@ -154,7 +154,6 @@ INSERT INTO FACILITY (Facility_ID, Facility_Name, Capacity, Category, Is_Central
 ('FAC_05', 'Mechanical Seminar Hall',     120, 'Seminar Hall', TRUE,  'USR_05', 'DEPT_ME',      'USR_14'),
 ('FAC_07', 'Civil Seminar Hall',          80,  'Seminar Hall', FALSE, 'USR_12', 'DEPT_CV',      'USR_12'),
 ('FAC_09', 'Civil CAD & Structural Lab',  60,  'Laboratory',   FALSE, 'USR_12', 'DEPT_CV',      'USR_12'),
-('FAC_08', 'CSE Seminar Hall',            180, 'Seminar Hall', FALSE, 'USR_06', 'DEPT_CSE',     'USR_06'),
 ('FAC_02', 'New E&C Seminar Hall',        220, 'Seminar Hall', FALSE, 'USR_10', 'DEPT_EC',      'USR_10'),
 ('FAC_06', 'BT Seminar Hall',             100, 'Seminar Hall', FALSE, 'USR_11', 'DEPT_BT',      'USR_11');
 
@@ -175,8 +174,8 @@ INSERT INTO APPROVAL (Approval_ID, Review_Date_Time, Decision, Request_ID, Appro
 ('APP_101', '2026-11-02 11:30:00', 'Approved', 'REQ-101', 'USR_05'),
 ('APP_102', '2026-11-04 15:45:00', 'Approved', 'REQ-102', 'USR_05'),
 ('APP_103', '2026-11-06 14:20:00', 'Approved', 'REQ-103', 'USR_05'),
-('APP_104', '2026-11-07 10:15:00', 'Approved', 'REQ-104', 'USR_06'),
-('APP_105', '2026-11-08 16:00:00', 'Approved', 'REQ-105', 'USR_06'),
+('APP_104', '2026-11-07 10:15:00', 'Approved', 'REQ-104', 'USR_11'),
+('APP_105', '2026-11-08 16:00:00', 'Approved', 'REQ-105', 'USR_05'),
 ('APP_106', '2026-11-09 11:30:00', 'Approved', 'REQ-106', 'USR_06'),
 ('APP_107', '2026-11-10 09:30:00', 'Approved', 'REQ-107', 'USR_06'),
 ('APP_108', '2026-11-11 10:00:00', 'Approved', 'REQ-108', 'USR_06'),

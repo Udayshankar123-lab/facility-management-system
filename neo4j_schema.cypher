@@ -28,10 +28,10 @@ UNWIND [
 MERGE (r:Role { roleId: rData.roleId })
 SET r.roleName = rData.roleName;
 
-// [TC-E3-01] E3 DBMS Neo4j Graph Schema Test: Seeds 14 Departments (11 Academic + 3 Admin), 19 Users, 9 Facilities & Governance Edges
+// [TC-E3-01] E3 DBMS Neo4j Graph Schema Test: Seeds 14 Departments (11 Academic + 3 Admin), 19 Users, 8 Facilities & Governance Edges
 // 3. Department Nodes (All 11 University Academic Departments + Admin/AV Units)
 UNWIND [
-  { departmentId: 'DEPT_CSE',     departmentName: 'Computer Science & Engineering', shortCode: 'CSE',      ownsFacility: true,  isAcademic: true,  approvalMode: 'HOD' },
+  { departmentId: 'DEPT_CSE',     departmentName: 'Computer Science & Engineering', shortCode: 'CSE',      ownsFacility: false, isAcademic: true,  approvalMode: 'NONE' },
   { departmentId: 'DEPT_CSAI',    departmentName: 'Computer Science & Engineering (AI)', shortCode: 'CS(AI)', ownsFacility: false, isAcademic: true,  approvalMode: 'NONE' },
   { departmentId: 'DEPT_EC',      departmentName: 'Electronics & Communication Engineering', shortCode: 'EC', ownsFacility: true,  isAcademic: true,  approvalMode: 'HOD' },
   { departmentId: 'DEPT_EEE',     departmentName: 'Electrical & Electronics Engineering', shortCode: 'EEE', ownsFacility: false, isAcademic: true,  approvalMode: 'NONE' },
@@ -62,7 +62,7 @@ UNWIND [
   { userId: 'USR_05', name: 'Shashidhar Patil (Facility Manager)', email: 'facility.manager@kletech.ac.in', password: 'FM@kletech2026', departmentId: 'DEPT_CENTRAL', roleId: 'R_FM', designation: 'Campus Facility Manager', deptVenues: [] },
   { userId: 'USR_15', name: 'Er. B. R. Patil (Head, Construction & Maintenance)', email: 'cm.head@kletech.ac.in', password: 'CM@kletech2026', departmentId: 'DEPT_CM', roleId: 'R_CM', designation: 'C&M Head', deptVenues: [] },
   { userId: 'USR_12', name: 'Dr. S. S. Quadri (HOD Civil Engineering)', email: 'hod.civil@kletech.ac.in', password: 'HOD@kletech2026', departmentId: 'DEPT_CV', roleId: 'R_HOD', designation: 'HOD Civil Engineering', deptVenues: ['Civil Seminar Hall', 'Civil CAD & Structural Lab'] },
-  { userId: 'USR_06', name: 'Dr. S. V. Patil (HOD CSE)', email: 'hod.cse@kletech.ac.in', password: 'HOD@kletech2026', departmentId: 'DEPT_CSE', roleId: 'R_HOD', designation: 'HOD Computer Science & Engg', deptVenues: ['CSE Seminar Hall'] },
+  { userId: 'USR_06', name: 'Dr. S. V. Patil (HOD CSE)', email: 'hod.cse@kletech.ac.in', password: 'HOD@kletech2026', departmentId: 'DEPT_CSE', roleId: 'R_HOD', designation: 'HOD Computer Science & Engg', deptVenues: [] },
   { userId: 'USR_10', name: 'Dr. Uma Mudenagudi (HOD E&C)', email: 'hod.ec@kletech.ac.in', password: 'HOD@kletech2026', departmentId: 'DEPT_EC', roleId: 'R_HOD', designation: 'HOD Electronics & Comm', deptVenues: ['New E&C Seminar Hall'] },
   { userId: 'USR_11', name: 'Dr. Ramesh S (HOD Biotechnology)', email: 'hod.bt@kletech.ac.in', password: 'HOD@kletech2026', departmentId: 'DEPT_BT', roleId: 'R_HOD', designation: 'HOD Biotechnology', deptVenues: ['BT Seminar Hall'] },
   { userId: 'USR_13', name: 'Prof. Sanjay Kanvinde (HOD Architecture)', email: 'hod.arch@kletech.ac.in', password: 'HOD@kletech2026', departmentId: 'DEPT_ARCH', roleId: 'R_HOD', designation: 'HOD Architecture (Dept AV Support)', deptVenues: ['Architecture Seminar Hall'] },
@@ -90,9 +90,9 @@ MATCH (d:Department { departmentId: uData.departmentId })
 MERGE (u)-[:HAS_ROLE]->(r)
 MERGE (u)-[:BELONGS_TO]->(d);
 
-// 5. Facility Nodes (4 Centralised + 5 Departmental = 9 Official Facilities)
+// 5. Facility Nodes (4 Centralised + 4 Departmental = 8 Official Facilities)
 // Note: Per FR8/FR9, ONLY KLE Tech Auditorium routes AV to InfoCell Coordinator (USR_07);
-// ALL other 8 facilities route AV support to their respective Department!
+// ALL other 7 non-Auditorium facilities route AV support to their respective Department!
 UNWIND [
   { facilityId: 'FAC_01', facilityName: 'KLE Tech Auditorium', capacity: 485, category: 'Auditorium', isCentralized: true,  departmentId: 'DEPT_CENTRAL', managerId: 'USR_05', avCoordinatorId: 'USR_07', avSupportType: 'InfoCell Coordinator' },
   { facilityId: 'FAC_03', facilityName: 'Architecture Seminar Hall', capacity: 167, category: 'Seminar Hall', isCentralized: true,  departmentId: 'DEPT_ARCH', managerId: 'USR_05', avCoordinatorId: 'USR_13', avSupportType: 'Architecture Department AV' },
@@ -100,7 +100,6 @@ UNWIND [
   { facilityId: 'FAC_05', facilityName: 'Mechanical Seminar Hall', capacity: 120, category: 'Seminar Hall', isCentralized: true,  departmentId: 'DEPT_ME', managerId: 'USR_05', avCoordinatorId: 'USR_14', avSupportType: 'Mechanical Department AV' },
   { facilityId: 'FAC_07', facilityName: 'Civil Seminar Hall', capacity: 80,  category: 'Seminar Hall', isCentralized: false, departmentId: 'DEPT_CV', managerId: 'USR_12', avCoordinatorId: 'USR_12', avSupportType: 'Civil Engineering Department AV' },
   { facilityId: 'FAC_09', facilityName: 'Civil CAD & Structural Lab', capacity: 60,  category: 'Laboratory',   isCentralized: false, departmentId: 'DEPT_CV', managerId: 'USR_12', avCoordinatorId: 'USR_12', avSupportType: 'Civil Engineering Department AV' },
-  { facilityId: 'FAC_08', facilityName: 'CSE Seminar Hall', capacity: 180, category: 'Seminar Hall', isCentralized: false, departmentId: 'DEPT_CSE', managerId: 'USR_06', avCoordinatorId: 'USR_06', avSupportType: 'CSE Department AV' },
   { facilityId: 'FAC_02', facilityName: 'New E&C Seminar Hall', capacity: 220, category: 'Seminar Hall', isCentralized: false, departmentId: 'DEPT_EC', managerId: 'USR_10', avCoordinatorId: 'USR_10', avSupportType: 'E&C Department AV' },
   { facilityId: 'FAC_06', facilityName: 'BT Seminar Hall', capacity: 100, category: 'Seminar Hall', isCentralized: false, departmentId: 'DEPT_BT', managerId: 'USR_11', avCoordinatorId: 'USR_11', avSupportType: 'Biotechnology Department AV' }
 ] AS fData

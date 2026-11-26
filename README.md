@@ -80,7 +80,6 @@ The system governs **9 Official University Facilities** enforcing **FR8 vs FR9 A
 
 2. **Departmental Facilities (Respective HOD Approval ➔ Respective Department AV on `hod.html` [FR8]):**
    * `FAC_02` **New E&C Seminar Hall** (220 seats) — **E&C HOD** & E&C Department AV
-   * `FAC_08` **CSE Seminar Hall** (180 seats) — **CSE HOD** & CSE Department AV
    * `FAC_06` **BT Seminar Hall** (100 seats) — **Biotechnology HOD** & BT Department AV
    * `FAC_07` **Civil Seminar Hall** (80 seats) — **Civil HOD** & Civil Department AV
    * `FAC_09` **Civil CAD & Structural Lab** (60 seats) — **Civil HOD** & Civil Department AV
@@ -110,10 +109,10 @@ The system governs **9 Official University Facilities** enforcing **FR8 vs FR9 A
 ```text
 facility-management-system/
 ├── server.py                    # HTTP + Neo4j Graph DB multi-laptop API server (FR1-FR13 atomic locks)
-├── neo4j_schema.cypher          # Official Neo4j graph schema, constraints, 14 departments, 19 users, 9 facilities
+├── neo4j_schema.cypher          # Official Neo4j graph schema, constraints, 14 departments, 19 users, 8 facilities
 ├── .env.example                 # Environment template (NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, PORT)
 ├── shared-store.js              # Client Neo4j API bridge, DSA interval engine, timestamp & FR10 notification helpers
-├── index.html                   # Neo4j-backed RBAC Login Gateway (14 quick-demo role profiles)
+├── index.html                   # Neo4j-backed RBAC Login Gateway (13 quick-demo role profiles)
 ├── student-coordinator.html     # Student Coordinator Portal (11 depts, FR10 alerts, FR13 overlap prevention)
 ├── faculty.html                 # Authorized Faculty & Staff Portal (academic requisitions, Sanction Orders)
 ├── facility-manager.html        # Facility Manager Portal (Centralised review & submission/forward timestamps)
@@ -121,7 +120,7 @@ facility-management-system/
 ├── hod.html                     # Multi-Dept HOD & Dept AV Support (FR8) Portal
 ├── infocell.html                # InfoCell Coordinator Portal (strictly KLE Tech Auditorium AV per FR9)
 ├── nfr-demo.html                # Non-Functional Requirements telemetry & live Neo4j connectivity check
-├── schema.sql                   # SQL DDL/DML reference script (14 departments, 19 users, 9 facilities)
+├── schema.sql                   # SQL DDL/DML reference script (14 departments, 19 users, 8 facilities)
 ├── src/pages/Dashboard.css      # Shared university crimson design system
 └── public/                      # Official KLE Tech logo & campus backdrop
 ```
@@ -133,5 +132,5 @@ facility-management-system/
 1. Open **`http://localhost:8080`** (or **`http://<HOST_IP>:8080`** on Laptops 2–4) and verify the green `🟢 Neo4j Graph DB Connected` indicator.
 2. **FR2 & FR13 (Booking & Double-Booking Guard):** Sign in as `sc@kletech.ac.in`, submit a booking for *KLE Tech Auditorium* (`FAC_01`), note the exact `Submitted` timestamp, and confirm overlapping time slots are atomically rejected (`409 Conflict`).
 3. **FR3–FR5 & FR9 (Centralised ➔ InfoCell):** Review & forward as `facility.manager@kletech.ac.in` (`facility-manager.html`), sanction as `cm.head@kletech.ac.in` (`cm.html`), and clear AV logistics as `infocell@kletech.ac.in` (`infocell.html`).
-4. **FR6–FR8 (Departmental HOD ➔ Department AV Support):** Submit a request for *CSE Seminar Hall* (`FAC_08`), approve as `hod.cse@kletech.ac.in` (`hod.html`), then switch to the **`Department AV Support — FR8`** tab on `hod.html` to confirm FR8 routes non-Auditorium AV setup to CSE Department instead of InfoCell.
+4. **FR6–FR8 (Departmental HOD ➔ Department AV Support):** Submit a request for *New E&C Seminar Hall* (`FAC_02`), approve as `hod.ec@kletech.ac.in` (`hod.html`), then switch to the **`Department AV Support — FR8`** tab on `hod.html` to confirm FR8 routes non-Auditorium AV setup to E&C Department instead of InfoCell.
 5. **FR10 & FR11 (Requester Alerts & Audit):** Log back into `student-coordinator.html` or `faculty.html` to inspect unread Approval/Rejection decision notifications in the header bell & banner.

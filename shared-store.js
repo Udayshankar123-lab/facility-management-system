@@ -22,7 +22,7 @@ const OFFICIAL_ROLES = [
 // 2. DEPARTMENT ENTITY (All 11 Academic Departments + Central Admin Units)
 // ==========================================
 const OFFICIAL_DEPARTMENTS = [
-  { Department_ID: "DEPT_CSE",     Department_Name: "Computer Science & Engineering",                shortCode: "CSE",      ownsFacility: true,  isAcademic: true,  approvalMode: "HOD" },
+  { Department_ID: "DEPT_CSE",     Department_Name: "Computer Science & Engineering",                shortCode: "CSE",      ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
   { Department_ID: "DEPT_CSAI",    Department_Name: "Computer Science & Engineering (AI)",           shortCode: "CS(AI)",   ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
   { Department_ID: "DEPT_EC",      Department_Name: "Electronics & Communication Engineering",       shortCode: "EC",       ownsFacility: true,  isAcademic: true,  approvalMode: "HOD" },
   { Department_ID: "DEPT_EEE",     Department_Name: "Electrical & Electronics Engineering",          shortCode: "EEE",      ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
@@ -48,9 +48,9 @@ const OFFICIAL_USERS = [
   { User_ID: "USR_04", Name: "Samarth Bellad (SC - A&R)", Email: "samarth@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_SC" },
   { User_ID: "USR_05", Name: "Shashidhar Patil (Facility Manager)", Email: "facility.manager@kletech.ac.in", Password: "FM@kletech2026", Department_ID: "DEPT_CENTRAL", Role_ID: "R_FM" },
   { User_ID: "USR_15", Name: "Er. B. R. Patil (Head, Construction & Maintenance)", Email: "cm.head@kletech.ac.in", Password: "CM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_CM", isCMHead: true },
-  // 4 Facility-Owning Departmental HODs (Approval + Dept AV)
+  // 3 Facility-Owning Departmental HODs (Approval + Dept AV)
   { User_ID: "USR_12", Name: "Dr. S. S. Quadri (HOD Civil Engineering)", Email: "hod.civil@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CV", Role_ID: "R_HOD", isCMHead: false, deptVenue: "Civil Seminar Hall", deptVenues: ["Civil Seminar Hall", "Civil CAD & Structural Lab"] },
-  { User_ID: "USR_06", Name: "Dr. S. V. Patil (HOD CSE)", Email: "hod.cse@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_HOD", isCMHead: false, deptVenue: "CSE Seminar Hall", deptVenues: ["CSE Seminar Hall"] },
+  { User_ID: "USR_06", Name: "Dr. S. V. Patil (HOD CSE)", Email: "hod.cse@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_HOD", isCMHead: false, deptVenue: null, deptVenues: [] },
   { User_ID: "USR_10", Name: "Dr. Uma Mudenagudi (HOD E&C)", Email: "hod.ec@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_HOD", isCMHead: false, deptVenue: "New E&C Seminar Hall", deptVenues: ["New E&C Seminar Hall"] },
   { User_ID: "USR_11", Name: "Dr. Ramesh S (HOD Biotechnology)", Email: "hod.bt@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_BT", Role_ID: "R_HOD", isCMHead: false, deptVenue: "BT Seminar Hall", deptVenues: ["BT Seminar Hall"] },
   // Host Dept Coordinators (For FR8 Department AV Support on Centralised Architecture / Mech / SMSR Halls)
@@ -68,7 +68,7 @@ const OFFICIAL_USERS = [
 ];
 
 // ==========================================
-// 4. FACILITY ENTITY (9 Venues: 4 Centralised + 5 Departmental)
+// 4. FACILITY ENTITY (8 Venues: 4 Centralised + 4 Departmental)
 // ==========================================
 const OFFICIAL_FACILITIES = [
   { Facility_ID: "FAC_01", Facility_Name: "KLE Tech Auditorium", Capacity: 485, Category: "Auditorium", Is_Centralized: true, Manager_ID: "USR_05", Department_ID: "DEPT_CENTRAL", Infocell_ID: "USR_07", avSupportType: "InfoCell Coordinator", id: "FAC_01", name: "KLE Tech Auditorium", type: "Centralised", capacity: 485, department: "Central Campus Administration", deptShortCode: "CENTRAL" },
@@ -77,7 +77,6 @@ const OFFICIAL_FACILITIES = [
   { Facility_ID: "FAC_05", Facility_Name: "Mechanical Seminar Hall", Capacity: 120, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_05", Department_ID: "DEPT_ME", Infocell_ID: "USR_14", avSupportType: "Mechanical Department AV", id: "FAC_05", name: "Mechanical Seminar Hall", type: "Centralised", capacity: 120, department: "Mechanical Engineering", deptShortCode: "MECH" },
   { Facility_ID: "FAC_07", Facility_Name: "Civil Seminar Hall", Capacity: 80, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_12", Department_ID: "DEPT_CV", Infocell_ID: "USR_12", avSupportType: "Civil Engineering Department AV", id: "FAC_07", name: "Civil Seminar Hall", type: "Departmental", capacity: 80, department: "Civil Engineering", deptShortCode: "CIVIL" },
   { Facility_ID: "FAC_09", Facility_Name: "Civil CAD & Structural Lab", Capacity: 60, Category: "Laboratory", Is_Centralized: false, Manager_ID: "USR_12", Department_ID: "DEPT_CV", Infocell_ID: "USR_12", avSupportType: "Civil Engineering Department AV", id: "FAC_09", name: "Civil CAD & Structural Lab", type: "Departmental", capacity: 60, department: "Civil Engineering", deptShortCode: "CIVIL" },
-  { Facility_ID: "FAC_08", Facility_Name: "CSE Seminar Hall", Capacity: 180, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_06", Department_ID: "DEPT_CSE", Infocell_ID: "USR_06", avSupportType: "CSE Department AV", id: "FAC_08", name: "CSE Seminar Hall", type: "Departmental", capacity: 180, department: "Computer Science & Engineering", deptShortCode: "CSE" },
   { Facility_ID: "FAC_02", Facility_Name: "New E&C Seminar Hall", Capacity: 220, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_10", Department_ID: "DEPT_EC", Infocell_ID: "USR_10", avSupportType: "E&C Department AV", id: "FAC_02", name: "New E&C Seminar Hall", type: "Departmental", capacity: 220, department: "Electronics & Communication Engineering", deptShortCode: "EC" },
   { Facility_ID: "FAC_06", Facility_Name: "BT Seminar Hall", Capacity: 100, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_11", Department_ID: "DEPT_BT", Infocell_ID: "USR_11", avSupportType: "Biotechnology Department AV", id: "FAC_06", name: "BT Seminar Hall", type: "Departmental", capacity: 100, department: "Biotechnology", deptShortCode: "BT" }
 ];
@@ -134,41 +133,6 @@ const OFFICIAL_BOOKING_REQUESTS = [
     Submitted_At: "25 Nov 2026, 10:00:22 AM", submittedAt: "25 Nov 2026, 10:00:22 AM", submittedAtIso: "2026-11-25T10:00:22", forwardedAt: "25 Nov 2026, 10:00:22 AM",
     avSupportAuthority: "Civil Engineering AV Support", avDepartmentId: "DEPT_CV", avStatus: "Awaiting HOD Approval",
     remarks: "Pending HOD Civil academic sign-off."
-  },
-  {
-    Request_ID: "REQ-204", id: "REQ-204",
-    Booking_Date: "2026-11-26", date: "2026-11-26",
-    Start_Time: "09:30", startTime: "09:30",
-    End_Time: "12:30", endTime: "12:30",
-    timeDisplay: "09:30 AM - 12:30 PM", timeSlot: "09:30 AM - 12:30 PM",
-    eventName: "Deep Learning & Transformer Architectures Seminar", Purpose: "Technical talk on generative models.", purpose: "Generative AI technical talk.",
-    attendees: 160, User_ID: "USR_01", requesterName: "CS(AI) Tech Society (Submitted by SC)", requesterEmail: "sc@kletech.ac.in", requesterRole: "sc",
-    requesterDeptId: "DEPT_CSAI", requesterDeptName: "Computer Science & Engineering (AI)",
-    Facility_ID: "FAC_08", facilityId: "FAC_08", facilityName: "CSE Seminar Hall", facilityType: "Departmental", facilityDeptId: "DEPT_CSE",
-    Status: "Under Review", status: "Under Review",
-    currentStage: "Pending HOD Approval (Computer Science & Engineering)", forwardedTo: "CSE HOD",
-    Submitted_At: "25 Nov 2026, 10:15:40 AM", submittedAt: "25 Nov 2026, 10:15:40 AM", submittedAtIso: "2026-11-25T10:15:40", forwardedAt: "25 Nov 2026, 10:15:40 AM",
-    avSupportAuthority: "CSE AV Support", avDepartmentId: "DEPT_CSE", avStatus: "Awaiting HOD Approval",
-    remarks: "Pending HOD CSE approval."
-  },
-  {
-    Request_ID: "REQ-105", id: "REQ-105",
-    Booking_Date: "2026-12-05", date: "2026-12-05",
-    Start_Time: "10:00", startTime: "10:00",
-    End_Time: "16:00", endTime: "16:00",
-    timeDisplay: "10:00 AM - 04:00 PM", timeSlot: "10:00 AM - 04:00 PM",
-    eventName: "AICTE-ATAL 2-Week FDP on Deep Learning & Edge AI", Purpose: "AICTE-ATAL Sponsored FDP.", purpose: "Two-week faculty development program.",
-    attendees: 110, User_ID: "USR_20", requesterName: "Prof. Anitha Naragund (Faculty CSE)", requesterEmail: "faculty@kletech.ac.in", requesterRole: "faculty",
-    requesterDeptId: "DEPT_CSE", requesterDeptName: "Computer Science & Engineering",
-    Facility_ID: "FAC_08", facilityId: "FAC_08", facilityName: "CSE Seminar Hall", facilityType: "Departmental", facilityDeptId: "DEPT_CSE",
-    Status: "Confirmed", status: "Confirmed",
-    currentStage: "Approved by CSE HOD — Forwarded to CSE Dept AV Support", forwardedTo: "CSE Department AV Team",
-    Submitted_At: "24 Nov 2026, 11:30:00 AM", submittedAt: "24 Nov 2026, 11:30:00 AM", submittedAtIso: "2026-11-24T11:30:00", forwardedAt: "24 Nov 2026, 11:30:00 AM", hodReviewedAt: "24 Nov 2026, 01:15:00 PM", avForwardedAt: "24 Nov 2026, 01:15:00 PM",
-    avSupportAuthority: "CSE Department AV Support", avDepartmentId: "DEPT_CSE", avStatus: "Pending Dept AV Support",
-    sanctionOrderId: "KLE/DEPT-SAN/2026/105", sanctionedBy: "Dr. S. V. Patil (HOD CSE)",
-    academicType: "FDP (Faculty Development Program)", fundingAgency: "AICTE-ATAL Sponsored", avRequirements: "4K Projector, Collar Mics, Gigabit LAN",
-    isFaculty: true, priority: "Academic (High Priority)",
-    remarks: "Approved by CSE HOD; routed to CSE Dept AV Support (FR8)."
   }
 ];
 const OFFICIAL_SEED_REQUESTS = OFFICIAL_BOOKING_REQUESTS;
