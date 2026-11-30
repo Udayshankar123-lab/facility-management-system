@@ -514,16 +514,19 @@ async function apiCreateBookingRequest(payload) {
   if (payload.attendees > fac.Capacity) return { ok: false, error: `Capacity exceeded: max ${fac.Capacity} seats.` };
 
   const isPlacement = (payload.requesterDeptId === "DEPT_PLACEMENT" || payload.isPlacementPriority);
+  const isFMDirect = (payload.requesterRole === "fm" || payload.requesterRole === "facility_manager" || payload.isFMDirect);
+  const canOverride = Boolean(isPlacement || isFMDirect || payload.isOverride);
+
   const clash = requests.find(r => {
     const matchesFac = (r.Facility_ID || r.facilityId) === facId;
     const rDate = r.Booking_Date || r.date;
     return matchesFac && rDate === payload.date && !["Rejected", "Cancelled"].includes(r.status) && checkIntervalOverlap(payload.startTime, payload.endTime, r.startTime || r.Start_Time, r.endTime || r.End_Time);
   });
-  if (clash && !isPlacement) {
+  if (clash && !canOverride) {
     return { ok: false, status: 409, error: `Double-Booking Prevented (FR13): '${fac.Facility_Name}' is already booked for '${clash.eventName}' (${clash.timeDisplay}).` };
   }
 
-  const isOverride = Boolean(clash && isPlacement);
+  const isOverride = Boolean(clash && canOverride);
   const overriddenReqId = isOverride ? (clash.id || clash.Request_ID) : (payload.overriddenRequestId || null);
   const clashEventTitle = isOverride ? (clash.eventName || "Existing Booking") : (payload.clashEventName || "");
 
@@ -532,6 +535,34 @@ async function apiCreateBookingRequest(payload) {
   const newId = `${payload.isFaculty ? "REQ-FAC-" : "REQ-"}${Date.now().toString().slice(-5)}`;
   const timeDisp = `${minutesToDisplayTime(timeStringToMinutes(payload.startTime))} - ${minutesToDisplayTime(timeStringToMinutes(payload.endTime))}`;
   const isAud = facId === "FAC_01";
+
+  let status = "Under Review";
+  let currentStage = isCent ? "Pending Facility Manager Review" : `Pending HOD Approval (${fac.department})`;
+  let forwardedTo = isCent ? "Facility Manager (Shashidhar Patil)" : `${fac.deptShortCode || fac.department} HOD`;
+
+  if (isFMDirect) {
+    status = "Pending C&M Head";
+    currentStage = isOverride
+      ? `Pending C&M Head Final Approval (Administrative Override: ${overriddenReqId})`
+      : "Pending C&M Head Final Approval";
+    forwardedTo = "C&M Head (Er. B. R. Patil)";
+  } else if (isOverride) {
+    currentStage = `⚡ Placement Priority Review (Overriding ${overriddenReqId})`;
+  }
+
+  let remarks = payload.remarks;
+  if (!remarks) {
+    if (isFMDirect) {
+      remarks = isOverride
+        ? `Direct booking with administrative override (${overriddenReqId}: "${clashEventTitle}") initiated by Facility Manager; forwarded directly to C&M Head for sanction.`
+        : `Direct booking initiated by Facility Manager; forwarded directly to C&M Head for sanction.`;
+    } else if (isOverride) {
+      remarks = `⚡ High-Priority Placement Drive Requisition (Overriding ${overriddenReqId}: "${clashEventTitle}"). Facility Manager override review required.`;
+    } else {
+      remarks = isPlacement ? `⚡ High-Priority Placement Drive Requisition. Submitted at ${ts}.` : `Submitted at ${ts}`;
+    }
+  }
+
   const newReq = {
     ...payload,
     Request_ID: newId, id: newId,
@@ -539,23 +570,21 @@ async function apiCreateBookingRequest(payload) {
     timeDisplay: timeDisp, timeSlot: timeDisp,
     Facility_ID: facId, facilityId: facId, facilityName: fac.Facility_Name,
     facilityType: isCent ? "Centralised" : "Departmental", facilityDeptId: fac.Department_ID,
-    Status: "Under Review", status: "Under Review",
+    Status: status, status: status,
     isPlacementPriority: isPlacement,
+    isFMDirect: isFMDirect,
     isOverride: isOverride,
     overriddenRequestId: overriddenReqId,
     clashEventName: clashEventTitle,
-    priorityLevel: isPlacement ? "HIGH" : "NORMAL",
-    currentStage: isOverride
-      ? `⚡ Placement Priority Review (Overriding ${overriddenReqId})`
-      : (isCent ? "Pending Facility Manager Review" : `Pending HOD Approval (${fac.department})`),
-    forwardedTo: isCent ? "Facility Manager (Shashidhar Patil)" : `${fac.deptShortCode || fac.department} HOD`,
+    priorityLevel: (isPlacement || isFMDirect) ? "HIGH" : "NORMAL",
+    currentStage: currentStage,
+    forwardedTo: forwardedTo,
+    fmReviewedAt: isFMDirect ? ts : (payload.fmReviewedAt || null),
     Submitted_At: ts, submittedAt: ts, submittedAtIso: new Date().toISOString().slice(0, 19), forwardedAt: ts,
     avSupportAuthority: isAud ? "InfoCell Coordinator" : `${fac.deptShortCode || fac.department} Department AV Support`,
     avDepartmentId: isAud ? "DEPT_ITCELL" : fac.Department_ID,
     avStatus: "Awaiting Approval",
-    remarks: isOverride
-      ? `⚡ High-Priority Placement Drive Requisition (Overriding ${overriddenReqId}: "${clashEventTitle}"). Facility Manager override review required.`
-      : (isPlacement ? `⚡ High-Priority Placement Drive Requisition. Submitted at ${ts}.` : `Submitted at ${ts}`)
+    remarks: remarks
   };
   requests.unshift(newReq);
   saveStoredRequests(requests);
@@ -673,6 +702,38 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
       targetEmail: r.requesterEmail || "", decision: "Approved",
       title: `✅ Approved: ${reqId} (${r.facilityName})`, message: r.remarks, createdAt: ts, isRead: false
     });
+
+    // If an administrative or placement override was sanctioned by C&M Head, ensure conflicting booking is cancelled
+    const cancelConfId = opts.cancelConflictingId || r.overriddenRequestId;
+    if (cancelConfId) {
+      const confReq = requests.find(x => (x.id || x.Request_ID) === cancelConfId);
+      if (confReq && !["Rejected", "Cancelled"].includes(confReq.status)) {
+        confReq.status = confReq.Status = "Rejected";
+        confReq.currentStage = `Cancelled: Reallocated by C&M Head (${r.eventName || 'Institutional Priority Event'})`;
+        confReq.remarks = `Cancelled by C&M Head (${ts}): Venue reallocated for high-priority event (${r.eventName || ''} - ${reqId}).`;
+        notifs.unshift({
+          notificationId: `NOTIF_${Date.now()}_conf_cm`,
+          requestId: confReq.id || confReq.Request_ID,
+          targetRole: confReq.requesterRole || (confReq.isFaculty ? "faculty" : "sc"),
+          targetEmail: confReq.requesterEmail || "",
+          decision: "Cancelled",
+          title: `⚠️ Booking Cancelled: Reallocated by C&M Head (${confReq.facilityName})`,
+          message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been cancelled by C&M Head in favor of an institutional priority event ('${r.eventName}').`,
+          createdAt: ts,
+          isRead: false
+        });
+        const sb = getSupabaseClient();
+        if (sb) {
+          try {
+            await sb.from('booking_request').update({
+              status: confReq.status,
+              current_stage: confReq.currentStage,
+              remarks: confReq.remarks
+            }).eq('request_id', confReq.Request_ID || confReq.id);
+          } catch (e) {}
+        }
+      }
+    }
   } else if (action.endsWith("_reject")) {
     r.status = r.Status = "Rejected";
     r.currentStage = "Rejected";

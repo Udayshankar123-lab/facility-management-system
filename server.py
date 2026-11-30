@@ -560,7 +560,10 @@ class Neo4jDatabase:
                 return {"error": "End Time must be strictly after Start Time.", "code": 400}
 
             # [TC-E4-01] E4 OS Atomic Submit Lock (FR13): Serialized inside Neo4j execute_write -> HTTP 409 Conflict on overlap
-            is_placement = bool(payload.get("requesterDeptId") == "DEPT_PLACEMENT" or payload.get("isPlacementPriority") or payload.get("isOverride"))
+            is_placement = bool(payload.get("requesterDeptId") == "DEPT_PLACEMENT" or payload.get("isPlacementPriority"))
+            is_fm_direct = bool(payload.get("requesterRole") in ("fm", "facility_manager") or payload.get("isFMDirect"))
+            can_override = bool(is_placement or is_fm_direct or payload.get("isOverride"))
+
             existing = tx.run(
                 """
                 MATCH (b:BookingRequest)-[:IS_FOR]->(f:Facility { facilityId: $facId })
@@ -575,7 +578,7 @@ class Neo4jDatabase:
                 ex = dict(row["b"])
                 if intervals_overlap(start_t, end_t, ex["startTime"], ex["endTime"]):
                     clashing_req = ex
-                    if not is_placement:
+                    if not can_override:
                         return {
                             "error": f"Double-Booking Prevented (FR13): '{fac['facilityName']}' already has '{ex.get('eventName')}' booked for {ex.get('timeDisplay') or ex['startTime'] + ' - ' + ex['endTime']} on {b_date}.",
                             "code": 409,
@@ -593,7 +596,12 @@ class Neo4jDatabase:
             dept_name = fac_rec["deptName"]
             dept_code = fac_rec["deptCode"] or dept_id
 
-            if is_central:
+            status = "Pending C&M Head" if is_fm_direct else "Under Review"
+            if is_fm_direct:
+                overridden_id = clashing_req.get("requestId") if clashing_req else payload.get("overriddenRequestId")
+                current_stage = f"Pending C&M Head Final Approval (Administrative Override: {overridden_id})" if (clashing_req and overridden_id) else "Pending C&M Head Final Approval"
+                forwarded_to = "C&M Head (Er. B. R. Patil)"
+            elif is_central:
                 current_stage = "Pending Facility Manager Review"
                 forwarded_to = "Facility Manager (Shashidhar Patil)"
             else:
@@ -650,9 +658,10 @@ class Neo4jDatabase:
                 "facilityType": "Centralised" if is_central else "Departmental",
                 "facilityDeptId": dept_id,
                 "facilityDeptName": dept_name,
-                "status": "Under Review",
+                "status": status,
                 "currentStage": current_stage,
                 "forwardedTo": forwarded_to,
+                "fmReviewedAt": ts_disp if is_fm_direct else payload.get("fmReviewedAt", ""),
                 "submittedAt": ts_disp,
                 "submittedAtIso": ts_iso,
                 "forwardedAt": ts_disp,
@@ -660,15 +669,16 @@ class Neo4jDatabase:
                 "avDepartmentId": av_dept_id,
                 "avStatus": av_status,
                 "isFaculty": is_fac,
-                "priority": "Placement Priority (Override)" if is_placement else ("Academic (High Priority)" if is_fac else "Standard"),
+                "isFMDirect": is_fm_direct,
+                "priority": "Administrative Priority (FM Override)" if (is_fm_direct and clashing_req) else ("Placement Priority (Override)" if is_placement else ("Administrative Direct" if is_fm_direct else ("Academic (High Priority)" if is_fac else "Standard"))),
                 "isPlacementPriority": is_placement,
-                "isOverride": bool(is_placement and clashing_req),
-                "overriddenRequestId": clashing_req.get("requestId") if (is_placement and clashing_req) else (payload.get("overriddenRequestId") or ""),
-                "clashEventName": clashing_req.get("eventName") if (is_placement and clashing_req) else (payload.get("clashEventName") or ""),
+                "isOverride": bool((is_placement or is_fm_direct) and clashing_req),
+                "overriddenRequestId": clashing_req.get("requestId") if ((is_placement or is_fm_direct) and clashing_req) else (payload.get("overriddenRequestId") or ""),
+                "clashEventName": clashing_req.get("eventName") if ((is_placement or is_fm_direct) and clashing_req) else (payload.get("clashEventName") or ""),
                 "academicType": payload.get("academicType", ""),
                 "fundingAgency": payload.get("fundingAgency", ""),
                 "avRequirements": payload.get("avRequirements", ""),
-                "remarks": payload.get("remarks") or f"Submitted at {ts_disp}; forwarded to {forwarded_to}."
+                "remarks": payload.get("remarks") or (f"Direct booking initiated by Facility Manager; forwarded directly to C&M Head for sanction." if is_fm_direct else f"Submitted at {ts_disp}; forwarded to {forwarded_to}.")
             }
 
             tx.run(
@@ -848,6 +858,58 @@ class Neo4jDatabase:
                     "title": f"✅ Booking Sanctioned: {req_id} ({b['facilityName']})",
                     "message": f"Sanction Order {order_id} issued at {ts_disp}. AV support routed to {b['avSupportAuthority']}."
                 }
+
+                # Cancel conflicting booking if administrative / placement override
+                cancel_conf_id = payload.get("cancelConflictingId") or b.get("overriddenRequestId")
+                if cancel_conf_id:
+                    cancel_rec = tx.run(
+                        """
+                        MATCH (cb:BookingRequest { requestId: $confId })
+                        OPTIONAL MATCH (cb)<-[:SUBMITS]-(u:User)
+                        RETURN cb, u.userId AS uid
+                        """,
+                        confId=cancel_conf_id
+                    ).single()
+                    if cancel_rec:
+                        c_uid = cancel_rec["uid"] or "USR_01"
+                        cancel_remarks = f"Cancelled by C&M Head ({ts_disp}): Venue reallocated for high-priority event ({b.get('eventName', 'Institutional Event')} - {req_id})."
+                        tx.run(
+                            """
+                            MATCH (cb:BookingRequest { requestId: $confId })
+                            SET cb.status = 'Rejected',
+                                cb.currentStage = 'Cancelled: Reallocated by C&M Head',
+                                cb.remarks = $remarks,
+                                cb.cmSanctionedAt = $tsDisp
+                            """,
+                            confId=cancel_conf_id,
+                            remarks=cancel_remarks,
+                            tsDisp=ts_disp
+                        )
+                        c_nid = f"NOTIF-{int(datetime.now().timestamp() * 1000) % 100000:05d}-CANC"
+                        tx.run(
+                            """
+                            OPTIONAL MATCH (u:User { userId: $uid })
+                            MATCH (cb:BookingRequest { requestId: $confId })
+                            CREATE (n:Notification {
+                                notificationId: $nid,
+                                title: $title,
+                                message: $msg,
+                                type: 'cancellation',
+                                isRead: false,
+                                timestamp: $tsDisp,
+                                timestampIso: $tsIso
+                            })
+                            MERGE (cb)-[:TRIGGERS_NOTIFICATION]->(n)
+                            FOREACH (_ IN CASE WHEN u IS NOT NULL THEN [1] ELSE [] END | MERGE (n)-[:DELIVERED_TO]->(u))
+                            """,
+                            uid=c_uid,
+                            confId=cancel_conf_id,
+                            nid=c_nid,
+                            title=f"⚠️ Urgent: Booking {cancel_conf_id} Cancelled by C&M Head",
+                            msg=f"Your booking for {b.get('facilityName')} has been cancelled by C&M Head because the venue was urgently reallocated for '{b.get('eventName')}'.",
+                            tsDisp=ts_disp,
+                            tsIso=ts_iso
+                        )
 
             elif action == "cm_reject":
                 b["status"] = "Rejected"
