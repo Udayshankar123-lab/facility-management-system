@@ -379,7 +379,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                         <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{req.facilityType}</div>
                       </td>
                       <td>
-                        <b>📅 {req.date}</b>
+                        <b>📅 {req.date || req.Booking_Date || req.bookingDate || "—"}</b>
                         <div style={{ fontSize: "0.78rem", color: "#0284c7", fontWeight: 700 }}>
                           ⏰ {req.timeDisplay || req.timeSlot}
                         </div>
@@ -690,7 +690,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               <p style={{ marginBottom: "8px" }}><strong>Event:</strong> {selectedReq.eventName}</p>
               <p style={{ marginBottom: "8px" }}><strong>Facility:</strong> {selectedReq.facilityName} ({selectedReq.facilityType})</p>
               <p style={{ marginBottom: "8px" }}><strong>Requester:</strong> {selectedReq.requesterName}</p>
-              <p style={{ marginBottom: "8px" }}><strong>Date:</strong> 📅 {selectedReq.date}</p>
+              <p style={{ marginBottom: "8px" }}><strong>Date:</strong> 📅 {selectedReq.date || selectedReq.Booking_Date || selectedReq.bookingDate || "—"}</p>
               <p style={{ marginBottom: "8px" }}><strong>Time Window:</strong> ⏰ {selectedReq.timeDisplay || selectedReq.timeSlot}</p>
               <p style={{ marginBottom: "8px" }}><strong>Attendees:</strong> {selectedReq.attendees} participants</p>
               <p style={{ marginBottom: "8px" }}><strong>Purpose:</strong> {selectedReq.purpose}</p>

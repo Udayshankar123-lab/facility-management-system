@@ -285,6 +285,9 @@
 </head>
 <body>
 
+  <!-- IN-PAGE TOAST NOTIFICATION CONTAINER (ZERO BROWSER POPUPS) -->
+  <div id="toastContainer" style="position:fixed; top:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
+
   <!-- TOP NAVBAR -->
   <nav class="navbar">
     <div class="nav-brand">
@@ -643,7 +646,7 @@
                 <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees || 0}</b> seats &bull; ${avRoute}</div>
               </td>
               <td>
-                <div style="font-weight:700; color:#0f172a;">📅 ${r.date || r.Booking_Date}</div>
+                <div style="font-weight:700; color:#0f172a;">📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
                 <div style="font-size:0.78rem; color:#64748b;">⏰ ${r.timeDisplay || r.timeSlot}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
@@ -713,13 +716,15 @@
                 <div style="font-size:0.74rem; color:#475569; margin-top:3px;">${avRoute}</div>
               </td>
               <td>
-                <div>📅 ${r.date || r.Booking_Date}</div>
+                <div>📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
                 <div style="font-size:0.78rem; color:#64748b;">⏰ ${r.timeDisplay || r.timeSlot}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
               <td>
                 <span class="badge ${isApproved ? 'badge-confirmed' : 'badge-rejected'}">
-                  ${r.status === 'AV Notified' ? '🎧 AV Dispatched' : (isApproved ? '✅ Sanctioned' : '❌ Rejected')}
+                  ${r.isOverbookedByPlacement
+                    ? '❌ Overbooked by Placement Cell'
+                    : (r.status === 'AV Notified' ? '🎧 AV Dispatched' : (isApproved ? '✅ Sanctioned' : '❌ Rejected'))}
                 </span>
               </td>
               <td>
@@ -733,6 +738,22 @@
           `;
         }).join('');
       }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? '#059669' : (type === 'error' ? '#dc2626' : '#1e293b');
+      toast.style.cssText = `background:${bg}; color:#ffffff; padding:12px 20px; border-radius:10px; font-weight:700; font-size:0.88rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); opacity:0; transform:translateY(-10px); transition:all 0.3s ease; pointer-events:auto; max-width:400px;`;
+      toast.innerText = message;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '1'; toast.style.transform = 'translateY(0)'; }, 10);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
     }
 
     // [TC-E3-03] E3 Decoupled C&M Head Sanction Test (FR5): Grants final sanction on Centralised venues & dispatches FR8/FR9 AV route
@@ -749,12 +770,14 @@
 
       const res = await apiSubmitDecision(reqId, "cm_sanction", {
         actorName: (cmUser && cmUser.name) || "Er. B. R. Patil (Head, Construction & Maintenance)",
-        actorUserId: (cmUser && cmUser.userId) || "USR_15"
+        actorUserId: (cmUser && cmUser.userId) || "USR_15",
+        cancelConflictingId: target?.overriddenRequestId || null
       });
       if (!res.ok) {
-        alert(`⚠️ Sanction Blocked:\n\n${res.error}`);
+        showToast(`⚠️ Sanction Blocked: ${res.error}`, "error");
         return;
       }
+      showToast(`✅ Sanction Order granted for ${reqId}!`, "success");
       renderPage();
       openSanctionModal(reqId);
     }
@@ -770,10 +793,10 @@
         actorUserId: (cmUser && cmUser.userId) || "USR_15"
       });
       if (!res.ok) {
-        alert(`⚠️ Error: ${res.error}`);
+        showToast(`⚠️ Error: ${res.error}`, "error");
         return;
       }
-      alert(`❌ Request ${reqId} rejected and requester notified (FR10).`);
+      showToast(`❌ Request ${reqId} rejected and requester notified (FR10).`, "info");
       renderPage();
     }
 

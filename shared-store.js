@@ -207,6 +207,13 @@ function getStoredRequests() {
   }
   try {
     return JSON.parse(stored).map(r => {
+      const bDate = r.date || r.Booking_Date || r.booking_date || r.bookingDate || "";
+      if (bDate) {
+        r.date = bDate;
+        r.Booking_Date = bDate;
+        r.booking_date = bDate;
+        r.bookingDate = bDate;
+      }
       if (!r.timeDisplay && (r.startTime || r.Start_Time)) {
         r.timeDisplay = `${minutesToDisplayTime(timeStringToMinutes(r.Start_Time || r.startTime))} - ${minutesToDisplayTime(timeStringToMinutes(r.End_Time || r.endTime))}`;
         r.timeSlot = r.timeDisplay;
@@ -307,32 +314,42 @@ async function syncFromSupabase() {
       .order('submitted_at', { ascending: false });
 
     if (!rErr && reqs) {
-      const formatted = reqs.map(r => ({
-        ...r,
-        id: r.request_id,
-        Request_ID: r.request_id,
-        User_ID: r.user_id,
-        Facility_ID: r.facility_id,
-        Booking_Date: r.booking_date,
-        Start_Time: r.start_time,
-        End_Time: r.end_time,
-        Purpose: r.purpose,
-        eventName: r.event_name,
-        Status: r.status,
-        status: r.status,
-        submittedAt: r.submitted_at,
-        timeDisplay: r.time_display || `${r.start_time} - ${r.end_time}`,
-        timeSlot: r.time_display || `${r.start_time} - ${r.end_time}`,
-        attendees: r.attendees,
-        facilityName: r.facility_name,
-        facilityType: r.facility_type,
-        requesterName: r.requester_name,
-        currentStage: r.current_stage,
-        forwardedTo: r.forwarded_to,
-        avSupportAuthority: r.av_support_authority,
-        avStatus: r.av_status,
-        remarks: r.remarks
-      }));
+      const formatted = reqs.map(r => {
+        const bDate = r.booking_date || r.Booking_Date || r.date || r.bookingDate || "";
+        return {
+          ...r,
+          id: r.request_id,
+          Request_ID: r.request_id,
+          User_ID: r.user_id,
+          Facility_ID: r.facility_id,
+          Booking_Date: bDate,
+          date: bDate,
+          booking_date: bDate,
+          bookingDate: bDate,
+          Start_Time: r.start_time,
+          startTime: r.start_time,
+          End_Time: r.end_time,
+          endTime: r.end_time,
+          Purpose: r.purpose,
+          eventName: r.event_name,
+          Status: r.status,
+          status: r.status,
+          submittedAt: r.submitted_at,
+          timeDisplay: r.time_display || `${r.start_time} - ${r.end_time}`,
+          timeSlot: r.time_display || `${r.start_time} - ${r.end_time}`,
+          attendees: r.attendees,
+          facilityName: r.facility_name,
+          facilityType: r.facility_type,
+          requesterName: r.requester_name,
+          currentStage: r.current_stage,
+          forwardedTo: r.forwarded_to,
+          avSupportAuthority: r.av_support_authority,
+          avStatus: r.av_status,
+          remarks: r.remarks,
+          isOverbookedByPlacement: Boolean(r.is_overbooked_by_placement || (r.remarks || '').toLowerCase().includes('placement') || (r.current_stage || '').toLowerCase().includes('placement')),
+          overbookingEventName: r.overbooking_event_name || null
+        };
+      });
       localStorage.setItem(STORAGE_PREFIX + "requests", JSON.stringify(formatted));
     }
 
@@ -566,7 +583,9 @@ async function apiCreateBookingRequest(payload) {
   const newReq = {
     ...payload,
     Request_ID: newId, id: newId,
-    Booking_Date: payload.date, Start_Time: payload.startTime, End_Time: payload.endTime,
+    Booking_Date: payload.date, date: payload.date, booking_date: payload.date, bookingDate: payload.date,
+    Start_Time: payload.startTime, startTime: payload.startTime,
+    End_Time: payload.endTime, endTime: payload.endTime,
     timeDisplay: timeDisp, timeSlot: timeDisp,
     Facility_ID: facId, facilityId: facId, facilityName: fac.Facility_Name,
     facilityType: isCent ? "Centralised" : "Departmental", facilityDeptId: fac.Department_ID,
@@ -653,20 +672,24 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
 
     const confId = opts.cancelConflictingId || r.overriddenRequestId;
     if (confId) {
-      r.remarks = `Verified by Facility Manager (${ts}) with Placement Priority Override (Conflicting booking ${confId} cancelled); forwarded to C&M Head.`;
+      r.remarks = `Verified by Facility Manager (${ts}) with Placement Priority Override (Conflicting booking ${confId} cancelled & reallocated); forwarded to C&M Head.`;
       const confReq = requests.find(x => (x.id || x.Request_ID) === confId);
       if (confReq) {
         confReq.status = confReq.Status = "Rejected";
-        confReq.currentStage = `Cancelled: Venue reallocated for University Placement Drive (${r.eventName || 'Placement Drive'})`;
-        confReq.remarks = `Cancelled by Facility Manager (${ts}): Venue assigned to Placement Cell for high-priority campus recruitment (${r.eventName || ''}).`;
+        confReq.currentStage = "Rejected: Overbooked by Placement Cell";
+        confReq.remarks = `Rejected: Venue overbooked and reallocated to Placement Cell for "${r.eventName || 'Campus Recruitment Drive'}".`;
+        confReq.isOverbookedByPlacement = true;
+        confReq.overbookingEventName = r.eventName || 'Placement Drive';
+        confReq.overbookingReqId = r.id || r.Request_ID;
+        confReq.rejectionReason = `Overbooked by Placement Cell for "${r.eventName || 'Placement Drive'}"`;
         notifs.unshift({
           notificationId: `NOTIF_${Date.now()}_conf`,
           requestId: confReq.id || confReq.Request_ID,
           targetRole: confReq.requesterRole || (confReq.isFaculty ? "faculty" : "sc"),
           targetEmail: confReq.requesterEmail || "",
-          decision: "Cancelled",
-          title: `⚠️ Booking Cancelled: Reallocated for Placement Drive (${confReq.facilityName})`,
-          message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been cancelled by the Facility Manager in favor of an institutional High-Priority Placement Drive ('${r.eventName}'). Please contact the Facility Manager or submit for an alternate slot.`,
+          decision: "Rejected",
+          title: `❌ Booking Rejected: Overbooked by Placement Cell (${confReq.facilityName})`,
+          message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date || ''} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been REJECTED because the venue was overbooked by the Placement Cell for '${r.eventName}'. Please submit a request for an alternate date or venue.`,
           createdAt: ts,
           isRead: false
         });
@@ -709,16 +732,20 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
       const confReq = requests.find(x => (x.id || x.Request_ID) === cancelConfId);
       if (confReq && !["Rejected", "Cancelled"].includes(confReq.status)) {
         confReq.status = confReq.Status = "Rejected";
-        confReq.currentStage = `Cancelled: Reallocated by C&M Head (${r.eventName || 'Institutional Priority Event'})`;
-        confReq.remarks = `Cancelled by C&M Head (${ts}): Venue reallocated for high-priority event (${r.eventName || ''} - ${reqId}).`;
+        confReq.currentStage = "Rejected: Overbooked by Placement Cell";
+        confReq.remarks = `Rejected: Venue overbooked and reallocated to Placement Cell for "${r.eventName || 'Campus Recruitment Drive'}". Sanctioned by C&M Head (${ts}).`;
+        confReq.isOverbookedByPlacement = true;
+        confReq.overbookingEventName = r.eventName || 'Placement Drive';
+        confReq.overbookingReqId = r.id || r.Request_ID;
+        confReq.rejectionReason = `Overbooked by Placement Cell for "${r.eventName || 'Placement Drive'}"`;
         notifs.unshift({
           notificationId: `NOTIF_${Date.now()}_conf_cm`,
           requestId: confReq.id || confReq.Request_ID,
           targetRole: confReq.requesterRole || (confReq.isFaculty ? "faculty" : "sc"),
           targetEmail: confReq.requesterEmail || "",
-          decision: "Cancelled",
-          title: `⚠️ Booking Cancelled: Reallocated by C&M Head (${confReq.facilityName})`,
-          message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been cancelled by C&M Head in favor of an institutional priority event ('${r.eventName}').`,
+          decision: "Rejected",
+          title: `❌ Booking Rejected: Overbooked by Placement Cell (${confReq.facilityName})`,
+          message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date || ''} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been officially REJECTED and sanctioned to Placement Cell for '${r.eventName}'. Please submit a request for an alternate venue or date.`,
           createdAt: ts,
           isRead: false
         });

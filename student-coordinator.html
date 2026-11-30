@@ -288,6 +288,24 @@
       </button>
     </div>
 
+    <!-- OVERBOOKED BY PLACEMENT CELL REJECTION NOTIFICATION BANNER -->
+    <div id="overbookedAlertBanner" style="display:none; margin-bottom:24px; background:#fff1f2; border:1.5px solid #f43f5e; border-radius:14px; padding:18px 24px; box-shadow:0 4px 14px rgba(225,29,72,0.12);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:flex-start; gap:14px;">
+          <span style="font-size:1.8rem; line-height:1;">⚠️</span>
+          <div>
+            <h4 style="margin:0 0 6px 0; font-size:1.02rem; font-weight:800; color:#9f1239;">
+              Notice: Venue Booking Rejected &amp; Overbooked by Placement Cell
+            </h4>
+            <div id="overbookedBannerContent" style="font-size:0.86rem; color:#475569; line-height:1.5;"></div>
+          </div>
+        </div>
+        <button class="btn-sm" style="background:#be123c; color:#ffffff; border:none; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer;" onclick="switchTab('request')">
+          ⚡ Request Alternate Venue / Slot ➔
+        </button>
+      </div>
+    </div>
+
     <!-- TAB SWITCHER NAVIGATION -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
@@ -697,6 +715,24 @@
       document.getElementById('scConfirmedCount').innerText = requests.filter(r => r.status === 'Confirmed' || r.status === 'AV Notified').length;
       document.getElementById('scBadgeCount').innerText = `${requests.length} Records`;
 
+      // Check for requests rejected / overbooked by Placement Cell
+      const overbookedList = requests.filter(r => r.status === 'Rejected' && (r.isOverbookedByPlacement || (r.remarks || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('overbooked')));
+      const alertBanner = document.getElementById('overbookedAlertBanner');
+      const alertContent = document.getElementById('overbookedBannerContent');
+      if (alertBanner && alertContent) {
+        if (overbookedList.length > 0) {
+          alertBanner.style.display = 'block';
+          alertContent.innerHTML = overbookedList.map(o => {
+            const oDate = o.date || o.Booking_Date || o.booking_date || o.bookingDate || '—';
+            const oTime = o.timeDisplay || o.timeSlot || `${o.startTime || ''} - ${o.endTime || ''}`;
+            const pEvent = o.overbookingEventName ? ` ("${o.overbookingEventName}")` : '';
+            return `• Requisition <b>${o.id}</b> for <b>${o.facilityName}</b> on <b>📅 ${oDate}</b> (${oTime}) was rejected &amp; reallocated for the institutional Placement Drive${pEvent}.`;
+          }).join('<br/>');
+        } else {
+          alertBanner.style.display = 'none';
+        }
+      }
+
       const tbody = document.getElementById('scRequestsTbody');
       if (requests.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:#64748b;">No booking requests submitted yet. Click 'Request Facility Booking' to begin!</td></tr>`;
@@ -710,13 +746,14 @@
           : `<span style="font-size:0.72rem; color:#0369a1; font-weight:700;">🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)</span>`;
         const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.72rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
         const isPriority = r.isPlacementPriority || r.overriddenRequestId || (r.requesterDeptId === 'DEPT_PLACEMENT');
-        const isCancelledForPlacement = r.status === 'Rejected' && ((r.remarks || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('placement'));
+        const isCancelledForPlacement = r.status === 'Rejected' && (r.isOverbookedByPlacement || (r.remarks || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('overbooked'));
+        const dateDisplay = r.date || r.Booking_Date || r.booking_date || r.bookingDate || '—';
 
         return `
-        <tr style="${isPriority ? 'background:#faf5ff;' : ''}">
+        <tr style="${isCancelledForPlacement ? 'background:#fff1f2; border-left:4px solid #e11d48;' : (isPriority ? 'background:#faf5ff;' : '')}">
           <td>
             <b style="color:var(--kle-crimson);">${r.id}</b>
-            ${isPriority ? `<br/><span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block;">⚡ Placement Priority</span>` : ''}
+            ${isCancelledForPlacement ? `<br/><span class="badge" style="background:#ffe4e6; color:#9f1239; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block; border:1px solid #fecdd3;">⚠️ Overbooked by Placement Cell</span>` : (isPriority ? `<br/><span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block;">⚡ Placement Priority</span>` : '')}
           </td>
           <td>
             <strong>${r.eventName}</strong>
@@ -730,14 +767,17 @@
             <div style="margin-top:2px;">${avBadge}</div>
           </td>
           <td>
-            <b>📅 ${r.date}</b>
+            <b>📅 ${dateDisplay}</b>
             <div style="font-size:0.78rem; color:#0f172a; font-weight:700;">⏰ ${r.timeDisplay || r.timeSlot}</div>
           </td>
           <td>${renderTimestampTimelineHtml(r)}</td>
-          <td style="font-size:0.8rem; color:#475569; font-weight:600;">${r.currentStage}</td>
+          <td style="font-size:0.8rem; color:${isCancelledForPlacement ? '#be123c' : '#475569'}; font-weight:${isCancelledForPlacement ? '800' : '600'};">
+            ${isCancelledForPlacement ? '❌ Rejected: Overbooked by Placement Cell' : r.currentStage}
+          </td>
           <td>
-            <span class="badge ${getStatusBadge(r.status)}">${r.status}</span>
-            ${isCancelledForPlacement ? `<div style="font-size:0.7rem; color:#be123c; font-weight:700; margin-top:2px;">Reallocated for Placement</div>` : ''}
+            ${isCancelledForPlacement
+              ? `<span class="badge" style="background:#ffe4e6; color:#be123c; font-weight:800; border:1px solid #fecdd3; padding:4px 8px;">Rejected (Overbooked by Placement Cell)</span>`
+              : `<span class="badge ${getStatusBadge(r.status)}">${r.status}</span>`}
           </td>
           <td>
             <div class="btn-group">
@@ -1192,20 +1232,31 @@
     function openDetails(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
+      const dateDisplay = r.date || r.Booking_Date || r.booking_date || r.bookingDate || '—';
+      const isCancelledForPlacement = r.status === 'Rejected' && (r.isOverbookedByPlacement || (r.remarks || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('overbooked'));
+
       document.getElementById('detTitle').innerText = `Request Details – ${r.id}`;
       document.getElementById('detBody').innerHTML = `
+        ${isCancelledForPlacement ? `
+        <div style="background:#fff1f2; border:1.5px solid #fecdd3; border-radius:10px; padding:14px; margin-bottom:14px; color:#9f1239;">
+          <div style="font-weight:800; font-size:0.92rem; margin-bottom:4px;">⚠️ Venue Reallocated to Placement Cell</div>
+          <div style="font-size:0.84rem; line-height:1.4;">
+            This booking was rejected because the venue was overbooked by the <strong>Placement Cell</strong> for <em>"${r.overbookingEventName || 'University Campus Placement Drive'}"</em>. Please submit a new request for an alternate venue or time slot.
+          </div>
+        </div>
+        ` : ''}
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
         <p style="margin-bottom:8px;"><strong>Department:</strong> ${r.requesterDeptName || 'University Event'}</p>
-        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${r.date} &nbsp;⏰ ${r.timeDisplay || r.timeSlot}</p>
+        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${dateDisplay} &nbsp;⏰ ${r.timeDisplay || r.timeSlot}</p>
         <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
         ${r.forwardedAt ? `<p style="margin-bottom:8px;"><strong>Last Forwarded / Reviewed:</strong> ➡️ ${r.forwardedAt}</p>` : ''}
         <p style="margin-bottom:8px;"><strong>AV Support Route:</strong> 🎧 ${r.avSupportAuthority || ((r.Facility_ID === 'FAC_01') ? 'InfoCell Coordinator (FR9)' : 'Department AV Support (FR8)')}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} participants</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose}</p>
-        <p style="margin-bottom:8px;"><strong>Approval Stage:</strong> ${r.currentStage}</p>
-        <p style="margin-bottom:8px;"><strong>Status:</strong> <span class="badge ${getStatusBadge(r.status)}">${r.status}</span></p>
+        <p style="margin-bottom:8px;"><strong>Approval Stage:</strong> ${isCancelledForPlacement ? '<span style="color:#be123c; font-weight:800;">❌ Rejected: Overbooked by Placement Cell</span>' : r.currentStage}</p>
+        <p style="margin-bottom:8px;"><strong>Status:</strong> ${isCancelledForPlacement ? '<span class="badge" style="background:#ffe4e6; color:#be123c; font-weight:800; border:1px solid #fecdd3;">Rejected (Overbooked by Placement Cell)</span>' : `<span class="badge ${getStatusBadge(r.status)}">${r.status}</span>`}</p>
         <p style="margin-bottom:0;"><strong>Audit Trail:</strong> ${r.remarks || 'No remarks recorded'}</p>
       `;
       document.getElementById('modalDetails').style.display = 'flex';

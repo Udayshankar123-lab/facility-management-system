@@ -429,7 +429,7 @@
                     }
                   </div>
                   <div style="font-size:0.86rem; color:#475569; margin-bottom:6px;">
-                    🏛️ <b>${r.facilityName}</b> (${r.facilityType}) &bull; 📅 <b>${r.date}</b> &bull; ⏰ <b>${timeLabel}</b> &bull; 👥 <b>${r.attendees} delegates</b>
+                    🏛️ <b>${r.facilityName}</b> (${r.facilityType}) &bull; 📅 <b>${r.date || r.Booking_Date || r.booking_date || '—'}</b> &bull; ⏰ <b>${timeLabel}</b> &bull; 👥 <b>${r.attendees} delegates</b>
                   </div>
                   <div style="font-size:0.8rem; color:#64748b; margin-bottom:6px;">
                     Requester: <b>${r.requesterName}</b> (${r.requesterDeptName || 'Campus'}) &bull; Approval: <i>${r.currentStage}</i>
@@ -502,7 +502,7 @@
                 <div style="font-size:0.74rem; color:#475569; margin-top:2px;"><b>${r.attendees}</b> delegates</div>
               </td>
               <td>
-                <div style="font-weight:700;">📅 ${r.date}</div>
+                <div style="font-weight:700;">📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
                 <div style="font-size:0.78rem; color:#64748b;">⏰ ${timeLabel}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
@@ -528,7 +528,7 @@
       const r = requests.find(x => x.id === id);
       if (!r) return;
 
-      if (confirm(`Grant Auditorium Audio-Visual Technical Clearance (FR9) for:\n\n"${r.eventName}"\nSubmitted: ${r.submittedAt || '—'}\nDate: ${r.date}\n\nThis will dispatch on-duty InfoCell technicians and notify the requester.`)) {
+      if (confirm(`Grant Auditorium Audio-Visual Technical Clearance (FR9) for:\n\n"${r.eventName}"\nSubmitted: ${r.submittedAt || '—'}\nDate: ${r.date || r.Booking_Date || r.booking_date || '—'}\n\nThis will dispatch on-duty InfoCell technicians and notify the requester.`)) {
         const res = await apiSubmitDecision(id, "infocell_clear", {
           actorName: (avUser && avUser.name) || "Prof. Raghavendra Rao (InfoCell Coordinator)",
           actorUserId: (avUser && avUser.userId) || "USR_07"
@@ -560,7 +560,7 @@
             <div><strong>Booking ID:</strong> ${r.id}</div>
             <div><strong>Target Facility:</strong> <span style="color:#a80f0a; font-weight:800;">${r.facilityName}</span></div>
             <div><strong>Expected Delegates:</strong> ${r.attendees}</div>
-            <div><strong>Event Date:</strong> 📅 ${r.date}</div>
+            <div><strong>Event Date:</strong> 📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
             <div><strong>Scheduled Time:</strong> ⏰ ${timeLabel}</div>
             <div><strong>Organizer:</strong> ${r.requesterName}</div>
             <div><strong>Event Title:</strong> ${r.eventName}</div>
@@ -604,7 +604,7 @@
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
-        <p style="margin-bottom:8px;"><strong>Date &amp; Time:</strong> 📅 ${r.date} &nbsp;⏰ ${timeLabel}</p>
+        <p style="margin-bottom:8px;"><strong>Date &amp; Time:</strong> 📅 ${r.date || r.Booking_Date || r.booking_date || '—'} &nbsp;⏰ ${timeLabel}</p>
         <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees}</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose || '—'}</p>

@@ -775,17 +775,20 @@ class Neo4jDatabase:
                     ).single()
                     if cancel_rec:
                         c_uid = cancel_rec["uid"] or "USR_01"
-                        cancel_remarks = f"Cancelled by Facility Manager ({ts_disp}): Venue reallocated for University Placement Drive ({b.get('eventName', 'Placement Drive')} - {req_id})."
+                        cancel_remarks = f"Rejected: Venue overbooked and reallocated to Placement Cell for '{b.get('eventName', 'Placement Drive')} - {req_id}'."
                         tx.run(
                             """
                             MATCH (cb:BookingRequest { requestId: $confId })
                             SET cb.status = 'Rejected',
-                                cb.currentStage = 'Cancelled: Reallocated for Placement Drive',
+                                cb.currentStage = 'Rejected: Overbooked by Placement Cell',
                                 cb.remarks = $remarks,
+                                cb.isOverbookedByPlacement = true,
+                                cb.overbookingEventName = $evName,
                                 cb.fmReviewedAt = $tsDisp
                             """,
                             confId=cancel_conf_id,
                             remarks=cancel_remarks,
+                            evName=b.get('eventName', 'Placement Drive'),
                             tsDisp=ts_disp
                         )
                         c_nid = f"NOTIF-{int(datetime.now().timestamp() * 1000) % 100000:05d}-CANC"
@@ -797,7 +800,7 @@ class Neo4jDatabase:
                                 notificationId: $nid,
                                 title: $title,
                                 message: $msg,
-                                type: 'cancellation',
+                                type: 'rejection',
                                 isRead: false,
                                 timestamp: $tsDisp,
                                 timestampIso: $tsIso
@@ -808,8 +811,8 @@ class Neo4jDatabase:
                             uid=c_uid,
                             confId=cancel_conf_id,
                             nid=c_nid,
-                            title=f"⚠️ Urgent: Booking {cancel_conf_id} Cancelled (Placement Drive Reallocation)",
-                            msg=f"Your booking for {b.get('facilityName')} has been cancelled by the Facility Manager because the venue was urgently reallocated for the University Placement Drive ({b.get('eventName')}).",
+                            title=f"❌ Booking Rejected: Overbooked by Placement Cell ({b.get('facilityName')})",
+                            msg=f"Your booking for {b.get('facilityName')} has been REJECTED because the venue was overbooked by the Placement Cell for '{b.get('eventName')}'. Please choose an alternate venue or slot.",
                             tsDisp=ts_disp,
                             tsIso=ts_iso
                         )
@@ -872,17 +875,20 @@ class Neo4jDatabase:
                     ).single()
                     if cancel_rec:
                         c_uid = cancel_rec["uid"] or "USR_01"
-                        cancel_remarks = f"Cancelled by C&M Head ({ts_disp}): Venue reallocated for high-priority event ({b.get('eventName', 'Institutional Event')} - {req_id})."
+                        cancel_remarks = f"Rejected: Venue overbooked and reallocated to Placement Cell for '{b.get('eventName', 'Placement Drive')} - {req_id}'. Officially Sanctioned by C&M Head."
                         tx.run(
                             """
                             MATCH (cb:BookingRequest { requestId: $confId })
                             SET cb.status = 'Rejected',
-                                cb.currentStage = 'Cancelled: Reallocated by C&M Head',
+                                cb.currentStage = 'Rejected: Overbooked by Placement Cell',
                                 cb.remarks = $remarks,
+                                cb.isOverbookedByPlacement = true,
+                                cb.overbookingEventName = $evName,
                                 cb.cmSanctionedAt = $tsDisp
                             """,
                             confId=cancel_conf_id,
                             remarks=cancel_remarks,
+                            evName=b.get('eventName', 'Placement Drive'),
                             tsDisp=ts_disp
                         )
                         c_nid = f"NOTIF-{int(datetime.now().timestamp() * 1000) % 100000:05d}-CANC"
@@ -894,7 +900,7 @@ class Neo4jDatabase:
                                 notificationId: $nid,
                                 title: $title,
                                 message: $msg,
-                                type: 'cancellation',
+                                type: 'rejection',
                                 isRead: false,
                                 timestamp: $tsDisp,
                                 timestampIso: $tsIso
@@ -905,8 +911,8 @@ class Neo4jDatabase:
                             uid=c_uid,
                             confId=cancel_conf_id,
                             nid=c_nid,
-                            title=f"⚠️ Urgent: Booking {cancel_conf_id} Cancelled by C&M Head",
-                            msg=f"Your booking for {b.get('facilityName')} has been cancelled by C&M Head because the venue was urgently reallocated for '{b.get('eventName')}'.",
+                            title=f"❌ Booking Rejected: Overbooked by Placement Cell ({b.get('facilityName')})",
+                            msg=f"Your booking for {b.get('facilityName')} has been officially REJECTED and sanctioned to Placement Cell for '{b.get('eventName')}'. Please submit a request for an alternate venue or slot.",
                             tsDisp=ts_disp,
                             tsIso=ts_iso
                         )
@@ -1120,6 +1126,8 @@ def normalize_booking(b):
         "id": req_id,
         "Booking_Date": b_date,
         "date": b_date,
+        "booking_date": b_date,
+        "bookingDate": b_date,
         "Start_Time": s_t,
         "startTime": s_t,
         "End_Time": e_t,
