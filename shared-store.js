@@ -33,7 +33,7 @@ const OFFICIAL_DEPARTMENTS = [
   { Department_ID: "DEPT_ARCH",    Department_Name: "Architecture",                                  shortCode: "ARCH",     ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
   { Department_ID: "DEPT_BT",      Department_Name: "Biotechnology",                                 shortCode: "BT",       ownsFacility: true,  isAcademic: true,  approvalMode: "HOD" },
   { Department_ID: "DEPT_SMSR",    Department_Name: "School of Management Studies & Research (SMSR)", shortCode: "SMSR",    ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
-  { Department_ID: "DEPT_CM",      Department_Name: "Construction & Maintenance (C&M Head)",         shortCode: "C&M",      ownsFacility: true,  isAcademic: false, approvalMode: "CM_SANCTION" },
+  { Department_ID: "DEPT_CM",      Department_Name: "C&M Cell",                                       shortCode: "C&M",      ownsFacility: true,  isAcademic: false, approvalMode: "CM_SANCTION" },
   { Department_ID: "DEPT_ITCELL",  Department_Name: "InfoCell & Audio-Visual Support",               shortCode: "INFOCELL", ownsFacility: false, isAcademic: false, approvalMode: "AUDITORIUM_AV" },
   { Department_ID: "DEPT_OTHER",   Department_Name: "Other",                                          shortCode: "OTHER",    ownsFacility: false, isAcademic: true,  approvalMode: "NONE" }
 ];
@@ -85,10 +85,10 @@ const OFFICIAL_USERS = [
 // 4. FACILITY ENTITY (7 Venues: 4 Centralised + 3 Departmental)
 // ==========================================
 const OFFICIAL_FACILITIES = [
-  { Facility_ID: "FAC_01", Facility_Name: "KLE Tech Auditorium", Capacity: 485, Category: "Auditorium", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_CM", Infocell_ID: "USR_AV_01", avSupportType: "InfoCell Coordinator", id: "FAC_01", name: "KLE Tech Auditorium", type: "Centralised", capacity: 485, department: "Construction & Maintenance (C&M)", deptShortCode: "C&M" },
-  { Facility_ID: "FAC_03", Facility_Name: "Architecture Seminar Hall", Capacity: 167, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ARCH", Infocell_ID: "USR_HOD_09", avSupportType: "Architecture Department AV", id: "FAC_03", name: "Architecture Seminar Hall", type: "Centralised", capacity: 167, department: "Architecture", deptShortCode: "ARCH" },
-  { Facility_ID: "FAC_04", Facility_Name: "SMSR Seminar Hall", Capacity: 150, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_SMSR", Infocell_ID: "USR_HOD_11", avSupportType: "SMSR Department AV", id: "FAC_04", name: "SMSR Seminar Hall", type: "Centralised", capacity: 150, department: "School of Management Studies & Research (SMSR)", deptShortCode: "SMSR" },
-  { Facility_ID: "FAC_05", Facility_Name: "Mechanical Seminar Hall", Capacity: 120, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ME", Infocell_ID: "USR_HOD_06", avSupportType: "Mechanical Department AV", id: "FAC_05", name: "Mechanical Seminar Hall", type: "Centralised", capacity: 120, department: "Mechanical Engineering", deptShortCode: "MECH" },
+  { Facility_ID: "FAC_01", Facility_Name: "KLE Tech Auditorium", Capacity: 485, Category: "Auditorium", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_CM", Infocell_ID: "USR_AV_01", avSupportType: "InfoCell Coordinator", id: "FAC_01", name: "KLE Tech Auditorium", type: "Centralised", capacity: 485, department: "C&M Cell", deptShortCode: "C&M" },
+  { Facility_ID: "FAC_03", Facility_Name: "Architecture Seminar Hall", Capacity: 167, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ARCH", Infocell_ID: "USR_HOD_09", avSupportType: "Architecture Department AV", id: "FAC_03", name: "Architecture Seminar Hall", type: "Centralised", capacity: 167, department: "C&M Cell", deptShortCode: "C&M" },
+  { Facility_ID: "FAC_04", Facility_Name: "SMSR Seminar Hall", Capacity: 150, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_SMSR", Infocell_ID: "USR_HOD_11", avSupportType: "SMSR Department AV", id: "FAC_04", name: "SMSR Seminar Hall", type: "Centralised", capacity: 150, department: "C&M Cell", deptShortCode: "C&M" },
+  { Facility_ID: "FAC_05", Facility_Name: "Mechanical Seminar Hall", Capacity: 120, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ME", Infocell_ID: "USR_HOD_06", avSupportType: "Mechanical Department AV", id: "FAC_05", name: "Mechanical Seminar Hall", type: "Centralised", capacity: 120, department: "C&M Cell", deptShortCode: "C&M" },
   { Facility_ID: "FAC_07", Facility_Name: "Civil Seminar Hall", Capacity: 80, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_HOD_08", Department_ID: "DEPT_CV", Infocell_ID: "USR_HOD_08", avSupportType: "Civil Engineering Department AV", id: "FAC_07", name: "Civil Seminar Hall", type: "Departmental", capacity: 80, department: "Civil Engineering", deptShortCode: "CIVIL" },
   { Facility_ID: "FAC_02", Facility_Name: "New E&C Seminar Hall", Capacity: 220, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_HOD_03", Department_ID: "DEPT_EC", Infocell_ID: "USR_HOD_03", avSupportType: "E&C Department AV", id: "FAC_02", name: "New E&C Seminar Hall", type: "Departmental", capacity: 220, department: "Electronics & Communication Engineering", deptShortCode: "EC" },
   { Facility_ID: "FAC_06", Facility_Name: "BT Seminar Hall", Capacity: 100, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_HOD_10", Department_ID: "DEPT_BT", Infocell_ID: "USR_HOD_10", avSupportType: "Biotechnology Department AV", id: "FAC_06", name: "BT Seminar Hall", type: "Departmental", capacity: 100, department: "Biotechnology", deptShortCode: "BT" }
@@ -181,7 +181,7 @@ function getStoredUsers() {
 
 function getStoredFacilities() {
   const s = localStorage.getItem(STORAGE_PREFIX + "facilities");
-  if (!s || s.includes("Central Campus Administration") || s.includes("FAC_09") || s.includes("Civil CAD")) {
+  if (!s || s.includes("Central Campus Administration") || s.includes("FAC_09") || s.includes("Civil CAD") || !s.includes("C&M Cell")) {
     localStorage.setItem(STORAGE_PREFIX + "facilities", JSON.stringify(OFFICIAL_FACILITIES));
     return OFFICIAL_FACILITIES;
   }

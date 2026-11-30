@@ -558,7 +558,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                             {v.type} | Dept: <b>{v.department}</b> | Capacity: <b>{v.capacity} seats</b>
                           </div>
                           <div style={{ fontSize: "0.8rem", color: "#059669", fontWeight: 700, marginTop: "4px" }}>
-                            ✓ Zero Conflicts • Completely Available for Selected Time Window
+                            ✓ Available for Selected Time Window
                           </div>
                         </div>
                         <button

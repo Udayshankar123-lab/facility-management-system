@@ -161,7 +161,7 @@ INSERT INTO department (department_id, department_name, short_code, owns_facilit
 ('DEPT_ARCH',    'Architecture',                                  'ARCH',     FALSE),
 ('DEPT_BT',      'Biotechnology',                                 'BT',       TRUE),
 ('DEPT_SMSR',    'School of Management Studies & Research (SMSR)','SMSR',     FALSE),
-('DEPT_CM',      'Construction & Maintenance (C&M Head)',         'C&M',      TRUE),
+('DEPT_CM',      'C&M Cell',                                      'C&M',      TRUE),
 ('DEPT_ITCELL',  'InfoCell & Audio-Visual Support',               'INFOCELL', FALSE),
 ('DEPT_OTHER',   'Other',                                         'OTHER',    FALSE);
 

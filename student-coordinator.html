@@ -256,6 +256,9 @@
 </head>
 <body>
 
+  <!-- IN-PAGE TOAST NOTIFICATION CONTAINER (ZERO BROWSER POPUPS) -->
+  <div id="toastContainer" style="position:fixed; top:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
+
   <!-- TOP NAVBAR (MATCHING LOGIN BRANDING) -->
   <nav class="navbar">
     <div class="nav-brand">
@@ -390,10 +393,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>⚡</span> Request Facility (Real-Time Availability & Capacity Matching)</h3>
-            <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              Specify date, custom start/end time, and expected attendees. The engine analyzes all facilities and calculates next ready times.
-            </p>
+            <h3><span>⚡</span> Request Facility (Real-Time Availability &amp; Capacity Matching)</h3>
           </div>
           <button class="btn-sm btn-details" onclick="switchTab('history')">View Booking History</button>
         </div>
@@ -402,7 +402,7 @@
           <!-- LEFT COLUMN: INPUT PARAMETERS -->
           <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:16px; padding:24px;">
             <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-top:0; margin-bottom:16px;">
-              1. Event Timing & Capacity Requirements
+              1. Event Timing &amp; Capacity Requirements
             </h4>
 
             <div class="form-group">
@@ -422,7 +422,7 @@
             </div>
 
             <div class="form-group" id="otherGroupWrap" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:16px;">
-              <label style="font-weight:700; color:#0f172a;">Organizing Group Name *</label>
+              <label style="font-weight:700; color:#0f172a;">Organizing Group Name</label>
               <input type="text" id="formOtherGroupName" class="form-control" placeholder="Mention your organizing group / committee / external body name" />
             </div>
 
@@ -620,19 +620,19 @@
     function renderCatalog() {
       const container = document.getElementById('catalogVenuesGrid');
       container.innerHTML = venues.map(v => {
-        const isCentral = v.Is_Centralized || v.type === 'Centralised';
+        const isCentral = Boolean(v.Is_Centralized || v.type === 'Centralised' || v.is_centralized);
         const vName = v.Facility_Name || v.name;
         const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
         const vType = isCentral ? 'Centralised' : (v.type || 'Departmental');
         
-        let vDept = 'Construction & Maintenance (C&M)';
-        if (v.Facility_ID === 'FAC_01' || v.id === 'FAC_01' || v.Department_ID === 'DEPT_CM') {
-          vDept = 'Construction & Maintenance (C&M)';
-        } else if (v.Department_ID) {
-          const dObj = OFFICIAL_DEPARTMENTS.find(d => d.Department_ID === v.Department_ID);
-          vDept = dObj ? dObj.Department_Name : (v.department || 'Department');
-        } else if (v.department && v.department !== 'Central Campus Administration') {
-          vDept = v.department;
+        let vDept = isCentral ? 'C&M Cell' : 'Department';
+        if (!isCentral) {
+          if (v.Department_ID) {
+            const dObj = OFFICIAL_DEPARTMENTS.find(d => d.Department_ID === v.Department_ID);
+            vDept = dObj ? dObj.Department_Name : (v.department || 'Department');
+          } else if (v.department) {
+            vDept = v.department;
+          }
         }
 
         return `
@@ -843,8 +843,9 @@
         availableVenues.forEach(v => {
           const vName = v.Facility_Name || v.name;
           const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
-          const vType = v.Is_Centralized ? 'Centralised' : (v.type || 'Departmental');
-          const vDept = v.department || (v.Department_ID === 'DEPT_CM' ? 'C&M' : 'Department');
+          const isCentral = Boolean(v.Is_Centralized || v.type === 'Centralised' || v.is_centralized);
+          const vType = isCentral ? 'Centralised' : (v.type || 'Departmental');
+          const vDept = isCentral ? 'C&M Cell' : (v.department || (v.Department_ID === 'DEPT_CM' ? 'C&M Cell' : 'Department'));
           const isSelected = selectedFacilityForBooking && (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name) === vName;
           html += `
             <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityForBooking('${vName}')">
@@ -855,7 +856,7 @@
                     ${vType} | Dept: <b>${vDept}</b> | Capacity: <b>${vCap} seats</b>
                   </div>
                   <div style="font-size:0.8rem; color:#059669; font-weight:700; margin-top:6px;">
-                    ✓ Zero Conflicts • Completely Available for ${sDisplay} – ${eDisplay}
+                    ✓ Available for ${sDisplay} – ${eDisplay}
                   </div>
                 </div>
                 <div>
@@ -955,10 +956,26 @@
       evaluateFacilityAvailability();
     }
 
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? '#059669' : (type === 'error' ? '#dc2626' : '#1e293b');
+      toast.style.cssText = `background:${bg}; color:#ffffff; padding:12px 20px; border-radius:10px; font-weight:700; font-size:0.88rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); opacity:0; transform:translateY(-10px); transition:all 0.3s ease; pointer-events:auto; max-width:400px;`;
+      toast.innerText = message;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '1'; toast.style.transform = 'translateY(0)'; }, 10);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
     // [TC-E1-04 & TC-E4-01] E1/E4 SC Booking Intake & Atomic Submit Lock Test (FR2, 11 Depts, FR13): Sends club + dept to Neo4j API
     async function handleSubmitBooking() {
       if (!selectedFacilityForBooking) {
-        alert("Please select one of the available facilities first.");
+        showToast("⚠️ Please select one of the available facilities first.", "error");
         return;
       }
 
@@ -971,12 +988,7 @@
       let otherGroupName = "";
       if (deptId === 'DEPT_OTHER') {
         otherGroupName = (document.getElementById('formOtherGroupName')?.value || "").trim();
-        if (!otherGroupName) {
-          alert("Please mention your organizing group name.");
-          document.getElementById('formOtherGroupName')?.focus();
-          return;
-        }
-        deptName = `Other (${otherGroupName})`;
+        deptName = otherGroupName ? `Other (${otherGroupName})` : "Other";
       }
 
       const date = document.getElementById('formDate').value;
@@ -986,7 +998,7 @@
       const purpose = document.getElementById('formPurpose').value.trim();
 
       if (!eventName || !orgName || !date || !startTime || !endTime || !purpose) {
-        alert("Please fill in all event, organizer, and timing details.");
+        showToast("⚠️ Please fill in all event, organizer, and timing details.", "error");
         return;
       }
 
@@ -1013,14 +1025,14 @@
       });
 
       if (!res.ok) {
-        alert(`⚠️ Booking Blocked:\n\n${res.error}`);
+        showToast(`⚠️ Booking Blocked: ${res.error}`, "error");
         evaluateFacilityAvailability();
         return;
       }
 
       const created = res.request;
       requests = getStoredRequests();
-      alert(`🎉 Success! Request ${created.id} for ${facName} committed at ${created.submittedAt}!\n\nRouting: ${created.currentStage}`);
+      showToast(`🎉 Success! Request ${created.id} for ${facName} submitted successfully!`, "success");
 
       selectedFacilityForBooking = null;
       const otherInp = document.getElementById('formOtherGroupName');

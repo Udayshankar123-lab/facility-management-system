@@ -119,7 +119,7 @@ INSERT INTO DEPARTMENT (Department_ID, Department_Name) VALUES
 ('DEPT_ARCH',    'Architecture'),
 ('DEPT_BT',      'Biotechnology'),
 ('DEPT_SMSR',    'School of Management Studies & Research (SMSR)'),
-('DEPT_CM',      'Construction & Maintenance (C&M Head - Centralised Facilities)'),
+('DEPT_CM',      'C&M Cell'),
 ('DEPT_ITCELL',  'InfoCell & Audio-Visual Support (KLE Tech Auditorium)'),
 ('DEPT_OTHER',   'Other');
 
