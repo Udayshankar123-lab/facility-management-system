@@ -267,30 +267,28 @@
       transform: translateY(0);
     }
 
-    /* Forgot Password Pill */
+    /* Forgot Password */
     .forgot-wrap {
-      text-align: center;
-      margin-top: 14px;
+      text-align: right;
+      margin-top: 8px;
+      margin-bottom: 22px;
     }
 
     .btn-forgot {
       display: inline-block;
-      background: #ffffff;
-      color: #4f46e5;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.75);
       border: none;
-      border-radius: 8px;
-      padding: 6px 16px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      padding: 0;
+      font-size: 0.75rem;
+      font-weight: 500;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      transition: all 0.15s ease;
-      text-decoration: none;
+      text-decoration: underline;
+      transition: color 0.15s ease;
     }
 
     .btn-forgot:hover {
-      background: #f1f5f9;
-      color: #3730a3;
+      color: #fca311;
     }
 
     /* Feedback Alert */
@@ -400,7 +398,7 @@
           </div>
 
           <!-- Account Password -->
-          <div class="form-group">
+          <div class="form-group" style="margin-bottom: 6px;">
             <label class="form-label" for="password">ACCOUNT PASSWORD</label>
             <input
               type="password"
@@ -412,54 +410,22 @@
             />
           </div>
 
-          <!-- Amber Credential Info Box (Matches Reference Screenshot) -->
-          <div class="credential-box">
-            <div class="cred-row">
-              <div class="cred-text" id="credText">
-                <div>Default Admin: <strong>Admin@1234</strong></div>
-                <div>Synced Faculty: <strong>KLE@faculty123</strong></div>
-              </div>
-              <select id="rolePicker" class="role-select" onchange="autoFillRole(this.value)" title="Choose quick role">
-                <option value="" disabled selected>⚡ Autofill Role</option>
-                <option value="fm">Facility Manager (Admin)</option>
-                <option value="cm">C&amp;M Head (Centralised Venues)</option>
-                <option value="civil">Civil HOD (Civil Venues)</option>
-                <option value="ec">E&amp;C HOD (E&amp;C Seminar Hall)</option>
-                <option value="bt">Biotech HOD (BT Seminar Hall)</option>
-                <option value="arch">Arch HOD (Dept AV - FR8)</option>
-                <option value="mech">Mech HOD (Dept AV - FR8)</option>
-                <option value="smsr">SMSR HOD (Dept AV - FR8)</option>
-                <option value="faculty">Authorized Faculty (CSE)</option>
-                <option value="eee_fac">Faculty — EEE Dept</option>
-                <option value="staff">Authorised Staff (A&amp;R Dept)</option>
-                <option value="sc">Student Coordinator</option>
-                <option value="infocell">InfoCell (Auditorium AV - FR9)</option>
-              </select>
-            </div>
+          <!-- Forgot Password in corner -->
+          <div class="forgot-wrap">
+            <button type="button" class="btn-forgot" onclick="handleForgotPassword()">Forgot Password?</button>
           </div>
 
           <!-- White SIGN IN Button -->
           <button type="submit" id="submitBtn" class="btn-signin">SIGN IN</button>
 
-          <!-- Forgot Password Pill -->
-          <div class="forgot-wrap">
-            <button type="button" class="btn-forgot" onclick="handleForgotPassword()">Forgot Password?</button>
-          </div>
-
           <div id="alertBox" class="alert-msg"></div>
-
-          <!-- Neo4j Multi-Laptop Status + NFR Demo Link -->
-          <div id="dbHealthLogin" style="text-align:center; margin-top:12px; font-size:0.72rem; color:#e2e8f0; opacity:0.9;">
-            ⏳ Connecting to shared database...
-          </div>
-          <div class="nfr-link-wrap" style="margin-top:8px;">
-            <a href="nfr-demo.html" class="nfr-link">📊 Live Non-Functional Requirements (NFR) Benchmark Suite &rarr;</a>
-          </div>
         </form>
       </div>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared-store.js"></script>
   <script>
     const ROLE_CREDS = {
@@ -479,15 +445,6 @@
       infocell: { email: 'infocell@kletech.ac.in',         pwd: 'KLE@av123' }
     };
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      const el = document.getElementById("dbHealthLogin");
-      const h = await fetchDbHealth();
-      if (h.neo4jConnected) {
-        el.innerHTML = `<span style="color:#86efac; font-weight:700;">🟢 Neo4j Graph DB Connected</span> &bull; LAN Share: <code style="color:#fca311;">http://${h.hostIp}:${h.port}</code>`;
-      } else {
-        el.innerHTML = `<span style="color:#fde68a; font-weight:700;">🟡 Shared Server Sync Active</span> &bull; <span style="opacity:0.85;">DB: ${h.db || "local"}</span>`;
-      }
-    });
 
     function autoFillRole(roleKey) {
       const data = ROLE_CREDS[roleKey];
@@ -526,7 +483,7 @@
 
       sessionStorage.setItem('fms_user', JSON.stringify(res.user));
       alertBox.className = "alert-msg alert-success";
-      alertBox.innerText = `✓ Authenticated via ${res.db === 'neo4j' ? 'Neo4j Database' : 'Local Store'}! Redirecting to ${res.user.name}...`;
+      alertBox.innerText = `✓ Authenticated successfully! Redirecting to ${res.user.name}...`;
       alertBox.style.display = 'block';
       setTimeout(() => { window.location.href = res.user.routePage; }, 350);
     }

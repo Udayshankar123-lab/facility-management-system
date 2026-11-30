@@ -281,14 +281,21 @@
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <select id="deptSelect" class="dept-select" onchange="onSwitchDepartment(this.value)">
           <optgroup label="🏛️ Facility-Owning Departmental Approving HODs (FR6 &amp; FR7 + Dept AV FR8)">
-            <option value="hod.civil@kletech.ac.in">🏗️ Civil Engineering HOD (Dr. S. S. Quadri)</option>
-            <option value="hod.ec@kletech.ac.in">⚡ E&amp;C Department HOD (Dr. Uma Mudenagudi)</option>
-            <option value="hod.bt@kletech.ac.in">🧬 Biotechnology HOD (Dr. Ramesh S)</option>
+            <option value="hod.civil@kletech.ac.in">🏗️ Civil Engineering HOD (Dr. Gurunath Kampli)</option>
+            <option value="hod.ec@kletech.ac.in">⚡ E&amp;C Department HOD (Dr. Suneeta V Budihal)</option>
+            <option value="hod.bt@kletech.ac.in">🧬 Biotechnology HOD (Dr. Basavraj Hungund)</option>
           </optgroup>
           <optgroup label="🎧 Host Department AV Support (Centralised Halls — FR8)">
-            <option value="hod.arch@kletech.ac.in">📐 Architecture HOD (Arch Seminar Hall AV)</option>
-            <option value="hod.mech@kletech.ac.in">⚙️ Mechanical HOD (Mech Seminar Hall AV)</option>
-            <option value="hod.smsr@kletech.ac.in">📊 SMSR HOD (SMSR Seminar Hall AV)</option>
+            <option value="hod.arch@kletech.ac.in">📐 Architecture HOD (Dr. Vinaya R. Hiremat)</option>
+            <option value="hod.mech@kletech.ac.in">⚙️ Mechanical HOD (Dr. G U Raju)</option>
+            <option value="hod.smsr@kletech.ac.in">📊 SMSR HOD (Dr. Malingesh R Sollapur)</option>
+          </optgroup>
+          <optgroup label="🎓 Academic Department HODs">
+            <option value="hod.cse@kletech.ac.in">💻 CSE Department HOD (Dr. Vijay Lakshmi M)</option>
+            <option value="hod.csai@kletech.ac.in">🤖 CS(AI) Department HOD (Dr. Narayan DG)</option>
+            <option value="hod.eee@kletech.ac.in">💡 EEE Department HOD (Dr. Saroja Siddamal)</option>
+            <option value="hod.vlsi@kletech.ac.in">🔬 EC(VLSI) Department HOD (Dr. Sujata Kotbagi)</option>
+            <option value="hod.ar@kletech.ac.in">🦾 A&amp;R Department HOD (Dr. Vinay Kulkarni)</option>
           </optgroup>
         </select>
         <a href="cm.html" style="font-size:0.8rem; font-weight:700; color:#8B1528; text-decoration:none; padding:7px 14px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; display:inline-flex; align-items:center; gap:6px;">
@@ -469,6 +476,8 @@
 
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared-store.js"></script>
   <script>
     let activeEmail = 'hod.civil@kletech.ac.in';
@@ -482,7 +491,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
-      const user = requirePortalAuth(['hod']);
+      const user = requirePortalAuth(['hod', 'head']);
       if (!user) return;
       if (user.email) activeEmail = user.email;
 
@@ -525,14 +534,14 @@
 
     function refreshHODContext() {
       currentHODInfo = getHODInfoByEmail(activeEmail) || {
-        userId: 'USR_12',
-        name: 'Dr. S. S. Quadri (HOD Civil Engineering)',
+        userId: 'USR_HOD_08',
+        name: 'Dr. Gurunath Kampli (HOD Civil Engineering)',
         email: 'hod.civil@kletech.ac.in',
         deptId: 'DEPT_CV',
         dept: 'Civil Engineering',
         deptCode: 'CIVIL',
         venue: 'Civil Seminar Hall',
-        deptVenues: ['Civil Seminar Hall', 'Civil CAD & Structural Lab'],
+        deptVenues: ['Civil Seminar Hall'],
         isCentralHostAVOnly: false,
         isCMHead: false
       };
@@ -756,11 +765,6 @@
             <strong>Department Scope:</strong> ${v.department || currentHODInfo.dept}<br>
             <strong>Booking Approval:</strong> ${v.Is_Centralized ? 'Facility Manager &rarr; C&amp;M Head' : currentHODInfo.name}<br>
             <strong>AV Support (FR8):</strong> ${currentHODInfo.dept} Technical Staff
-          </div>
-          <div class="catalog-amenities">
-            <span class="amenity-tag">Audio-Visual System</span>
-            <span class="amenity-tag">Wi-Fi &amp; LAN</span>
-            <span class="amenity-tag">Air Conditioned</span>
           </div>
         </div>
       `).join('');

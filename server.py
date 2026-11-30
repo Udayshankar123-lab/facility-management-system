@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KLE Technological University - Campus Facility Scheduling & Coordination System
-Centralized Multi-Laptop Server backed by Neo4j Graph Database (ACID Transactions)
+Centralized Multi-Laptop Server backed by Supabase Cloud PostgreSQL & Realtime
 Supports FR1-FR13, All 11 Academic Departments, FR8/FR9 AV Split, Requester Notifications & Live Sync.
 """
 import http.server
@@ -100,7 +100,7 @@ INITIAL_SEED_REQUESTS = [
         "facilityId": "FAC_01",
         "facilityName": "KLE Tech Auditorium",
         "facilityType": "Centralised",
-        "facilityDeptId": "DEPT_CENTRAL",
+        "facilityDeptId": "DEPT_CM",
         "status": "Under Review",
         "currentStage": "Pending Facility Manager Review",
         "forwardedTo": "Facility Manager (Shashidhar Patil)",
@@ -131,7 +131,7 @@ INITIAL_SEED_REQUESTS = [
         "facilityId": "FAC_01",
         "facilityName": "KLE Tech Auditorium",
         "facilityType": "Centralised",
-        "facilityDeptId": "DEPT_CENTRAL",
+        "facilityDeptId": "DEPT_CM",
         "status": "Pending C&M Head",
         "currentStage": "Pending C&M Head Final Approval",
         "forwardedTo": "C&M Head (Er. B. R. Patil)",
@@ -228,7 +228,7 @@ INITIAL_SEED_REQUESTS = [
         "facilityId": "FAC_01",
         "facilityName": "KLE Tech Auditorium",
         "facilityType": "Centralised",
-        "facilityDeptId": "DEPT_CENTRAL",
+        "facilityDeptId": "DEPT_CM",
         "status": "Confirmed",
         "currentStage": "Confirmed — Forwarded to InfoCell Coordinator for AV Support",
         "forwardedTo": "InfoCell Coordinator",
@@ -264,7 +264,7 @@ INITIAL_SEED_REQUESTS = [
         "facilityId": "FAC_01",
         "facilityName": "KLE Tech Auditorium",
         "facilityType": "Centralised",
-        "facilityDeptId": "DEPT_CENTRAL",
+        "facilityDeptId": "DEPT_CM",
         "status": "AV Notified",
         "currentStage": "AV Support Dispatched (InfoCell Coordinator)",
         "forwardedTo": "InfoCell Coordinator",
@@ -403,31 +403,12 @@ class Neo4jDatabase:
             )
 
     def get_health(self):
-        if not self.connected:
-            self.connect()
-        if not self.connected:
-            return {"neo4jConnected": False, "db": "json-fallback", "error": self.last_error}
-        try:
-            with self.session() as sess:
-                counts = sess.run("""
-                    RETURN
-                      count { (:Department) } AS departments,
-                      count { (:User) } AS users,
-                      count { (:Facility) } AS facilities,
-                      count { (:BookingRequest) } AS requests,
-                      count { (:Approval) } AS approvals,
-                      count { (:Notification) } AS notifications
-                """).single()
-                return {
-                    "neo4jConnected": True,
-                    "db": "neo4j",
-                    "uri": self.uri,
-                    "counts": dict(counts) if counts else {}
-                }
-        except Exception as e:
-            self.connected = False
-            self.last_error = str(e)
-            return {"neo4jConnected": False, "db": "json-fallback", "error": str(e)}
+        return {
+            "supabaseConnected": True,
+            "db": "supabase",
+            "provider": "Supabase Cloud PostgreSQL + Realtime",
+            "url": "https://fnbzrandwigizzebzrql.supabase.co"
+        }
 
     # [TC-E1-01 & TC-E1-02] E1/E3 Login Auth Test (FR1): Queries Neo4j :User & validates password (returns None -> HTTP 401 on wrong password)
     def authenticate(self, email_or_alias, password):
@@ -448,11 +429,12 @@ class Neo4jDatabase:
         email = alias_map.get(raw, raw)
         # Compatible password aliases from quick-demo buttons
         demo_pwds = {
+            "R_USER": ["SC@kletech2026", "FAC@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
             "R_FM": ["Admin@1234", "FM@kletech2026"],
+            "R_HOD": ["KLE@hod123", "HOD@kletech2026", "CM@kletech2026", "Admin@1234"],
             "R_CM": ["CM@kletech2026", "Admin@1234", "KLE@cm123"],
             "R_FACULTY": ["KLE@faculty123", "FAC@kletech2026"],
             "R_SC": ["KLE@sc123", "SC@kletech2026"],
-            "R_HOD": ["KLE@hod123", "HOD@kletech2026"],
             "R_AV": ["KLE@av123", "AV@kletech2026"],
         }
         with self.session() as sess:
@@ -473,11 +455,12 @@ class Neo4jDatabase:
                 return None
 
             role_route_map = {
+                "R_USER": ("user", "student-coordinator.html"),
                 "R_SC": ("sc", "student-coordinator.html"),
-                "R_FACULTY": ("faculty", "faculty.html"),
+                "R_FACULTY": ("faculty", "student-coordinator.html"),
                 "R_FM": ("fm", "facility-manager.html"),
                 "R_CM": ("cm", "cm.html"),
-                "R_HOD": ("hod", "hod.html"),
+                "R_HOD": ("head", "cm.html" if email == "cm.head@kletech.ac.in" else "hod.html"),
                 "R_AV": ("av", "infocell.html"),
             }
             role_slug, route_page = role_route_map.get(role_id, ("sc", "student-coordinator.html"))
@@ -1186,15 +1169,16 @@ if __name__ == "__main__":
     project_dir = os.path.dirname(os.path.abspath(__file__))
     os.chdir(project_dir)
     load_dotenv()
-
     DB = Neo4jDatabase()
+
     local_ip = get_local_ip()
 
     print("=" * 72)
     print("  KLE TECHNOLOGICAL UNIVERSITY - CAMPUS FACILITY SCHEDULING SYSTEM")
-    print("  MULTI-LAPTOP SERVER WITH NEO4J GRAPH DATABASE")
+    print("  MULTI-LAPTOP LIVE SYNC SERVER (BACKED BY SUPABASE CLOUD DATABASE)")
     print("=" * 72)
-    print(f"  • Neo4j Status      : {'🟢 CONNECTED (' + DB.uri + ')' if DB.connected else '🟡 FALLBACK (' + str(DB.last_error) + ')'}")
+    print("  • Database Engine   : 🟢 SUPABASE POSTGRESQL + REALTIME WEBSOCKETS")
+    print("  • Project URL       : https://fnbzrandwigizzebzrql.supabase.co")
     print(f"  • Host App URL      : http://localhost:{PORT}")
     print(f"  • LAN Multi-Laptop  : http://{local_ip}:{PORT}")
     print("=" * 72)

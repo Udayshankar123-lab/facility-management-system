@@ -262,12 +262,12 @@
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
       <div class="brand-text">
         <h2>Campus Facility Scheduling System</h2>
-        <p>Student Coordinator Portal • Tier-1 Event Scheduling</p>
+        <p>Facility Requester Portal • Event & Venue Scheduling</p>
       </div>
     </div>
     <div class="nav-actions">
-      <div id="scUserPill" style="font-size:0.85rem; font-weight:700; color:#991b1b; background:#fef2f2; padding:6px 14px; border-radius:20px; border:1px solid #fecaca;">
-        🎓 Logged in as: <b id="navSCName">Student Coordinator</b> (<span id="navSCEmail">sc@kletech.ac.in</span>)
+      <div id="scUserPill" style="font-size:0.88rem; font-weight:700; color:#991b1b; background:#fef2f2; padding:6px 16px; border-radius:20px; border:1px solid #fecaca;">
+        <span id="navRolePrefix">Student Coordinator</span>: <b id="navSCName">Anand Meti</b>
       </div>
       <button class="btn-logout" onclick="logout()">Logout ⎋</button>
     </div>
@@ -278,8 +278,7 @@
     <!-- HERO HEADER BANNER (CRIMSON & GOLD ACCENT GRADIENT) -->
     <div class="dashboard-header">
       <div class="header-info">
-        <h1>Student Coordinator Portal</h1>
-        <p>Real-Time Venue Availability, Conflict Detection & Campus Event Scheduling</p>
+        <h1>Campus Facility Requester Portal</h1>
       </div>
       <button class="btn-header-gold" onclick="switchTab('request')">
         ⚡ Request Facility Booking
@@ -310,10 +309,10 @@
           <div>
             <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              4 Centralised Campus Halls (Auditorium, Arch, SMSR, Mech) + 4 Departmental Venues (Civil, E&amp;C, Biotech).
+              4 Centralised Campus Halls (Auditorium, Arch, SMSR, Mech) + 3 Departmental Venues (Civil, E&amp;C, Biotech).
             </p>
           </div>
-          <span class="panel-badge">8 Official Venues</span>
+          <span class="panel-badge" id="scVenuesBadge">7 Official Venues</span>
         </div>
 
         <div class="catalog-grid" id="catalogVenuesGrid">
@@ -413,13 +412,18 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label>Student / Club Name (FR2 Manual Entry) *</label>
+                <label>Organizer *</label>
                 <input type="text" id="formRequesterOrg" class="form-control" placeholder="e.g. GDSC Club / Rahul Belagavi" value="Student Technical Association" required />
               </div>
               <div class="form-group">
-                <label>Organizing Department (11 Depts) *</label>
-                <select id="formRequesterDept" class="form-control" required></select>
+                <label>Organizing Department *</label>
+                <select id="formRequesterDept" class="form-control" required onchange="handleDeptChange()"></select>
               </div>
+            </div>
+
+            <div class="form-group" id="otherGroupWrap" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:16px;">
+              <label style="font-weight:700; color:#0f172a;">Organizing Group Name *</label>
+              <input type="text" id="formOtherGroupName" class="form-control" placeholder="Mention your organizing group / committee / external body name" />
             </div>
 
             <div class="form-group">
@@ -501,6 +505,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared-store.js"></script>
   <script>
     let venues = [];
@@ -509,21 +515,34 @@
     let scUser = null;
 
     async function initPage() {
-      scUser = requirePortalAuth(['sc']);
+      scUser = requirePortalAuth(['user', 'sc', 'faculty']);
       if (!scUser) return;
 
-      document.getElementById('navSCName').innerText = scUser.name || 'Student Coordinator';
-      document.getElementById('navSCEmail').innerText = scUser.email || 'sc@kletech.ac.in';
+      const rawName = scUser.name || 'Student Coordinator';
+      const cleanName = rawName.replace(/\s*\(.*?\)\s*/g, '').trim();
+      document.getElementById('navSCName').innerText = cleanName;
 
-      mountDbStatusPill('.nav-actions');
+      let roleLabel = 'Student Coordinator';
+      const nameOrEmail = ((scUser.name || '') + ' ' + (scUser.email || '')).toLowerCase();
+      if (nameOrEmail.includes('faculty') || nameOrEmail.includes('staff')) {
+        roleLabel = 'Faculty';
+      } else if (nameOrEmail.includes('sc') || nameOrEmail.includes('student')) {
+        roleLabel = 'Student Coordinator';
+      } else {
+        roleLabel = 'User';
+      }
+      const rolePrefixEl = document.getElementById('navRolePrefix');
+      if (rolePrefixEl) rolePrefixEl.innerText = roleLabel;
+
       await pullBootstrapFromServer();
 
-      // Populate all 11 academic departments for FR2 manual student request entry
+      // Populate all 11 academic departments + Other
       const deptSel = document.getElementById('formRequesterDept');
-      const acDepts = getAcademicDepartments();
+      const acDepts = getAcademicDepartments().filter(d => d.Department_ID !== 'DEPT_OTHER');
       deptSel.innerHTML = acDepts.map(d =>
         `<option value="${d.Department_ID}" ${d.Department_ID === (scUser.deptId || 'DEPT_CSE') ? 'selected' : ''}>${d.Department_Name} (${d.shortCode})</option>`
-      ).join('');
+      ).join('') + `<option value="DEPT_OTHER">Other</option>`;
+      handleDeptChange();
 
       // Default event date cleanly 3 days ahead
       const d = new Date();
@@ -533,8 +552,9 @@
       venues = getStoredFacilities();
       requests = getStoredRequests();
       document.getElementById('scFacilityCount').innerText = venues.length;
+      const bEl = document.getElementById('scVenuesBadge');
+      if (bEl) bEl.innerText = `${venues.length} Official Venues`;
 
-      mountRequesterNotifications('.nav-actions', '.dashboard-container', 'sc', scUser.email);
       renderCatalog();
       renderHistory();
       evaluateFacilityAvailability();
@@ -560,6 +580,20 @@
     function logout() {
       sessionStorage.removeItem('fms_user');
       window.location.href = 'index.html';
+    }
+
+    function handleDeptChange() {
+      const deptSel = document.getElementById('formRequesterDept');
+      const otherWrap = document.getElementById('otherGroupWrap');
+      const otherInput = document.getElementById('formOtherGroupName');
+      if (deptSel && otherWrap) {
+        if (deptSel.value === 'DEPT_OTHER') {
+          otherWrap.style.display = 'block';
+          if (otherInput) otherInput.focus();
+        } else {
+          otherWrap.style.display = 'none';
+        }
+      }
     }
 
     // ================= TAB SWITCHER =================
@@ -590,7 +624,16 @@
         const vName = v.Facility_Name || v.name;
         const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
         const vType = isCentral ? 'Centralised' : (v.type || 'Departmental');
-        const vDept = v.department || (v.Department_ID === 'DEPT_CENTRAL' ? 'Central Campus Administration' : 'Department');
+        
+        let vDept = 'Construction & Maintenance (C&M)';
+        if (v.Facility_ID === 'FAC_01' || v.id === 'FAC_01' || v.Department_ID === 'DEPT_CM') {
+          vDept = 'Construction & Maintenance (C&M)';
+        } else if (v.Department_ID) {
+          const dObj = OFFICIAL_DEPARTMENTS.find(d => d.Department_ID === v.Department_ID);
+          vDept = dObj ? dObj.Department_Name : (v.department || 'Department');
+        } else if (v.department && v.department !== 'Central Campus Administration') {
+          vDept = v.department;
+        }
 
         return `
           <div class="catalog-card">
@@ -605,17 +648,9 @@
                 <span style="font-size:0.95rem; font-weight:800; color:#0f172a;">${vCap} seats</span>
               </div>
 
-              <div style="font-size:0.85rem; color:#334155; margin-bottom:12px;">
+              <div style="font-size:0.85rem; color:#334155; margin-bottom:14px;">
                 <strong>Governing Department:</strong><br/>
                 <span style="color:#64748b;">${vDept}</span>
-              </div>
-
-              <div class="catalog-amenities">
-                <span class="amenity-tag">📽️ Projector</span>
-                <span class="amenity-tag">🎤 Sound & Mic</span>
-                <span class="amenity-tag">❄️ AC</span>
-                <span class="amenity-tag">📶 High-Speed WiFi</span>
-                ${isCentral ? '<span class="amenity-tag" style="background:#fef3c7; color:#92400e;">⭐ Live-Stream Ready</span>' : ''}
               </div>
             </div>
 
@@ -809,7 +844,7 @@
           const vName = v.Facility_Name || v.name;
           const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
           const vType = v.Is_Centralized ? 'Centralised' : (v.type || 'Departmental');
-          const vDept = v.department || (v.Department_ID === 'DEPT_CENTRAL' ? 'Central Campus' : 'Department');
+          const vDept = v.department || (v.Department_ID === 'DEPT_CM' ? 'C&M' : 'Department');
           const isSelected = selectedFacilityForBooking && (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name) === vName;
           html += `
             <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityForBooking('${vName}')">
@@ -931,7 +966,19 @@
       const orgName = document.getElementById('formRequesterOrg').value.trim();
       const deptSel = document.getElementById('formRequesterDept');
       const deptId = deptSel.value;
-      const deptName = deptSel.options[deptSel.selectedIndex]?.text || deptId;
+      let deptName = deptSel.options[deptSel.selectedIndex]?.text || deptId;
+
+      let otherGroupName = "";
+      if (deptId === 'DEPT_OTHER') {
+        otherGroupName = (document.getElementById('formOtherGroupName')?.value || "").trim();
+        if (!otherGroupName) {
+          alert("Please mention your organizing group name.");
+          document.getElementById('formOtherGroupName')?.focus();
+          return;
+        }
+        deptName = `Other (${otherGroupName})`;
+      }
+
       const date = document.getElementById('formDate').value;
       const startTime = document.getElementById('formStartTime').value;
       const endTime = document.getElementById('formEndTime').value;
@@ -939,7 +986,7 @@
       const purpose = document.getElementById('formPurpose').value.trim();
 
       if (!eventName || !orgName || !date || !startTime || !endTime || !purpose) {
-        alert("Please fill in all event, requester, and timing details.");
+        alert("Please fill in all event, organizer, and timing details.");
         return;
       }
 
@@ -947,11 +994,12 @@
       const facName = selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name;
 
       const res = await apiCreateBookingRequest({
-        userId: (scUser && scUser.userId) || "USR_01",
-        requesterName: `${orgName} (Entered by ${scUser ? scUser.name : 'SC'})`,
+        userId: (scUser && scUser.userId) || "USR_SC_01",
+        requesterName: `${orgName}${otherGroupName ? ` [${otherGroupName}]` : ''} (Entered by ${scUser ? scUser.name : 'SC'})`,
         requesterEmail: (scUser && scUser.email) || "sc@kletech.ac.in",
         requesterRole: "sc",
         studentOrgName: orgName,
+        otherGroupName: otherGroupName || undefined,
         requesterDeptId: deptId,
         requesterDeptName: deptName,
         facilityId: facId,
@@ -975,6 +1023,10 @@
       alert(`🎉 Success! Request ${created.id} for ${facName} committed at ${created.submittedAt}!\n\nRouting: ${created.currentStage}`);
 
       selectedFacilityForBooking = null;
+      const otherInp = document.getElementById('formOtherGroupName');
+      if (otherInp) otherInp.value = '';
+      const otherWrap = document.getElementById('otherGroupWrap');
+      if (otherWrap) otherWrap.style.display = 'none';
       renderHistory();
       switchTab('history');
     }

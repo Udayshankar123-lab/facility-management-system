@@ -553,6 +553,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared-store.js"></script>
   <script>
     let activeTab = 'queue';
@@ -560,7 +562,7 @@
     let cmUser = null;
 
     document.addEventListener("DOMContentLoaded", async () => {
-      cmUser = requirePortalAuth(['cm']);
+      cmUser = requirePortalAuth(['cm', 'head']);
       if (!cmUser) return;
 
       document.getElementById('navCMName').innerText = cmUser.name || 'Er. B. R. Patil';
@@ -681,12 +683,6 @@
             <strong>Tier-1 Review:</strong> Shashidhar Patil (Facility Manager)<br>
             <strong>Tier-2 Sanction:</strong> Er. B. R. Patil (C&amp;M Head)<br>
             <strong>AV Support:</strong> ${isAud ? '🎧 InfoCell Coordinator (FR9)' : `🏢 ${v.avSupportType || 'Host Dept AV Team'} (FR8)`}
-          </div>
-          <div class="catalog-amenities">
-            <span class="amenity-tag">Audio-Visual Stage</span>
-            <span class="amenity-tag">Acoustic Panels</span>
-            <span class="amenity-tag">Gigabit LAN</span>
-            <span class="amenity-tag">Air Conditioned</span>
           </div>
         </div>
       `;}).join('');

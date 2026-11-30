@@ -119,43 +119,59 @@ INSERT INTO DEPARTMENT (Department_ID, Department_Name) VALUES
 ('DEPT_ARCH',    'Architecture'),
 ('DEPT_BT',      'Biotechnology'),
 ('DEPT_SMSR',    'School of Management Studies & Research (SMSR)'),
-('DEPT_CENTRAL', 'Central Campus Administration'),
 ('DEPT_CM',      'Construction & Maintenance (C&M Head - Centralised Facilities)'),
-('DEPT_ESTATE',  'Estate Office & Infrastructure'),
-('DEPT_ITCELL',  'InfoCell & Audio-Visual Support (KLE Tech Auditorium)');
+('DEPT_ITCELL',  'InfoCell & Audio-Visual Support (KLE Tech Auditorium)'),
+('DEPT_OTHER',   'Other');
 
--- 3. Insert Users
+-- 3. Insert Users (11 Student Coordinators + 11 HODs + Admin Units + Faculty)
 INSERT INTO `USER` (User_ID, Name, Email, Password, Department_ID, Role_ID) VALUES
-('USR_01', 'Udayshankar Kusagur',                          'sc@kletech.ac.in',               'SC@kletech2026',  'DEPT_CSE',     'R_SC'),
-('USR_02', 'Rakshita Patil (SC - CS AI)',                  'rakshita@kletech.ac.in',         'SC@kletech2026',  'DEPT_CSAI',    'R_SC'),
-('USR_03', 'Vaishnavika E (SC - EC)',                      'vaishnavika@kletech.ac.in',      'SC@kletech2026',  'DEPT_EC',      'R_SC'),
-('USR_04', 'Samarth Bellad (SC - A&R)',                    'samarth@kletech.ac.in',          'SC@kletech2026',  'DEPT_AR',      'R_SC'),
-('USR_05', 'Shashidhar Patil (Facility Manager)',          'facility.manager@kletech.ac.in', 'FM@kletech2026',  'DEPT_CENTRAL', 'R_FM'),
-('USR_15', 'Er. B. R. Patil (C&M Head)',                   'cm.head@kletech.ac.in',          'CM@kletech2026',  'DEPT_CM',      'R_CM'),
-('USR_12', 'Dr. S. S. Quadri (HOD Civil Engineering)',     'hod.civil@kletech.ac.in',        'HOD@kletech2026', 'DEPT_CV',      'R_HOD'),
-('USR_06', 'Dr. S. V. Patil (HOD CSE)',                    'hod.cse@kletech.ac.in',          'HOD@kletech2026', 'DEPT_CSE',     'R_HOD'),
-('USR_10', 'Dr. Uma Mudenagudi (HOD E&C)',                 'hod.ec@kletech.ac.in',           'HOD@kletech2026', 'DEPT_EC',      'R_HOD'),
-('USR_11', 'Dr. Ramesh S (HOD Biotechnology)',             'hod.bt@kletech.ac.in',           'HOD@kletech2026', 'DEPT_BT',      'R_HOD'),
-('USR_13', 'Prof. Sanjay Kanvinde (HOD Architecture)',     'hod.arch@kletech.ac.in',         'HOD@kletech2026', 'DEPT_ARCH',    'R_HOD'),
-('USR_14', 'Dr. B. B. Kotturshettar (HOD Mechanical)',     'hod.mech@kletech.ac.in',         'HOD@kletech2026', 'DEPT_ME',      'R_HOD'),
-('USR_16', 'Dr. Vijayalakshmi M (HOD SMSR)',               'hod.smsr@kletech.ac.in',         'HOD@kletech2026', 'DEPT_SMSR',    'R_HOD'),
-('USR_07', 'Prof. Raghavendra Rao (InfoCell Coordinator)', 'infocell@kletech.ac.in',         'AV@kletech2026',  'DEPT_ITCELL',  'R_AV'),
-('USR_20', 'Prof. Anitha Naragund (Faculty CSE)',          'faculty@kletech.ac.in',          'FAC@kletech2026', 'DEPT_CSE',     'R_FACULTY'),
-('USR_21', 'Dr. Chetan Balaji (Faculty E&C)',              'chetan.b@kletech.ac.in',         'FAC@kletech2026', 'DEPT_EC',      'R_FACULTY'),
-('USR_22', 'Dr. Nalini Iyer (Faculty EEE)',                'nalini.eee@kletech.ac.in',       'FAC@kletech2026', 'DEPT_EEE',     'R_FACULTY'),
-('USR_23', 'Dr. Prakash Shastry (Faculty EC-VLSI)',        'vlsi.faculty@kletech.ac.in',     'FAC@kletech2026', 'DEPT_EC_VLSI', 'R_FACULTY'),
-('USR_24', 'Mr. Kiran Deshpande (Authorised Staff - A&R)', 'staff@kletech.ac.in',            'FAC@kletech2026', 'DEPT_AR',      'R_FACULTY');
+-- 11 Student Coordinators
+('USR_SC_01', 'Anand Meti (SC - CSE)',              'sc@kletech.ac.in',         'SC@kletech2026',  'DEPT_CSE',     'R_SC'),
+('USR_SC_02', 'Uday Kulkarni (SC - CS AI)',         'sc.csai@kletech.ac.in',    'SC@kletech2026',  'DEPT_CSAI',    'R_SC'),
+('USR_SC_03', 'Gireesh (SC - EC)',                  'sc.ec@kletech.ac.in',      'SC@kletech2026',  'DEPT_EC',      'R_SC'),
+('USR_SC_04', 'Shweta Dolli (SC - EEE)',            'sc.eee@kletech.ac.in',     'SC@kletech2026',  'DEPT_EEE',     'R_SC'),
+('USR_SC_05', 'Vishwanath (SC - VLSI)',             'sc.vlsi@kletech.ac.in',    'SC@kletech2026',  'DEPT_EC_VLSI', 'R_SC'),
+('USR_SC_06', 'Dr. Gururaj Fatehpur (SC - Mech)',   'sc.mech@kletech.ac.in',    'SC@kletech2026',  'DEPT_ME',      'R_SC'),
+('USR_SC_07', 'Mr. Girish Karikatti (SC - A&R)',    'sc.ar@kletech.ac.in',      'SC@kletech2026',  'DEPT_AR',      'R_SC'),
+('USR_SC_08', 'Vinayak (SC - Civil)',               'sc.civil@kletech.ac.in',   'SC@kletech2026',  'DEPT_CV',      'R_SC'),
+('USR_SC_09', 'Ar. Kalpesh Kumar Patil (SC - Arch)','sc.arch@kletech.ac.in',   'SC@kletech2026',  'DEPT_ARCH',    'R_SC'),
+('USR_SC_10', 'Dr. Deepak Yarguppi (SC - BT)',      'sc.bt@kletech.ac.in',      'SC@kletech2026',  'DEPT_BT',      'R_SC'),
+('USR_SC_11', 'Dr. Manjunath BR (SC - SMSR)',       'sc.smsr@kletech.ac.in',    'SC@kletech2026',  'DEPT_SMSR',    'R_SC'),
+
+-- 11 Heads of Department (HOD)
+('USR_HOD_01', 'Dr. Vijay Lakshmi M (HOD CSE)',      'hod.cse@kletech.ac.in',    'HOD@kletech2026', 'DEPT_CSE',     'R_HOD'),
+('USR_HOD_02', 'Dr. Narayan DG (HOD CSAI)',          'hod.csai@kletech.ac.in',   'HOD@kletech2026', 'DEPT_CSAI',    'R_HOD'),
+('USR_HOD_03', 'Dr. Suneeta V Budihal (HOD EC)',     'hod.ec@kletech.ac.in',     'HOD@kletech2026', 'DEPT_EC',      'R_HOD'),
+('USR_HOD_04', 'Dr. Saroja Siddamal (HOD EEE)',       'hod.eee@kletech.ac.in',    'HOD@kletech2026', 'DEPT_EEE',     'R_HOD'),
+('USR_HOD_05', 'Dr. Sujata Kotbagi (HOD VLSI)',       'hod.vlsi@kletech.ac.in',   'HOD@kletech2026', 'DEPT_EC_VLSI', 'R_HOD'),
+('USR_HOD_06', 'Dr. G U Raju (HOD Mechanical)',       'hod.mech@kletech.ac.in',   'HOD@kletech2026', 'DEPT_ME',      'R_HOD'),
+('USR_HOD_07', 'Dr. Vinay Kulkarni (HOD A&R)',        'hod.ar@kletech.ac.in',     'HOD@kletech2026', 'DEPT_AR',      'R_HOD'),
+('USR_HOD_08', 'Dr. Gurunath Kampli (HOD Civil)',     'hod.civil@kletech.ac.in',  'HOD@kletech2026', 'DEPT_CV',      'R_HOD'),
+('USR_HOD_09', 'Dr. Vinaya R. Hiremat (HOD Arch)',    'hod.arch@kletech.ac.in',   'HOD@kletech2026', 'DEPT_ARCH',    'R_HOD'),
+('USR_HOD_10', 'Dr. Basavraj Hungund (HOD BT)',       'hod.bt@kletech.ac.in',     'HOD@kletech2026', 'DEPT_BT',      'R_HOD'),
+('USR_HOD_11', 'Dr. Malingesh R Sollapur (HOD SMSR)', 'hod.smsr@kletech.ac.in',   'HOD@kletech2026', 'DEPT_SMSR',    'R_HOD'),
+
+-- Central Campus Administrators & AV
+('USR_FM_01',  'Shashidhar Patil (Facility Manager)', 'facility.manager@kletech.ac.in', 'FM@kletech2026', 'DEPT_CM', 'R_FM'),
+('USR_CM_01',  'Er. B. R. Patil (C&M Head)',          'cm.head@kletech.ac.in',          'CM@kletech2026', 'DEPT_CM',      'R_CM'),
+('USR_AV_01',  'Prof. Raghavendra Rao (InfoCell)',    'infocell@kletech.ac.in',         'AV@kletech2026', 'DEPT_ITCELL',  'R_AV'),
+
+-- Authorized Faculty & Staff
+('USR_FAC_01', 'Prof. Anitha Naragund (Faculty CSE)',  'faculty@kletech.ac.in',          'FAC@kletech2026', 'DEPT_CSE',     'R_FACULTY'),
+('USR_FAC_02', 'Dr. Chetan Balaji (Faculty E&C)',      'chetan.b@kletech.ac.in',         'FAC@kletech2026', 'DEPT_EC',      'R_FACULTY'),
+('USR_FAC_03', 'Dr. Nalini Iyer (Faculty EEE)',        'nalini.eee@kletech.ac.in',       'FAC@kletech2026', 'DEPT_EEE',     'R_FACULTY'),
+('USR_FAC_04', 'Dr. Prakash Shastry (Faculty EC-VLSI)','vlsi.faculty@kletech.ac.in',     'FAC@kletech2026', 'DEPT_EC_VLSI', 'R_FACULTY'),
+('USR_FAC_05', 'Mr. Kiran Deshpande (Authorised Staff)','staff@kletech.ac.in',           'FAC@kletech2026', 'DEPT_AR',      'R_FACULTY');
 
 -- 4. Insert Facilities (4 Centralised + 4 Departmental; FR8/FR9 AV Coordinator mapped per venue)
 INSERT INTO FACILITY (Facility_ID, Facility_Name, Capacity, Category, Is_Centralized, Manager_ID, Department_ID, Infocell_ID) VALUES
-('FAC_01', 'KLE Tech Auditorium',         485, 'Auditorium',   TRUE,  'USR_05', 'DEPT_CENTRAL', 'USR_07'),
-('FAC_03', 'Architecture Seminar Hall',   167, 'Seminar Hall', TRUE,  'USR_05', 'DEPT_ARCH',    'USR_13'),
-('FAC_04', 'SMSR Seminar Hall',           150, 'Seminar Hall', TRUE,  'USR_05', 'DEPT_SMSR',    'USR_16'),
-('FAC_05', 'Mechanical Seminar Hall',     120, 'Seminar Hall', TRUE,  'USR_05', 'DEPT_ME',      'USR_14'),
-('FAC_07', 'Civil Seminar Hall',          80,  'Seminar Hall', FALSE, 'USR_12', 'DEPT_CV',      'USR_12'),
-('FAC_09', 'Civil CAD & Structural Lab',  60,  'Laboratory',   FALSE, 'USR_12', 'DEPT_CV',      'USR_12'),
-('FAC_02', 'New E&C Seminar Hall',        220, 'Seminar Hall', FALSE, 'USR_10', 'DEPT_EC',      'USR_10'),
-('FAC_06', 'BT Seminar Hall',             100, 'Seminar Hall', FALSE, 'USR_11', 'DEPT_BT',      'USR_11');
+('FAC_01', 'KLE Tech Auditorium',         485, 'Auditorium',   TRUE,  'USR_FM_01',  'DEPT_CM',      'USR_AV_01'),
+('FAC_03', 'Architecture Seminar Hall',   167, 'Seminar Hall', TRUE,  'USR_FM_01',  'DEPT_ARCH',    'USR_HOD_09'),
+('FAC_04', 'SMSR Seminar Hall',           150, 'Seminar Hall', TRUE,  'USR_FM_01',  'DEPT_SMSR',    'USR_HOD_11'),
+('FAC_05', 'Mechanical Seminar Hall',     120, 'Seminar Hall', TRUE,  'USR_FM_01',  'DEPT_ME',      'USR_HOD_06'),
+('FAC_07', 'Civil Seminar Hall',          80,  'Seminar Hall', FALSE, 'USR_HOD_08', 'DEPT_CV',      'USR_HOD_08'),
+('FAC_02', 'New E&C Seminar Hall',        220, 'Seminar Hall', FALSE, 'USR_HOD_03', 'DEPT_EC',      'USR_HOD_03'),
+('FAC_06', 'BT Seminar Hall',             100, 'Seminar Hall', FALSE, 'USR_HOD_10', 'DEPT_BT',      'USR_HOD_10');
 
 -- 5. Insert Booking Requests
 INSERT INTO BOOKING_REQUEST (Request_ID, Booking_Date, Start_Time, End_Time, Purpose, Status, Submitted_At, User_ID, Facility_ID) VALUES

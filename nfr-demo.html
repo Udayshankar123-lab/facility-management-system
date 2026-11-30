@@ -281,7 +281,7 @@
         </div>
         <div class="metric-box">
           <div class="metric-label">Tracked Entities</div>
-          <div class="metric-value" id="nfr4CountsVal">14 Depts / 8 Halls</div>
+          <div class="metric-value" id="nfr4CountsVal">13 Depts / 7 Halls</div>
         </div>
         <div class="metric-box">
           <div class="metric-label">Immutable Audit Trail</div>
@@ -307,6 +307,8 @@
 
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared-store.js"></script>
   <script>
     async function runAllNFRTests(showAlert = false) {

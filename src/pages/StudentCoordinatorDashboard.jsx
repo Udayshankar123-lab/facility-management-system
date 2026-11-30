@@ -164,9 +164,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
       <div className="dashboard-header" style={{ background: "linear-gradient(135deg, #a80f0a 0%, #450301 100%)", borderRadius: "20px", marginBottom: "24px" }}>
         <div className="header-info">
           <h1 style={{ color: "#ffffff", fontSize: "1.85rem", fontWeight: 900 }}>Student Coordinator Portal</h1>
-          <p style={{ color: "#fca311", fontSize: "0.95rem", fontWeight: 600 }}>
-            Real-Time Venue Availability, Conflict Detection & Campus Event Scheduling
-          </p>
         </div>
         <button
           className="btn-primary-action"

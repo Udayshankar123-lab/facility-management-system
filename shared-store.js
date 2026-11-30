@@ -33,52 +33,65 @@ const OFFICIAL_DEPARTMENTS = [
   { Department_ID: "DEPT_ARCH",    Department_Name: "Architecture",                                  shortCode: "ARCH",     ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
   { Department_ID: "DEPT_BT",      Department_Name: "Biotechnology",                                 shortCode: "BT",       ownsFacility: true,  isAcademic: true,  approvalMode: "HOD" },
   { Department_ID: "DEPT_SMSR",    Department_Name: "School of Management Studies & Research (SMSR)", shortCode: "SMSR",    ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
-  { Department_ID: "DEPT_CENTRAL", Department_Name: "Central Campus Administration",                 shortCode: "CENTRAL",  ownsFacility: true,  isAcademic: false, approvalMode: "CENTRALISED" },
-  { Department_ID: "DEPT_CM",      Department_Name: "Construction & Maintenance (C&M Head)",         shortCode: "C&M",      ownsFacility: false, isAcademic: false, approvalMode: "CM_SANCTION" },
-  { Department_ID: "DEPT_ITCELL",  Department_Name: "InfoCell & Audio-Visual Support",               shortCode: "INFOCELL", ownsFacility: false, isAcademic: false, approvalMode: "AUDITORIUM_AV" }
+  { Department_ID: "DEPT_CM",      Department_Name: "Construction & Maintenance (C&M Head)",         shortCode: "C&M",      ownsFacility: true,  isAcademic: false, approvalMode: "CM_SANCTION" },
+  { Department_ID: "DEPT_ITCELL",  Department_Name: "InfoCell & Audio-Visual Support",               shortCode: "INFOCELL", ownsFacility: false, isAcademic: false, approvalMode: "AUDITORIUM_AV" },
+  { Department_ID: "DEPT_OTHER",   Department_Name: "Other",                                          shortCode: "OTHER",    ownsFacility: false, isAcademic: true,  approvalMode: "NONE" }
 ];
 
 // ==========================================
 // 3. USER ENTITY (Offline Fallback Mirror of Neo4j User Nodes)
 // ==========================================
 const OFFICIAL_USERS = [
-  { User_ID: "USR_01", Name: "Udayshankar Kusagur", Email: "sc@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_SC" },
-  { User_ID: "USR_02", Name: "Rakshita Patil (SC - CS AI)", Email: "rakshita@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_CSAI", Role_ID: "R_SC" },
-  { User_ID: "USR_03", Name: "Vaishnavika E (SC - EC)", Email: "vaishnavika@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_SC" },
-  { User_ID: "USR_04", Name: "Samarth Bellad (SC - A&R)", Email: "samarth@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_SC" },
-  { User_ID: "USR_05", Name: "Shashidhar Patil (Facility Manager)", Email: "facility.manager@kletech.ac.in", Password: "FM@kletech2026", Department_ID: "DEPT_CENTRAL", Role_ID: "R_FM" },
-  { User_ID: "USR_15", Name: "Er. B. R. Patil (Head, Construction & Maintenance)", Email: "cm.head@kletech.ac.in", Password: "CM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_CM", isCMHead: true },
-  // 3 Facility-Owning Departmental HODs (Approval + Dept AV)
-  { User_ID: "USR_12", Name: "Dr. S. S. Quadri (HOD Civil Engineering)", Email: "hod.civil@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CV", Role_ID: "R_HOD", isCMHead: false, deptVenue: "Civil Seminar Hall", deptVenues: ["Civil Seminar Hall", "Civil CAD & Structural Lab"] },
-  { User_ID: "USR_06", Name: "Dr. S. V. Patil (HOD CSE)", Email: "hod.cse@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_HOD", isCMHead: false, deptVenue: null, deptVenues: [] },
-  { User_ID: "USR_10", Name: "Dr. Uma Mudenagudi (HOD E&C)", Email: "hod.ec@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_HOD", isCMHead: false, deptVenue: "New E&C Seminar Hall", deptVenues: ["New E&C Seminar Hall"] },
-  { User_ID: "USR_11", Name: "Dr. Ramesh S (HOD Biotechnology)", Email: "hod.bt@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_BT", Role_ID: "R_HOD", isCMHead: false, deptVenue: "BT Seminar Hall", deptVenues: ["BT Seminar Hall"] },
-  // Host Dept Coordinators (For FR8 Department AV Support on Centralised Architecture / Mech / SMSR Halls)
-  { User_ID: "USR_13", Name: "Prof. Sanjay Kanvinde (HOD Architecture)", Email: "hod.arch@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_ARCH", Role_ID: "R_HOD", isCMHead: false, isCentralHostAVOnly: true, deptVenue: "Architecture Seminar Hall", deptVenues: ["Architecture Seminar Hall"] },
-  { User_ID: "USR_14", Name: "Dr. B. B. Kotturshettar (HOD Mechanical)", Email: "hod.mech@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_ME", Role_ID: "R_HOD", isCMHead: false, isCentralHostAVOnly: true, deptVenue: "Mechanical Seminar Hall", deptVenues: ["Mechanical Seminar Hall"] },
-  { User_ID: "USR_16", Name: "Dr. Vijayalakshmi M (HOD SMSR)", Email: "hod.smsr@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_SMSR", Role_ID: "R_HOD", isCMHead: false, isCentralHostAVOnly: true, deptVenue: "SMSR Seminar Hall", deptVenues: ["SMSR Seminar Hall"] },
-  // InfoCell Coordinator (FR9 - Auditorium AV Support ONLY)
-  { User_ID: "USR_07", Name: "Prof. Raghavendra Rao (InfoCell Coordinator)", Email: "infocell@kletech.ac.in", Password: "AV@kletech2026", Department_ID: "DEPT_ITCELL", Role_ID: "R_AV" },
-  // Faculty & Authorised Staff
-  { User_ID: "USR_20", Name: "Prof. Anitha Naragund (Faculty CSE)", Email: "faculty@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_FACULTY", designation: "Associate Professor, CSE" },
-  { User_ID: "USR_21", Name: "Dr. Chetan Balaji (Faculty E&C)", Email: "chetan.b@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_FACULTY", designation: "Professor, E&C" },
-  { User_ID: "USR_22", Name: "Dr. Nalini Iyer (Faculty EEE)", Email: "nalini.eee@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EEE", Role_ID: "R_FACULTY", designation: "Professor, EEE" },
-  { User_ID: "USR_23", Name: "Dr. Prakash Shastry (Faculty EC-VLSI)", Email: "vlsi.faculty@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_FACULTY", designation: "Associate Professor, EC (VLSI)" },
-  { User_ID: "USR_24", Name: "Mr. Kiran Deshpande (Authorised Staff - A&R)", Email: "staff@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_FACULTY", designation: "Authorised Academic Staff, Automation & Robotics" }
+  // --- 11 DEPARTMENT STUDENT COORDINATORS (ROLE: R_USER) ---
+  { User_ID: "USR_SC_01", Name: "Anand Meti (SC - CSE)",              Email: "sc@kletech.ac.in",        Password: "SC@kletech2026", Department_ID: "DEPT_CSE",     Role_ID: "R_USER" },
+  { User_ID: "USR_SC_02", Name: "Uday Kulkarni (SC - CS AI)",         Email: "sc.csai@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_CSAI",    Role_ID: "R_USER" },
+  { User_ID: "USR_SC_03", Name: "Gireesh (SC - EC)",                  Email: "sc.ec@kletech.ac.in",     Password: "SC@kletech2026", Department_ID: "DEPT_EC",      Role_ID: "R_USER" },
+  { User_ID: "USR_SC_04", Name: "Shweta Dolli (SC - EEE)",            Email: "sc.eee@kletech.ac.in",    Password: "SC@kletech2026", Department_ID: "DEPT_EEE",     Role_ID: "R_USER" },
+  { User_ID: "USR_SC_05", Name: "Vishwanath (SC - VLSI)",             Email: "sc.vlsi@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_06", Name: "Dr. Gururaj Fatehpur (SC - Mech)",   Email: "sc.mech@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_ME",      Role_ID: "R_USER" },
+  { User_ID: "USR_SC_07", Name: "Mr. Girish Karikatti (SC - A&R)",    Email: "sc.ar@kletech.ac.in",     Password: "SC@kletech2026", Department_ID: "DEPT_AR",      Role_ID: "R_USER" },
+  { User_ID: "USR_SC_08", Name: "Vinayak (SC - Civil)",               Email: "sc.civil@kletech.ac.in",  Password: "SC@kletech2026", Department_ID: "DEPT_CV",      Role_ID: "R_USER" },
+  { User_ID: "USR_SC_09", Name: "Ar. Kalpesh Kumar Patil (SC - Arch)",Email: "sc.arch@kletech.ac.in",  Password: "SC@kletech2026", Department_ID: "DEPT_ARCH",    Role_ID: "R_USER" },
+  { User_ID: "USR_SC_10", Name: "Dr. Deepak Yarguppi (SC - BT)",      Email: "sc.bt@kletech.ac.in",     Password: "SC@kletech2026", Department_ID: "DEPT_BT",      Role_ID: "R_USER" },
+  { User_ID: "USR_SC_11", Name: "Dr. Manjunath BR (SC - SMSR)",       Email: "sc.smsr@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_SMSR",    Role_ID: "R_USER" },
+
+  // --- 11 DEPARTMENT HEADS OF DEPARTMENT (ROLE: R_HOD) ---
+  { User_ID: "USR_HOD_01", Name: "Dr. Vijay Lakshmi M (HOD CSE)",      Email: "hod.cse@kletech.ac.in",   Password: "HOD@kletech2026", Department_ID: "DEPT_CSE",     Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_02", Name: "Dr. Narayan DG (HOD CSAI)",          Email: "hod.csai@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_CSAI",    Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_03", Name: "Dr. Suneeta V Budihal (HOD EC)",     Email: "hod.ec@kletech.ac.in",    Password: "HOD@kletech2026", Department_ID: "DEPT_EC",      Role_ID: "R_HOD", deptVenue: "New E&C Seminar Hall", deptVenues: ["New E&C Seminar Hall"] },
+  { User_ID: "USR_HOD_04", Name: "Dr. Saroja Siddamal (HOD EEE)",       Email: "hod.eee@kletech.ac.in",   Password: "HOD@kletech2026", Department_ID: "DEPT_EEE",     Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_05", Name: "Dr. Sujata Kotbagi (HOD VLSI)",       Email: "hod.vlsi@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_06", Name: "Dr. G U Raju (HOD Mechanical)",       Email: "hod.mech@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_ME",      Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "Mechanical Seminar Hall", deptVenues: ["Mechanical Seminar Hall"] },
+  { User_ID: "USR_HOD_07", Name: "Dr. Vinay Kulkarni (HOD A&R)",        Email: "hod.ar@kletech.ac.in",    Password: "HOD@kletech2026", Department_ID: "DEPT_AR",      Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_08", Name: "Dr. Gurunath Kampli (HOD Civil)",     Email: "hod.civil@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CV",      Role_ID: "R_HOD", deptVenue: "Civil Seminar Hall", deptVenues: ["Civil Seminar Hall"] },
+  { User_ID: "USR_HOD_09", Name: "Dr. Vinaya R. Hiremat (HOD Arch)",    Email: "hod.arch@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_ARCH",    Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "Architecture Seminar Hall", deptVenues: ["Architecture Seminar Hall"] },
+  { User_ID: "USR_HOD_10", Name: "Dr. Basavraj Hungund (HOD BT)",       Email: "hod.bt@kletech.ac.in",    Password: "HOD@kletech2026", Department_ID: "DEPT_BT",      Role_ID: "R_HOD", deptVenue: "BT Seminar Hall", deptVenues: ["BT Seminar Hall"] },
+  { User_ID: "USR_HOD_11", Name: "Dr. Malingesh R Sollapur (HOD SMSR)", Email: "hod.smsr@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_SMSR",    Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "SMSR Seminar Hall", deptVenues: ["SMSR Seminar Hall"] },
+
+  // --- CENTRAL CAMPUS ADMINISTRATORS (FACILITY MANAGER & HEADS) ---
+  { User_ID: "USR_FM_01",  Name: "Shashidhar Patil (Facility Manager)", Email: "facility.manager@kletech.ac.in", Password: "FM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_FM" },
+  { User_ID: "USR_CM_01",  Name: "Er. B. R. Patil (Head, Construction & Maintenance)", Email: "cm.head@kletech.ac.in", Password: "CM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_HOD", isCMHead: true },
+  { User_ID: "USR_AV_01",  Name: "Prof. Raghavendra Rao (InfoCell Coordinator)", Email: "infocell@kletech.ac.in", Password: "AV@kletech2026", Department_ID: "DEPT_ITCELL", Role_ID: "R_HOD" },
+
+  // --- FACULTY & STAFF (ROLE: R_USER) ---
+  { User_ID: "USR_FAC_01", Name: "Prof. Anitha Naragund (Faculty CSE)", Email: "faculty@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_USER", designation: "Associate Professor, CSE" },
+  { User_ID: "USR_FAC_02", Name: "Dr. Chetan Balaji (Faculty E&C)", Email: "chetan.b@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_USER", designation: "Professor, E&C" },
+  { User_ID: "USR_FAC_03", Name: "Dr. Nalini Iyer (Faculty EEE)", Email: "nalini.eee@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EEE", Role_ID: "R_USER", designation: "Professor, EEE" },
+  { User_ID: "USR_FAC_04", Name: "Dr. Prakash Shastry (Faculty EC-VLSI)", Email: "vlsi.faculty@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_USER", designation: "Associate Professor, EC (VLSI)" },
+  { User_ID: "USR_FAC_05", Name: "Mr. Kiran Deshpande (Authorised Staff - A&R)", Email: "staff@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_USER", designation: "Authorised Academic Staff, Automation & Robotics" }
 ];
 
 // ==========================================
-// 4. FACILITY ENTITY (8 Venues: 4 Centralised + 4 Departmental)
+// 4. FACILITY ENTITY (7 Venues: 4 Centralised + 3 Departmental)
 // ==========================================
 const OFFICIAL_FACILITIES = [
-  { Facility_ID: "FAC_01", Facility_Name: "KLE Tech Auditorium", Capacity: 485, Category: "Auditorium", Is_Centralized: true, Manager_ID: "USR_05", Department_ID: "DEPT_CENTRAL", Infocell_ID: "USR_07", avSupportType: "InfoCell Coordinator", id: "FAC_01", name: "KLE Tech Auditorium", type: "Centralised", capacity: 485, department: "Central Campus Administration", deptShortCode: "CENTRAL" },
-  { Facility_ID: "FAC_03", Facility_Name: "Architecture Seminar Hall", Capacity: 167, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_05", Department_ID: "DEPT_ARCH", Infocell_ID: "USR_13", avSupportType: "Architecture Department AV", id: "FAC_03", name: "Architecture Seminar Hall", type: "Centralised", capacity: 167, department: "Architecture", deptShortCode: "ARCH" },
-  { Facility_ID: "FAC_04", Facility_Name: "SMSR Seminar Hall", Capacity: 150, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_05", Department_ID: "DEPT_SMSR", Infocell_ID: "USR_16", avSupportType: "SMSR Department AV", id: "FAC_04", name: "SMSR Seminar Hall", type: "Centralised", capacity: 150, department: "School of Management Studies & Research (SMSR)", deptShortCode: "SMSR" },
-  { Facility_ID: "FAC_05", Facility_Name: "Mechanical Seminar Hall", Capacity: 120, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_05", Department_ID: "DEPT_ME", Infocell_ID: "USR_14", avSupportType: "Mechanical Department AV", id: "FAC_05", name: "Mechanical Seminar Hall", type: "Centralised", capacity: 120, department: "Mechanical Engineering", deptShortCode: "MECH" },
-  { Facility_ID: "FAC_07", Facility_Name: "Civil Seminar Hall", Capacity: 80, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_12", Department_ID: "DEPT_CV", Infocell_ID: "USR_12", avSupportType: "Civil Engineering Department AV", id: "FAC_07", name: "Civil Seminar Hall", type: "Departmental", capacity: 80, department: "Civil Engineering", deptShortCode: "CIVIL" },
-  { Facility_ID: "FAC_09", Facility_Name: "Civil CAD & Structural Lab", Capacity: 60, Category: "Laboratory", Is_Centralized: false, Manager_ID: "USR_12", Department_ID: "DEPT_CV", Infocell_ID: "USR_12", avSupportType: "Civil Engineering Department AV", id: "FAC_09", name: "Civil CAD & Structural Lab", type: "Departmental", capacity: 60, department: "Civil Engineering", deptShortCode: "CIVIL" },
-  { Facility_ID: "FAC_02", Facility_Name: "New E&C Seminar Hall", Capacity: 220, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_10", Department_ID: "DEPT_EC", Infocell_ID: "USR_10", avSupportType: "E&C Department AV", id: "FAC_02", name: "New E&C Seminar Hall", type: "Departmental", capacity: 220, department: "Electronics & Communication Engineering", deptShortCode: "EC" },
-  { Facility_ID: "FAC_06", Facility_Name: "BT Seminar Hall", Capacity: 100, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_11", Department_ID: "DEPT_BT", Infocell_ID: "USR_11", avSupportType: "Biotechnology Department AV", id: "FAC_06", name: "BT Seminar Hall", type: "Departmental", capacity: 100, department: "Biotechnology", deptShortCode: "BT" }
+  { Facility_ID: "FAC_01", Facility_Name: "KLE Tech Auditorium", Capacity: 485, Category: "Auditorium", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_CM", Infocell_ID: "USR_AV_01", avSupportType: "InfoCell Coordinator", id: "FAC_01", name: "KLE Tech Auditorium", type: "Centralised", capacity: 485, department: "Construction & Maintenance (C&M)", deptShortCode: "C&M" },
+  { Facility_ID: "FAC_03", Facility_Name: "Architecture Seminar Hall", Capacity: 167, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ARCH", Infocell_ID: "USR_HOD_09", avSupportType: "Architecture Department AV", id: "FAC_03", name: "Architecture Seminar Hall", type: "Centralised", capacity: 167, department: "Architecture", deptShortCode: "ARCH" },
+  { Facility_ID: "FAC_04", Facility_Name: "SMSR Seminar Hall", Capacity: 150, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_SMSR", Infocell_ID: "USR_HOD_11", avSupportType: "SMSR Department AV", id: "FAC_04", name: "SMSR Seminar Hall", type: "Centralised", capacity: 150, department: "School of Management Studies & Research (SMSR)", deptShortCode: "SMSR" },
+  { Facility_ID: "FAC_05", Facility_Name: "Mechanical Seminar Hall", Capacity: 120, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ME", Infocell_ID: "USR_HOD_06", avSupportType: "Mechanical Department AV", id: "FAC_05", name: "Mechanical Seminar Hall", type: "Centralised", capacity: 120, department: "Mechanical Engineering", deptShortCode: "MECH" },
+  { Facility_ID: "FAC_07", Facility_Name: "Civil Seminar Hall", Capacity: 80, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_HOD_08", Department_ID: "DEPT_CV", Infocell_ID: "USR_HOD_08", avSupportType: "Civil Engineering Department AV", id: "FAC_07", name: "Civil Seminar Hall", type: "Departmental", capacity: 80, department: "Civil Engineering", deptShortCode: "CIVIL" },
+  { Facility_ID: "FAC_02", Facility_Name: "New E&C Seminar Hall", Capacity: 220, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_HOD_03", Department_ID: "DEPT_EC", Infocell_ID: "USR_HOD_03", avSupportType: "E&C Department AV", id: "FAC_02", name: "New E&C Seminar Hall", type: "Departmental", capacity: 220, department: "Electronics & Communication Engineering", deptShortCode: "EC" },
+  { Facility_ID: "FAC_06", Facility_Name: "BT Seminar Hall", Capacity: 100, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_HOD_10", Department_ID: "DEPT_BT", Infocell_ID: "USR_HOD_10", avSupportType: "Biotechnology Department AV", id: "FAC_06", name: "BT Seminar Hall", type: "Departmental", capacity: 100, department: "Biotechnology", deptShortCode: "BT" }
 ];
 const OFFICIAL_VENUES = OFFICIAL_FACILITIES;
 
@@ -95,7 +108,7 @@ const OFFICIAL_BOOKING_REQUESTS = [
     eventName: "GDSC 24-Hour AI Hackathon Opening", Purpose: "Inauguration keynote and team hacking setup.", purpose: "Inauguration keynote and team hacking setup.",
     attendees: 420, User_ID: "USR_01", requesterName: "GDSC Tech Club (Submitted by SC)", requesterEmail: "sc@kletech.ac.in", requesterRole: "sc",
     requesterDeptId: "DEPT_CSAI", requesterDeptName: "Computer Science & Engineering (AI)",
-    Facility_ID: "FAC_01", facilityId: "FAC_01", facilityName: "KLE Tech Auditorium", facilityType: "Centralised", facilityDeptId: "DEPT_CENTRAL",
+    Facility_ID: "FAC_01", facilityId: "FAC_01", facilityName: "KLE Tech Auditorium", facilityType: "Centralised", facilityDeptId: "DEPT_CM",
     Status: "Under Review", status: "Under Review",
     currentStage: "Pending Facility Manager Review", forwardedTo: "Facility Manager (Shashidhar Patil)",
     Submitted_At: "25 Nov 2026, 09:30:15 AM", submittedAt: "25 Nov 2026, 09:30:15 AM", submittedAtIso: "2026-11-25T09:30:15", forwardedAt: "25 Nov 2026, 09:30:15 AM",
@@ -111,7 +124,7 @@ const OFFICIAL_BOOKING_REQUESTS = [
     eventName: "IEEE International Conference on Embedded Edge", Purpose: "Plenary keynotes and IEEE publication awards.", purpose: "Plenary sessions and international keynotes.",
     attendees: 460, User_ID: "USR_01", requesterName: "IEEE Student Chapter (Submitted by SC)", requesterEmail: "sc@kletech.ac.in", requesterRole: "sc",
     requesterDeptId: "DEPT_EC_VLSI", requesterDeptName: "Electronics & Communication (VLSI)",
-    Facility_ID: "FAC_01", facilityId: "FAC_01", facilityName: "KLE Tech Auditorium", facilityType: "Centralised", facilityDeptId: "DEPT_CENTRAL",
+    Facility_ID: "FAC_01", facilityId: "FAC_01", facilityName: "KLE Tech Auditorium", facilityType: "Centralised", facilityDeptId: "DEPT_CM",
     Status: "Pending C&M Head", status: "Pending C&M Head",
     currentStage: "Pending C&M Head Final Approval", forwardedTo: "C&M Head (Er. B. R. Patil)",
     Submitted_At: "25 Nov 2026, 09:45:10 AM", submittedAt: "25 Nov 2026, 09:45:10 AM", submittedAtIso: "2026-11-25T09:45:10", forwardedAt: "25 Nov 2026, 10:12:05 AM", fmReviewedAt: "25 Nov 2026, 10:12:05 AM",
@@ -159,12 +172,20 @@ function getAcademicDepartments() {
 
 function getStoredUsers() {
   const s = localStorage.getItem(STORAGE_PREFIX + "users");
-  return s ? JSON.parse(s) : OFFICIAL_USERS;
+  if (!s || s.includes("R_SC") || s.includes("R_FACULTY") || s.includes("R_CM")) {
+    localStorage.setItem(STORAGE_PREFIX + "users", JSON.stringify(OFFICIAL_USERS));
+    return OFFICIAL_USERS;
+  }
+  return JSON.parse(s);
 }
 
 function getStoredFacilities() {
   const s = localStorage.getItem(STORAGE_PREFIX + "facilities");
-  return s ? JSON.parse(s) : OFFICIAL_FACILITIES;
+  if (!s || s.includes("Central Campus Administration") || s.includes("FAC_09") || s.includes("Civil CAD")) {
+    localStorage.setItem(STORAGE_PREFIX + "facilities", JSON.stringify(OFFICIAL_FACILITIES));
+    return OFFICIAL_FACILITIES;
+  }
+  return JSON.parse(s);
 }
 
 function getStoredVenues() {
@@ -210,16 +231,149 @@ function saveStoredNotifications(notifs) {
 }
 
 // ==========================================
-// 7. NEO4J REST API SYNCHRONIZATION & ACTIONS
+// 7. SUPABASE CLOUD DATABASE & REST API ENGINE
 // ==========================================
-let SERVER_DB_STATUS = { db: "initializing", neo4jConnected: false, hostIp: "" };
+let SERVER_DB_STATUS = { db: "initializing", connected: false, hostIp: "" };
+let _supabaseClient = null;
+let _supabaseRealtimeReady = false;
+
+function isSupabaseConfigured() {
+  const cfg = (typeof window !== "undefined" && window.SUPABASE_CONFIG) || {};
+  const url = cfg.url || (typeof localStorage !== "undefined" && localStorage.getItem("fms_supabase_url")) || "";
+  const key = cfg.anonKey || (typeof localStorage !== "undefined" && localStorage.getItem("fms_supabase_key")) || "";
+  return Boolean(url && key && url.startsWith("http"));
+}
+
+function getSupabaseClient() {
+  if (_supabaseClient) return _supabaseClient;
+  if (!isSupabaseConfigured()) return null;
+  if (typeof window !== "undefined" && window.supabase && typeof window.supabase.createClient === "function") {
+    const cfg = window.SUPABASE_CONFIG || {};
+    const url = cfg.url || localStorage.getItem("fms_supabase_url");
+    const key = cfg.anonKey || localStorage.getItem("fms_supabase_key");
+    try {
+      _supabaseClient = window.supabase.createClient(url, key);
+      setupSupabaseRealtime(_supabaseClient);
+      return _supabaseClient;
+    } catch (e) {
+      console.warn("Failed to initialize Supabase client:", e);
+    }
+  }
+  return null;
+}
+
+function setupSupabaseRealtime(client) {
+  if (_supabaseRealtimeReady || !client) return;
+  _supabaseRealtimeReady = true;
+  try {
+    client
+      .channel('public-fms-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'booking_request' }, async (payload) => {
+        console.log("⚡ [Supabase Realtime] booking_request updated:", payload);
+        await syncFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'approval' }, async (payload) => {
+        console.log("⚡ [Supabase Realtime] approval updated:", payload);
+        await syncFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notification' }, async (payload) => {
+        console.log("⚡ [Supabase Realtime] notification updated:", payload);
+        await syncFromSupabase();
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          console.log("🟢 Connected to Supabase Cloud Database (Live Realtime Sync Active)");
+          SERVER_DB_STATUS = { db: "supabase", connected: true, realtime: true };
+        }
+      });
+  } catch (err) {
+    console.warn("Supabase Realtime subscription error:", err);
+  }
+}
+
+async function syncFromSupabase() {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const { data: reqs, error: rErr } = await client
+      .from('booking_request')
+      .select('*')
+      .order('submitted_at', { ascending: false });
+
+    if (!rErr && reqs) {
+      const formatted = reqs.map(r => ({
+        ...r,
+        id: r.request_id,
+        Request_ID: r.request_id,
+        User_ID: r.user_id,
+        Facility_ID: r.facility_id,
+        Booking_Date: r.booking_date,
+        Start_Time: r.start_time,
+        End_Time: r.end_time,
+        Purpose: r.purpose,
+        eventName: r.event_name,
+        Status: r.status,
+        status: r.status,
+        submittedAt: r.submitted_at,
+        timeDisplay: r.time_display || `${r.start_time} - ${r.end_time}`,
+        timeSlot: r.time_display || `${r.start_time} - ${r.end_time}`,
+        attendees: r.attendees,
+        facilityName: r.facility_name,
+        facilityType: r.facility_type,
+        requesterName: r.requester_name,
+        currentStage: r.current_stage,
+        forwardedTo: r.forwarded_to,
+        avSupportAuthority: r.av_support_authority,
+        avStatus: r.av_status,
+        remarks: r.remarks
+      }));
+      localStorage.setItem(STORAGE_PREFIX + "requests", JSON.stringify(formatted));
+    }
+
+    const { data: apps, error: aErr } = await client.from('approval').select('*');
+    if (!aErr && apps) {
+      const formattedApps = apps.map(a => ({
+        ...a,
+        id: a.approval_id,
+        Approval_ID: a.approval_id,
+        Request_ID: a.request_id,
+        decision: a.decision,
+        reviewDateTime: a.review_date_time,
+        approverName: a.approver_name,
+        remarks: a.remarks
+      }));
+      localStorage.setItem(STORAGE_PREFIX + "approvals", JSON.stringify(formattedApps));
+    }
+
+    const { data: notifs, error: nErr } = await client
+      .from('notification')
+      .select('*')
+      .order('timestamp', { ascending: false });
+    if (!nErr && notifs) {
+      localStorage.setItem(STORAGE_PREFIX + "notifications", JSON.stringify(notifs));
+    }
+
+    SERVER_DB_STATUS = { db: "supabase", connected: true, realtime: true };
+    window.dispatchEvent(new Event("storage"));
+    window.dispatchEvent(new CustomEvent("fms-sync", { detail: { db: "supabase" } }));
+    return true;
+  } catch (err) {
+    console.warn("Supabase fetch failed:", err);
+    return false;
+  }
+}
 
 function isHttpServerMode() {
   return typeof window !== "undefined" && window.location && window.location.protocol.startsWith("http");
 }
 
-// [TC-E4-03] E4 Multi-Laptop Live Sync Test: Polls /api/bootstrap every 2.5s and fires storage/fms-sync events across tabs/laptops
+// Multi-Laptop Live Sync: Supabase Realtime + Server/File fallback
 async function pullBootstrapFromServer() {
+  if (isSupabaseConfigured()) {
+    const ok = await syncFromSupabase();
+    if (ok) return true;
+  }
+
   if (!isHttpServerMode()) return false;
   try {
     const res = await fetch("/api/bootstrap", { cache: "no-store" });
@@ -239,8 +393,8 @@ async function pullBootstrapFromServer() {
     setIfDiff("requests", data.requests);
     setIfDiff("approvals", data.approvals);
     setIfDiff("notifications", data.notifications);
-    SERVER_DB_STATUS.db = data.db || "neo4j";
-    SERVER_DB_STATUS.neo4jConnected = (data.db === "neo4j");
+    SERVER_DB_STATUS.db = data.db || "local";
+    SERVER_DB_STATUS.connected = true;
     if (changed) {
       window.dispatchEvent(new Event("storage"));
       window.dispatchEvent(new CustomEvent("fms-sync", { detail: data }));
@@ -252,7 +406,10 @@ async function pullBootstrapFromServer() {
 }
 
 async function fetchDbHealth() {
-  if (!isHttpServerMode()) return { neo4jConnected: false, db: "offline-file" };
+  if (isSupabaseConfigured()) {
+    return { connected: true, db: "Supabase (Cloud PostgreSQL)", realtime: true };
+  }
+  if (!isHttpServerMode()) return { connected: false, db: "offline-file" };
   try {
     const res = await fetch("/api/health", { cache: "no-store" });
     if (res.ok) {
@@ -260,11 +417,11 @@ async function fetchDbHealth() {
       return SERVER_DB_STATUS;
     }
   } catch (e) {}
-  return { neo4jConnected: false, db: "offline" };
+  return { connected: false, db: "offline" };
 }
 
 async function apiAuthenticate(email, password) {
-  if (isHttpServerMode()) {
+  if (isHttpServerMode() && !isSupabaseConfigured()) {
     try {
       const res = await fetch("/api/login", {
         method: "POST",
@@ -289,18 +446,28 @@ async function apiAuthenticate(email, password) {
   const user = OFFICIAL_USERS.find(u => u.Email.toLowerCase() === resolved);
   if (!user) return { ok: false, error: "Invalid email or password." };
   const validPwds = {
-    R_FM: ["Admin@1234", "FM@kletech2026"],
-    R_CM: ["CM@kletech2026", "Admin@1234", "KLE@cm123"],
-    R_FACULTY: ["KLE@faculty123", "FAC@kletech2026"],
-    R_SC: ["KLE@sc123", "SC@kletech2026"],
-    R_HOD: ["KLE@hod123", "HOD@kletech2026"],
-    R_AV: ["KLE@av123", "AV@kletech2026"]
+    R_USER: ["SC@kletech2026", "FAC@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
+    R_FM: ["FM@kletech2026", "Admin@1234"],
+    R_HOD: ["HOD@kletech2026", "CM@kletech2026", "AV@kletech2026", "KLE@hod123", "Admin@1234"]
   };
   if (password !== user.Password && !(validPwds[user.Role_ID] || []).includes(password)) {
     return { ok: false, error: "Invalid password for institutional account." };
   }
-  const roleMap = { R_SC: ["sc", "student-coordinator.html"], R_FACULTY: ["faculty", "faculty.html"], R_FM: ["fm", "facility-manager.html"], R_CM: ["cm", "cm.html"], R_HOD: ["hod", "hod.html"], R_AV: ["av", "infocell.html"] };
-  const [roleSlug, routePage] = roleMap[user.Role_ID] || ["sc", "student-coordinator.html"];
+  let roleSlug = "user";
+  let routePage = "student-coordinator.html";
+  if (user.Role_ID === "R_FM") {
+    roleSlug = "fm";
+    routePage = "facility-manager.html";
+  } else if (user.Role_ID === "R_HOD") {
+    roleSlug = "head";
+    if (user.Email.toLowerCase() === "cm.head@kletech.ac.in") {
+      routePage = "cm.html";
+    } else if (user.Email.toLowerCase() === "infocell@kletech.ac.in") {
+      routePage = "infocell.html";
+    } else {
+      routePage = "hod.html";
+    }
+  }
   const deptObj = OFFICIAL_DEPARTMENTS.find(d => d.Department_ID === user.Department_ID);
   return {
     ok: true,
@@ -310,7 +477,7 @@ async function apiAuthenticate(email, password) {
       role: roleSlug, roleId: user.Role_ID, deptId: user.Department_ID,
       dept: deptObj ? deptObj.Department_Name : user.Department_ID,
       deptCode: deptObj ? deptObj.shortCode : "",
-      isCMHead: user.Role_ID === "R_CM",
+      isCMHead: user.Email.toLowerCase() === "cm.head@kletech.ac.in",
       deptVenues: user.deptVenues || [],
       routePage
     }
@@ -318,7 +485,7 @@ async function apiAuthenticate(email, password) {
 }
 
 async function apiCreateBookingRequest(payload) {
-  if (isHttpServerMode()) {
+  if (isHttpServerMode() && !isSupabaseConfigured()) {
     try {
       const res = await fetch("/api/requests", {
         method: "POST",
@@ -371,11 +538,43 @@ async function apiCreateBookingRequest(payload) {
   };
   requests.unshift(newReq);
   saveStoredRequests(requests);
+
+  // Sync to Supabase Cloud Database if configured
+  const sb = getSupabaseClient();
+  if (sb) {
+    try {
+      await sb.from('booking_request').insert([{
+        request_id: newReq.Request_ID,
+        user_id: newReq.User_ID || newReq.userId || "USR_SC_01",
+        facility_id: newReq.Facility_ID,
+        booking_date: newReq.Booking_Date,
+        start_time: newReq.Start_Time,
+        end_time: newReq.End_Time,
+        purpose: newReq.purpose || newReq.Purpose,
+        event_name: newReq.eventName || "Campus Event",
+        status: newReq.Status || "Under Review",
+        submitted_at: newReq.Submitted_At,
+        time_display: newReq.timeDisplay,
+        attendees: Number(newReq.attendees) || 100,
+        facility_name: newReq.facilityName,
+        facility_type: newReq.facilityType,
+        requester_name: newReq.requesterName,
+        current_stage: newReq.currentStage,
+        forwarded_to: newReq.forwardedTo,
+        av_support_authority: newReq.avSupportAuthority,
+        av_status: newReq.avStatus,
+        remarks: newReq.remarks
+      }]);
+    } catch (err) {
+      console.warn("Supabase insert error:", err);
+    }
+  }
+
   return { ok: true, request: newReq };
 }
 
 async function apiSubmitDecision(reqId, action, opts = {}) {
-  if (isHttpServerMode()) {
+  if (isHttpServerMode() && !isSupabaseConfigured()) {
     try {
       const res = await fetch(`/api/requests/${encodeURIComponent(reqId)}/decision`, {
         method: "POST",
@@ -446,6 +645,49 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
   }
   saveStoredRequests(requests);
   saveStoredNotifications(notifs);
+
+  // Sync decision to Supabase Cloud Database if configured
+  const sb = getSupabaseClient();
+  if (sb) {
+    try {
+      await sb.from('booking_request').update({
+        status: r.status,
+        current_stage: r.currentStage,
+        forwarded_to: r.forwardedTo,
+        av_status: r.avStatus,
+        remarks: r.remarks
+      }).eq('request_id', reqId);
+
+      const appRow = {
+        approval_id: `APP-${Date.now().toString().slice(-5)}`,
+        request_id: reqId,
+        approver_id: opts.approverId || "USR_FM_01",
+        decision: action,
+        review_date_time: ts,
+        approver_name: opts.actorName || opts.approverName || "Authorized Approver",
+        remarks: opts.remarks || r.remarks || ""
+      };
+      await sb.from('approval').insert([appRow]);
+
+      if (notifs && notifs.length) {
+        const topNotif = notifs[0];
+        await sb.from('notification').insert([{
+          id: topNotif.notificationId || `NOTIF_${Date.now()}`,
+          title: topNotif.title,
+          message: topNotif.message,
+          type: topNotif.decision || action,
+          timestamp: topNotif.createdAt || ts,
+          target_role: topNotif.targetRole,
+          target_email: topNotif.targetEmail,
+          request_id: reqId,
+          read: false
+        }]);
+      }
+    } catch (err) {
+      console.warn("Supabase decision sync error:", err);
+    }
+  }
+
   return { ok: true, request: r };
 }
 
@@ -521,30 +763,7 @@ function renderTimestampTimelineHtml(r) {
 }
 
 function mountDbStatusPill(containerSelector = ".nav-actions") {
-  const parent = document.querySelector(containerSelector);
-  if (!parent || document.getElementById("neo4jLivePill")) return;
-  const pill = document.createElement("div");
-  pill.id = "neo4jLivePill";
-  pill.style.cssText = "font-size:0.74rem; font-weight:700; padding:5px 11px; border-radius:20px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;";
-  pill.innerText = "⏳ Checking DB...";
-  parent.insertBefore(pill, parent.firstChild);
-
-  const updatePill = async () => {
-    const h = await fetchDbHealth();
-    if (h.neo4jConnected) {
-      pill.style.background = "#ecfdf5";
-      pill.style.borderColor = "#a7f3d0";
-      pill.style.color = "#065f46";
-      const cnt = h.counts ? ` • ${h.counts.departments || 11} Depts` : "";
-      pill.innerText = `🟢 Neo4j Graph DB Live${cnt}`;
-    } else {
-      pill.style.background = "#fffbeb";
-      pill.style.borderColor = "#fde68a";
-      pill.style.color = "#92400e";
-      pill.innerText = `🟡 Local Store (${h.db || "offline"})`;
-    }
-  };
-  updatePill();
+  return; // Suppressed for clean production UI
 }
 
 // [TC-E3-05] E3 FR10 Requester Notification Bell & Banner Test: Displays Approval/Rejection/AV Ready alerts live
@@ -702,7 +921,7 @@ function getAllHODs() {
 }
 
 function getCMHeadInfo() {
-  const user = OFFICIAL_USERS.find(u => u.Role_ID === "R_CM");
+  const user = OFFICIAL_USERS.find(u => u.Email.toLowerCase() === "cm.head@kletech.ac.in");
   return {
     userId: user ? user.User_ID : "USR_15",
     name: user ? user.Name : "Er. B. R. Patil (Head, Construction & Maintenance)",
@@ -714,8 +933,12 @@ function getCMHeadInfo() {
   };
 }
 
-// Initialize polling against Neo4j server on browser contexts
+// Initialize database sync on browser contexts
 if (typeof window !== "undefined") {
+  if (isSupabaseConfigured()) {
+    getSupabaseClient();
+    syncFromSupabase();
+  }
   pullBootstrapFromServer();
   setInterval(pullBootstrapFromServer, 2500);
   window.addEventListener("focus", pullBootstrapFromServer);

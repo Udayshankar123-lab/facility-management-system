@@ -423,7 +423,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
-          🏛️ Campus Facilities Catalog (8 Venues)
+          🏛️ Campus Facilities Catalog (7 Venues)
         </button>
         <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
           📋 My Academic Requisitions (<span id="tabHistoryCount">0</span>)
@@ -447,10 +447,10 @@
           <div>
             <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              4 Centralised Auditoriums &amp; Halls + 4 Departmental Venues. Verified seating capacities and AV technical specifications.
+              4 Centralised Auditoriums &amp; Halls + 3 Departmental Venues. Verified seating capacities and AV technical specifications.
             </p>
           </div>
-          <span class="panel-badge">8 Official Venues</span>
+          <span class="panel-badge">7 Official Venues</span>
         </div>
 
         <div class="catalog-grid" id="catalogVenuesGrid">
@@ -693,6 +693,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="shared-store.js"></script>
   <script>
     let activeTab = 'catalog';
@@ -789,14 +791,8 @@
                 <span style="font-weight:800; font-size:1.05rem; color:#8B1528;">${v.capacity || v.Capacity}</span>
               </div>
               <div style="font-size:0.82rem; color:#475569; margin-bottom:14px; line-height:1.5;">
-                <strong>Department Jurisdiction:</strong> ${v.department || 'Central Campus'}<br>
+                <strong>Department Jurisdiction:</strong> ${v.department || 'Construction & Maintenance'}<br>
                 <strong>Approval Hierarchy:</strong> ${isCent ? 'Facility Manager &rarr; C&amp;M Head' : 'Department HOD Direct'}
-              </div>
-              <div class="catalog-amenities">
-                <span class="amenity-tag">Audio-Visual Stage</span>
-                <span class="amenity-tag">Acoustics</span>
-                <span class="amenity-tag">LAN / Wi-Fi</span>
-                <span class="amenity-tag">Air Conditioned</span>
               </div>
             </div>
             <button class="btn-catalog-book" onclick="selectVenueFromCatalog('${v.id || v.Facility_ID}')">
@@ -818,7 +814,7 @@
       const myReqs = requests.filter(r =>
         r.isFaculty || r.requesterRole === 'faculty' ||
         (facultyUser && r.User_ID === facultyUser.userId) ||
-        ['USR_20', 'USR_21', 'USR_22', 'USR_23', 'USR_24'].includes(r.User_ID) ||
+        ['USR_FAC_01', 'USR_FAC_02', 'USR_FAC_03', 'USR_FAC_04', 'USR_FAC_05', 'USR_20', 'USR_21', 'USR_22', 'USR_23', 'USR_24'].includes(r.User_ID) ||
         (r.requesterName || '').includes('Faculty')
       );
       
@@ -1085,7 +1081,7 @@
       }
 
       const res = await apiCreateBookingRequest({
-        userId: facultyUser.userId || "USR_20",
+        userId: facultyUser.userId || "USR_FAC_01",
         requesterName: facultyUser.name || "Prof. Anitha Naragund",
         requesterEmail: facultyUser.email || "faculty@kletech.ac.in",
         requesterRole: "faculty",
