@@ -121,6 +121,7 @@ INSERT INTO DEPARTMENT (Department_ID, Department_Name) VALUES
 ('DEPT_SMSR',    'School of Management Studies & Research (SMSR)'),
 ('DEPT_CM',      'C&M Cell'),
 ('DEPT_ITCELL',  'InfoCell & Audio-Visual Support (KLE Tech Auditorium)'),
+('DEPT_PLACEMENT','Placement Cell'),
 ('DEPT_OTHER',   'Other');
 
 -- 3. Insert Users (11 Student Coordinators + 11 HODs + Admin Units + Faculty)
@@ -155,6 +156,7 @@ INSERT INTO `USER` (User_ID, Name, Email, Password, Department_ID, Role_ID) VALU
 ('USR_FM_01',  'Shashidhar Patil (Facility Manager)', 'facility.manager@kletech.ac.in', 'FM@kletech2026', 'DEPT_CM', 'R_FM'),
 ('USR_CM_01',  'Er. B. R. Patil (C&M Head)',          'cm.head@kletech.ac.in',          'CM@kletech2026', 'DEPT_CM',      'R_CM'),
 ('USR_AV_01',  'Prof. Raghavendra Rao (InfoCell)',    'infocell@kletech.ac.in',         'AV@kletech2026', 'DEPT_ITCELL',  'R_AV'),
+('USR_PLACEMENT_01', 'Prof. C. D. Kerure (Placement Officer)', 'placement@kletech.ac.in', 'PLACE@kletech2026', 'DEPT_PLACEMENT', 'R_SC'),
 
 -- Authorized Faculty & Staff
 ('USR_FAC_01', 'Prof. Anitha Naragund (Faculty CSE)',  'faculty@kletech.ac.in',          'FAC@kletech2026', 'DEPT_CSE',     'R_FACULTY'),

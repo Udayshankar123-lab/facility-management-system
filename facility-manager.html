@@ -394,12 +394,24 @@
           const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
           const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
           const avRoute = isAud ? '🎧 InfoCell AV (FR9)' : `🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)`;
-          const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.71rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
+          const isPlacement = Boolean(r.isPlacementPriority || r.overriddenRequestId || (r.requesterDeptId === 'DEPT_PLACEMENT'));
+          const confId = r.overriddenRequestId;
+          const priorityBadge = isPlacement
+            ? `<span class="badge" style="background:#7c3aed; color:#fff; font-size:0.68rem; padding:2px 6px; border-radius:4px; font-weight:800; margin-left:4px;">⚡ Placement Priority</span>`
+            : '';
+          const deptTag = r.requesterDeptName ? `<span style="background:${isPlacement ? '#f3e8ff; color:#6b21a8' : '#f1f5f9; color:#334155'}; padding:2px 6px; border-radius:6px; font-size:0.71rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
+          const conflictBadge = (isPlacement && confId)
+            ? `<span class="badge" style="background:#fef2f2; color:#b91c1c; border:1px solid #f87171; font-weight:800; font-size:0.75rem; padding:4px 8px; border-radius:6px; display:inline-block;">⚠️ Overlaps: ${confId}</span><div style="font-size:0.72rem; color:#7e22ce; font-weight:700; margin-top:3px;">⚡ Placement Override</div>`
+            : `<span class="conflict-free-badge">✓ Conflict-Free</span>`;
+          const actionBtn = (isPlacement && confId)
+            ? `<button class="btn-forward" style="background:linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); border-color:#6d28d9;" onclick="handleApprove('${r.id}')">⚡ Sanction &amp; Cancel ${confId} ➔</button>`
+            : `<button class="btn-forward" onclick="handleApprove('${r.id}')">Approve &amp; Forward ➔</button>`;
+
           return `
-            <tr>
+            <tr style="${isPlacement && confId ? 'background:#faf5ff;' : ''}">
               <td><b style="color:var(--kle-crimson,#a80f0a);">${r.id}</b></td>
               <td>
-                <strong>${r.eventName}</strong>
+                <strong>${r.eventName}</strong> ${priorityBadge}
                 <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
                   By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
                 </div>
@@ -414,10 +426,10 @@
                 <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
-              <td><span class="conflict-free-badge">✓ Conflict-Free</span></td>
+              <td>${conflictBadge}</td>
               <td>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="btn-forward" onclick="handleApprove('${r.id}')">Approve &amp; Forward ➔</button>
+                  ${actionBtn}
                   <button class="btn-sm btn-reject" onclick="handleReject('${r.id}')">✕ Reject</button>
                   <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
                 </div>
@@ -478,6 +490,29 @@
     async function handleApprove(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
+
+      const isOverride = Boolean(r.isPlacementPriority || r.overriddenRequestId);
+      const confId = r.overriddenRequestId;
+
+      if (isOverride && confId) {
+        const confReq = requests.find(x => x.id === confId);
+        const confDesc = confReq ? `"${confReq.eventName}" (${confReq.id})` : `booking ${confId}`;
+        const confirmMsg = `⚡ High-Priority Placement Requisition Approval!\n\nApproving request ${id} ("${r.eventName}") will automatically CANCEL the current overlapping booking:\n👉 ${confDesc}\n\nThe previous requester will receive an immediate cancellation notification.\n\nProceed with Placement Drive Override & Sanction?`;
+        if (confirm(confirmMsg)) {
+          const res = await apiSubmitDecision(id, "fm_approve", {
+            actorName: fmUser ? fmUser.name : "Shashidhar Patil (Facility Manager)",
+            actorUserId: (fmUser && fmUser.userId) || "USR_FM_01",
+            cancelConflictingId: confId
+          });
+          if (!res.ok) {
+            alert(`⚠️ Error: ${res.error}`);
+            return;
+          }
+          alert(`✅ Placement Cell request ${id} approved & forwarded to C&M Head!\n\nConflicting booking ${confId} has been cancelled and a cancellation notification was dispatched to the requester.`);
+          renderPage();
+        }
+        return;
+      }
 
       if (confirm(`Approve request ${id} (Submitted: ${r.submittedAt || '—'}) and forward to C&M Head for final sanction?\n\n"${r.eventName}"\nFacility: ${r.facilityName}\nDate: ${r.date}`)) {
         const res = await apiSubmitDecision(id, "fm_approve", {

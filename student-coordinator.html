@@ -401,6 +401,10 @@
         <div class="request-grid-layout" style="display:grid; grid-template-columns: 1fr 1.35fr; gap:24px; padding:10px 0;">
           <!-- LEFT COLUMN: INPUT PARAMETERS -->
           <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:16px; padding:24px;">
+            <div id="placementDeptNotice" style="display:none; background:#fdf4ff; border:1.5px solid #c084fc; border-radius:10px; padding:12px 16px; margin-bottom:16px; color:#581c87; font-size:0.86rem; font-weight:700;">
+              ⚡ <strong>Placement Cell High-Priority Mode Active:</strong> You are granted institutional priority. If a desired facility is currently reserved by another department, you can proceed with a Priority Overbooking requisition. The Facility Manager will reallocate the venue for your placement drive.
+            </div>
+
             <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-top:0; margin-bottom:16px;">
               1. Event Timing &amp; Capacity Requirements
             </h4>
@@ -475,12 +479,13 @@
 
             <!-- SUBMIT BUTTON SECTION -->
             <div id="submissionContainer" style="margin-top:20px; padding:18px 22px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; box-shadow:var(--shadow-md); display:none;">
+              <div id="placementOverrideNotice" style="display:none; background:#fdf4ff; border:1.5px solid #c084fc; border-radius:10px; padding:12px 16px; margin-bottom:14px; font-size:0.86rem; color:#581c87; font-weight:700;"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div>
                   <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Selected Facility:</div>
                   <div id="selectedFacilityLabel" style="font-size:1.05rem; font-weight:800; color:var(--text-main);">-</div>
                 </div>
-                <button type="button" class="btn-submit-booking" onclick="handleSubmitBooking()">
+                <button type="button" id="btnSubmitBooking" class="btn-submit-booking" onclick="handleSubmitBooking()">
                   ✓ Submit Booking Request for Review
                 </button>
               </div>
@@ -524,7 +529,9 @@
 
       let roleLabel = 'Student Coordinator';
       const nameOrEmail = ((scUser.name || '') + ' ' + (scUser.email || '')).toLowerCase();
-      if (nameOrEmail.includes('faculty') || nameOrEmail.includes('staff')) {
+      if (nameOrEmail.includes('placement') || scUser.deptId === 'DEPT_PLACEMENT') {
+        roleLabel = 'Placement Officer';
+      } else if (nameOrEmail.includes('faculty') || nameOrEmail.includes('staff')) {
         roleLabel = 'Faculty';
       } else if (nameOrEmail.includes('sc') || nameOrEmail.includes('student')) {
         roleLabel = 'Student Coordinator';
@@ -536,12 +543,20 @@
 
       await pullBootstrapFromServer();
 
-      // Populate all 11 academic departments + Other
+      // Populate academic departments + Placement Cell + Other
       const deptSel = document.getElementById('formRequesterDept');
       const acDepts = getAcademicDepartments().filter(d => d.Department_ID !== 'DEPT_OTHER');
+      const userDept = scUser.deptId || (nameOrEmail.includes('placement') ? 'DEPT_PLACEMENT' : 'DEPT_CSE');
       deptSel.innerHTML = acDepts.map(d =>
-        `<option value="${d.Department_ID}" ${d.Department_ID === (scUser.deptId || 'DEPT_CSE') ? 'selected' : ''}>${d.Department_Name} (${d.shortCode})</option>`
+        `<option value="${d.Department_ID}" ${d.Department_ID === userDept ? 'selected' : ''}>${d.Department_Name} (${d.shortCode})</option>`
       ).join('') + `<option value="DEPT_OTHER">Other</option>`;
+
+      if (userDept === 'DEPT_PLACEMENT') {
+        const orgInp = document.getElementById('formRequesterOrg');
+        if (orgInp) orgInp.value = 'Training & Placement Cell';
+        const evInp = document.getElementById('formEventName');
+        if (evInp) evInp.value = 'Campus Placement Recruitment Drive 2026';
+      }
       handleDeptChange();
 
       // Default event date cleanly 3 days ahead
@@ -586,14 +601,21 @@
       const deptSel = document.getElementById('formRequesterDept');
       const otherWrap = document.getElementById('otherGroupWrap');
       const otherInput = document.getElementById('formOtherGroupName');
-      if (deptSel && otherWrap) {
-        if (deptSel.value === 'DEPT_OTHER') {
-          otherWrap.style.display = 'block';
-          if (otherInput) otherInput.focus();
-        } else {
-          otherWrap.style.display = 'none';
+      const placeNotice = document.getElementById('placementDeptNotice');
+      if (deptSel) {
+        if (otherWrap) {
+          if (deptSel.value === 'DEPT_OTHER') {
+            otherWrap.style.display = 'block';
+            if (otherInput) otherInput.focus();
+          } else {
+            otherWrap.style.display = 'none';
+          }
+        }
+        if (placeNotice) {
+          placeNotice.style.display = (deptSel.value === 'DEPT_PLACEMENT') ? 'block' : 'none';
         }
       }
+      evaluateFacilityAvailability();
     }
 
     // ================= TAB SWITCHER =================
@@ -687,14 +709,20 @@
           ? `<span style="font-size:0.72rem; color:#7c3aed; font-weight:700;">🎧 InfoCell AV (FR9)</span>`
           : `<span style="font-size:0.72rem; color:#0369a1; font-weight:700;">🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)</span>`;
         const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.72rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
+        const isPriority = r.isPlacementPriority || r.overriddenRequestId || (r.requesterDeptId === 'DEPT_PLACEMENT');
+        const isCancelledForPlacement = r.status === 'Rejected' && ((r.remarks || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('placement'));
 
         return `
-        <tr>
-          <td><b style="color:var(--kle-crimson);">${r.id}</b></td>
+        <tr style="${isPriority ? 'background:#faf5ff;' : ''}">
+          <td>
+            <b style="color:var(--kle-crimson);">${r.id}</b>
+            ${isPriority ? `<br/><span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block;">⚡ Placement Priority</span>` : ''}
+          </td>
           <td>
             <strong>${r.eventName}</strong>
             <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">By: ${r.requesterName}</div>
             <div style="margin-top:3px;">${deptTag}</div>
+            ${r.overriddenRequestId ? `<div style="font-size:0.72rem; color:#7e22ce; font-weight:700; margin-top:2px;">⚡ Overrides: ${r.overriddenRequestId}</div>` : ''}
           </td>
           <td>
             <strong>${r.facilityName}</strong>
@@ -707,7 +735,10 @@
           </td>
           <td>${renderTimestampTimelineHtml(r)}</td>
           <td style="font-size:0.8rem; color:#475569; font-weight:600;">${r.currentStage}</td>
-          <td><span class="badge ${getStatusBadge(r.status)}">${r.status}</span></td>
+          <td>
+            <span class="badge ${getStatusBadge(r.status)}">${r.status}</span>
+            ${isCancelledForPlacement ? `<div style="font-size:0.7rem; color:#be123c; font-weight:700; margin-top:2px;">Reallocated for Placement</div>` : ''}
+          </td>
           <td>
             <div class="btn-group">
               <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
@@ -821,7 +852,9 @@
 
           busyVenues.push({
             venue: v,
+            clashId: conflictingBooking.Request_ID || conflictingBooking.requestId || conflictingBooking.id,
             clashEvent: conflictingBooking.Purpose || conflictingBooking.eventName || 'Scheduled Campus Event',
+            clashRequester: conflictingBooking.Requester_Name || conflictingBooking.requesterName || 'Other Requester',
             clashTime: conflictingBooking.timeDisplay || conflictingBooking.timeSlot || `${conflictStart} - ${conflictEnd}`,
             readyTime: readyTimeDisplay,
             readyDate: date
@@ -830,6 +863,11 @@
           availableVenues.push(v);
         }
       });
+
+      // Check whether current user / organizing department is Placement Cell
+      const deptSel = document.getElementById('formRequesterDept');
+      const isPlacement = (deptSel && deptSel.value === 'DEPT_PLACEMENT') || 
+                          (scUser && (scUser.deptId === 'DEPT_PLACEMENT' || ((scUser.email || '').toLowerCase().includes('placement'))));
 
       // Render HTML results
       let html = '';
@@ -846,9 +884,11 @@
           const isCentral = Boolean(v.Is_Centralized || v.type === 'Centralised' || v.is_centralized);
           const vType = isCentral ? 'Centralised' : (v.type || 'Departmental');
           const vDept = isCentral ? 'C&M Cell' : (v.department || (v.Department_ID === 'DEPT_CM' ? 'C&M Cell' : 'Department'));
-          const isSelected = selectedFacilityForBooking && (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name) === vName;
+          const isSelected = selectedFacilityForBooking && 
+            (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name) === vName &&
+            !selectedFacilityForBooking.isPlacementOverride;
           html += `
-            <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityForBooking('${vName}')">
+            <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityForBooking('${vName}', false)">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                 <div>
                   <h4 style="margin:0; font-size:1.02rem; font-weight:800; color:#0f172a;">${vName}</h4>
@@ -876,32 +916,69 @@
         `;
       }
 
-      // 2. Busy Facilities Section (With exact Ready-to-Use Time)
+      // 2. Busy Facilities Section (With Placement Overbooking if Placement Cell)
       if (busyVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#dc2626; margin-top:16px; margin-bottom:10px;">
           🔴 Busy / Reserved Facilities (${busyVenues.length})
         </div>`;
 
         busyVenues.forEach(item => {
-          html += `
-            <div class="rec-card rec-card-busy">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <div>
-                  <h4 style="margin:0; font-size:1rem; font-weight:800; color:#0f172a;">${item.venue.name}</h4>
-                  <div style="font-size:0.8rem; color:#64748b;">
-                    Capacity: <b>${item.venue.capacity} seats</b> | ${item.venue.department}
+          const vName = item.venue.Facility_Name || item.venue.name;
+          const vCap = (item.venue.Capacity !== undefined) ? item.venue.Capacity : item.venue.capacity;
+          const isCentral = Boolean(item.venue.Is_Centralized || item.venue.type === 'Centralised' || item.venue.is_centralized);
+          const vDept = isCentral ? 'C&M Cell' : (item.venue.department || (item.venue.Department_ID === 'DEPT_CM' ? 'C&M Cell' : 'Department'));
+          const isSelected = selectedFacilityForBooking && 
+            (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name) === vName &&
+            selectedFacilityForBooking.isPlacementOverride;
+
+          if (isPlacement) {
+            html += `
+              <div class="rec-card rec-card-busy ${isSelected ? 'rec-card-selected' : ''}" style="border: 2px solid ${isSelected ? '#9333ea' : '#f43f5e'}; background:${isSelected ? '#faf5ff' : '#fff1f2'};">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+                  <div style="flex:1; min-width:240px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <h4 style="margin:0; font-size:1rem; font-weight:800; color:#0f172a;">${vName}</h4>
+                      <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-weight:800; font-size:0.72rem;">⚡ Overbookable</span>
+                    </div>
+                    <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">
+                      Capacity: <b>${vCap} seats</b> | Dept: <b>${vDept}</b>
+                    </div>
+                    <div style="font-size:0.82rem; color:#be123c; font-weight:700; margin-top:4px;">
+                      ⚠️ Currently Reserved: "${item.clashEvent}" (${item.clashTime})
+                    </div>
+                    <div style="font-size:0.8rem; color:#6b21a8; font-weight:700; margin-top:6px; background:#f5f3ff; border:1px solid #d8b4fe; border-radius:6px; padding:6px 10px;">
+                      ⚡ <strong>Placement Priority Privilege:</strong> You can proceed to overbook this facility. Upon review, the Facility Manager will cancel the conflicting booking and reallocate the venue for the Placement Drive.
+                    </div>
                   </div>
-                  <div style="font-size:0.82rem; color:#991b1b; font-weight:700; margin-top:4px;">
-                    ⚠️ Clash with "${item.clashEvent}" (${item.clashTime})
+                  <div style="text-align:right;">
+                    <button type="button" class="btn-sm" style="background:${isSelected ? '#581c87' : '#7e22ce'}; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; box-shadow:0 2px 6px rgba(126,34,206,0.3);" onclick="selectFacilityForBooking('${vName}', true, '${item.clashId}')">
+                      ${isSelected ? '✓ Overbooking Selected' : '⚡ Request Priority Overbooking'}
+                    </button>
                   </div>
                 </div>
-                <span class="badge badge-rejected">Busy / Conflicted</span>
               </div>
-              <div class="ready-time-box">
-                💡 Ready to Use: Available on <u>${item.readyDate}</u> from <b>${item.readyTime} onwards</b>.
+            `;
+          } else {
+            html += `
+              <div class="rec-card rec-card-busy">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <h4 style="margin:0; font-size:1rem; font-weight:800; color:#0f172a;">${vName}</h4>
+                    <div style="font-size:0.8rem; color:#64748b;">
+                      Capacity: <b>${vCap} seats</b> | Dept: <b>${vDept}</b>
+                    </div>
+                    <div style="font-size:0.82rem; color:#991b1b; font-weight:700; margin-top:4px;">
+                      ⚠️ Clash with "${item.clashEvent}" (${item.clashTime})
+                    </div>
+                  </div>
+                  <span class="badge badge-rejected">Busy / Conflicted</span>
+                </div>
+                <div class="ready-time-box">
+                  💡 Ready to Use: Available on <u>${item.readyDate}</u> from <b>${item.readyTime} onwards</b>.
+                </div>
               </div>
-            </div>
-          `;
+            `;
+          }
         });
       }
 
@@ -912,13 +989,15 @@
         </div>`;
 
         ineligibleVenues.forEach(item => {
+          const vCap = (item.venue.Capacity !== undefined) ? item.venue.Capacity : item.venue.capacity;
+          const vName = item.venue.Facility_Name || item.venue.name;
           html += `
             <div class="rec-card rec-card-ineligible">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div>
-                  <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:#475569;">${item.venue.name}</h4>
+                  <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:#475569;">${vName}</h4>
                   <div style="font-size:0.78rem; color:#64748b;">
-                    Max Seating: <b>${item.venue.capacity} seats</b> (Requires ${attendees})
+                    Max Seating: <b>${vCap} seats</b> (Requires ${attendees})
                   </div>
                 </div>
                 <span class="badge badge-dept" style="background:#f1f5f9; color:#64748b;">Capacity Too Small</span>
@@ -932,27 +1011,76 @@
 
       // Auto-select preferred venue if provided
       if (preferredVenueName) {
-        const match = availableVenues.find(v => (v.Facility_Name || v.name) === preferredVenueName);
-        if (match) {
-          selectFacilityForBooking(match.Facility_Name || match.name);
+        const matchAvail = availableVenues.find(v => (v.Facility_Name || v.name) === preferredVenueName);
+        if (matchAvail) {
+          selectFacilityForBooking(matchAvail.Facility_Name || matchAvail.name, false);
+        } else if (isPlacement) {
+          const matchBusy = busyVenues.find(b => (b.venue.Facility_Name || b.venue.name) === preferredVenueName);
+          if (matchBusy) {
+            selectFacilityForBooking(matchBusy.venue.Facility_Name || matchBusy.venue.name, true, matchBusy.clashId);
+          }
         }
       }
 
       // Update submit container visibility
-      if (selectedFacilityForBooking && availableVenues.some(v => (v.Facility_Name || v.name) === (selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name))) {
-        submitBox.style.display = 'block';
+      const overrideNotice = document.getElementById('placementOverrideNotice');
+      const submitBtn = document.getElementById('btnSubmitBooking');
+
+      if (selectedFacilityForBooking) {
         const sName = selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name;
-        const sCap = selectedFacilityForBooking.Capacity !== undefined ? selectedFacilityForBooking.Capacity : selectedFacilityForBooking.capacity;
-        const sType = selectedFacilityForBooking.Is_Centralized ? 'Centralised' : (selectedFacilityForBooking.type || 'Departmental');
-        document.getElementById('selectedFacilityLabel').innerText = 
-          `${sName} (${sCap} seats | ${sType})`;
+        const isAvail = availableVenues.some(v => (v.Facility_Name || v.name) === sName);
+        const isOverride = isPlacement && selectedFacilityForBooking.isPlacementOverride;
+
+        if (isAvail || isOverride) {
+          submitBox.style.display = 'block';
+          const sCap = selectedFacilityForBooking.Capacity !== undefined ? selectedFacilityForBooking.Capacity : selectedFacilityForBooking.capacity;
+          const sType = selectedFacilityForBooking.Is_Centralized ? 'Centralised' : (selectedFacilityForBooking.type || 'Departmental');
+
+          if (isOverride) {
+            if (overrideNotice) {
+              overrideNotice.style.display = 'block';
+              overrideNotice.innerHTML = `⚡ <strong>Priority Overbooking Requisition:</strong> Requesting <u>${sName}</u> will request the Facility Manager to cancel the conflicting booking (<em>"${selectedFacilityForBooking.clashEventName || 'Existing Booking'}"</em>) and reallocate this venue for your Placement Drive.`;
+            }
+            if (submitBtn) {
+              submitBtn.style.background = '#7e22ce';
+              submitBtn.innerText = '⚡ Submit Placement Priority Overbooking';
+            }
+            document.getElementById('selectedFacilityLabel').innerHTML = 
+              `<span style="color:#7e22ce;">${sName} (${sCap} seats | ${sType})</span> <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.75rem; margin-left:6px;">⚡ PRIORITY OVERBOOKING</span>`;
+          } else {
+            if (overrideNotice) overrideNotice.style.display = 'none';
+            if (submitBtn) {
+              submitBtn.style.background = 'var(--accent-primary)';
+              submitBtn.innerText = '✓ Submit Booking Request for Review';
+            }
+            document.getElementById('selectedFacilityLabel').innerText = 
+              `${sName} (${sCap} seats | ${sType})`;
+          }
+        } else {
+          submitBox.style.display = 'none';
+        }
       } else {
         submitBox.style.display = 'none';
       }
     }
 
-    function selectFacilityForBooking(venueName) {
-      selectedFacilityForBooking = venues.find(v => (v.Facility_Name || v.name) === venueName);
+    function selectFacilityForBooking(venueName, isOverride = false, clashId = null) {
+      const found = venues.find(v => (v.Facility_Name || v.name) === venueName);
+      if (found) {
+        let clashEventName = null;
+        if (clashId) {
+          const cr = requests.find(r => (r.id || r.Request_ID) === clashId);
+          if (cr) clashEventName = cr.eventName || cr.Purpose;
+        }
+        selectedFacilityForBooking = {
+          ...found,
+          isPlacementOverride: Boolean(isOverride),
+          clashId: clashId || null,
+          clashEventName: clashEventName || null
+        };
+      } else {
+        selectedFacilityForBooking = null;
+      }
       evaluateFacilityAvailability();
     }
 
@@ -1004,12 +1132,14 @@
 
       const facId = selectedFacilityForBooking.Facility_ID || selectedFacilityForBooking.id || "FAC_01";
       const facName = selectedFacilityForBooking.Facility_Name || selectedFacilityForBooking.name;
+      const isOverride = Boolean(selectedFacilityForBooking.isPlacementOverride);
+      const isPlacement = (deptId === 'DEPT_PLACEMENT') || isOverride;
 
       const res = await apiCreateBookingRequest({
         userId: (scUser && scUser.userId) || "USR_SC_01",
-        requesterName: `${orgName}${otherGroupName ? ` [${otherGroupName}]` : ''} (Entered by ${scUser ? scUser.name : 'SC'})`,
+        requesterName: `${orgName}${otherGroupName ? ` [${otherGroupName}]` : ''} (Entered by ${scUser ? scUser.name : 'Requester'})`,
         requesterEmail: (scUser && scUser.email) || "sc@kletech.ac.in",
-        requesterRole: "sc",
+        requesterRole: (scUser && scUser.role) || "sc",
         studentOrgName: orgName,
         otherGroupName: otherGroupName || undefined,
         requesterDeptId: deptId,
@@ -1021,7 +1151,11 @@
         endTime,
         attendees,
         purpose,
-        isFaculty: false
+        isFaculty: false,
+        isPlacementPriority: isPlacement,
+        isOverride: isOverride,
+        overriddenRequestId: selectedFacilityForBooking.clashId || null,
+        clashEventName: selectedFacilityForBooking.clashEventName || null
       });
 
       if (!res.ok) {
@@ -1032,7 +1166,11 @@
 
       const created = res.request;
       requests = getStoredRequests();
-      showToast(`🎉 Success! Request ${created.id} for ${facName} submitted successfully!`, "success");
+      if (isOverride) {
+        showToast(`⚡ Priority Requisition ${created.id} submitted! Facility Manager will reallocate ${facName} and cancel conflicting booking.`, "success");
+      } else {
+        showToast(`🎉 Success! Request ${created.id} for ${facName} submitted successfully!`, "success");
+      }
 
       selectedFacilityForBooking = null;
       const otherInp = document.getElementById('formOtherGroupName');

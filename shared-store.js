@@ -35,6 +35,7 @@ const OFFICIAL_DEPARTMENTS = [
   { Department_ID: "DEPT_SMSR",    Department_Name: "School of Management Studies & Research (SMSR)", shortCode: "SMSR",    ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
   { Department_ID: "DEPT_CM",      Department_Name: "C&M Cell",                                       shortCode: "C&M",      ownsFacility: true,  isAcademic: false, approvalMode: "CM_SANCTION" },
   { Department_ID: "DEPT_ITCELL",  Department_Name: "InfoCell & Audio-Visual Support",               shortCode: "INFOCELL", ownsFacility: false, isAcademic: false, approvalMode: "AUDITORIUM_AV" },
+  { Department_ID: "DEPT_PLACEMENT",Department_Name: "Placement Cell",                                shortCode: "PLACEMENT",ownsFacility: false, isAcademic: true,  approvalMode: "NONE", isPriorityDept: true },
   { Department_ID: "DEPT_OTHER",   Department_Name: "Other",                                          shortCode: "OTHER",    ownsFacility: false, isAcademic: true,  approvalMode: "NONE" }
 ];
 
@@ -78,7 +79,8 @@ const OFFICIAL_USERS = [
   { User_ID: "USR_FAC_02", Name: "Dr. Chetan Balaji (Faculty E&C)", Email: "chetan.b@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_USER", designation: "Professor, E&C" },
   { User_ID: "USR_FAC_03", Name: "Dr. Nalini Iyer (Faculty EEE)", Email: "nalini.eee@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EEE", Role_ID: "R_USER", designation: "Professor, EEE" },
   { User_ID: "USR_FAC_04", Name: "Dr. Prakash Shastry (Faculty EC-VLSI)", Email: "vlsi.faculty@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_USER", designation: "Associate Professor, EC (VLSI)" },
-  { User_ID: "USR_FAC_05", Name: "Mr. Kiran Deshpande (Authorised Staff - A&R)", Email: "staff@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_USER", designation: "Authorised Academic Staff, Automation & Robotics" }
+  { User_ID: "USR_FAC_05", Name: "Mr. Kiran Deshpande (Authorised Staff - A&R)", Email: "staff@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_USER", designation: "Authorised Academic Staff, Automation & Robotics" },
+  { User_ID: "USR_PLACEMENT_01", Name: "Prof. C. D. Kerure (Placement Officer)", Email: "placement@kletech.ac.in", Password: "PLACE@kletech2026", Department_ID: "DEPT_PLACEMENT", Role_ID: "R_USER", designation: "Head of Training & Placements" }
 ];
 
 // ==========================================
@@ -163,7 +165,11 @@ function getStoredRoles() {
 
 function getStoredDepartments() {
   const s = localStorage.getItem(STORAGE_PREFIX + "departments");
-  return s ? JSON.parse(s) : OFFICIAL_DEPARTMENTS;
+  if (!s || !s.includes("DEPT_PLACEMENT")) {
+    localStorage.setItem(STORAGE_PREFIX + "departments", JSON.stringify(OFFICIAL_DEPARTMENTS));
+    return OFFICIAL_DEPARTMENTS;
+  }
+  return JSON.parse(s);
 }
 
 function getAcademicDepartments() {
@@ -172,7 +178,7 @@ function getAcademicDepartments() {
 
 function getStoredUsers() {
   const s = localStorage.getItem(STORAGE_PREFIX + "users");
-  if (!s || s.includes("R_SC") || s.includes("R_FACULTY") || s.includes("R_CM")) {
+  if (!s || s.includes("R_SC") || s.includes("R_FACULTY") || s.includes("R_CM") || !s.includes("placement@kletech.ac.in")) {
     localStorage.setItem(STORAGE_PREFIX + "users", JSON.stringify(OFFICIAL_USERS));
     return OFFICIAL_USERS;
   }
@@ -440,13 +446,14 @@ async function apiAuthenticate(email, password) {
     cm: "cm.head@kletech.ac.in", "cm@kletech.ac.in": "cm.head@kletech.ac.in",
     faculty: "faculty@kletech.ac.in", sc: "sc@kletech.ac.in", student: "sc@kletech.ac.in",
     hod: "hod.civil@kletech.ac.in", infocell: "infocell@kletech.ac.in", "infocell.head@kletech.ac.in": "infocell@kletech.ac.in",
-    "anitha.n@kletech.ac.in": "faculty@kletech.ac.in"
+    "anitha.n@kletech.ac.in": "faculty@kletech.ac.in",
+    placement: "placement@kletech.ac.in", "placement@kletech.ac.in": "placement@kletech.ac.in"
   };
   const resolved = aliases[raw] || raw;
   const user = OFFICIAL_USERS.find(u => u.Email.toLowerCase() === resolved);
   if (!user) return { ok: false, error: "Invalid email or password." };
   const validPwds = {
-    R_USER: ["SC@kletech2026", "FAC@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
+    R_USER: ["SC@kletech2026", "FAC@kletech2026", "PLACE@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
     R_FM: ["FM@kletech2026", "Admin@1234"],
     R_HOD: ["HOD@kletech2026", "CM@kletech2026", "AV@kletech2026", "KLE@hod123", "Admin@1234"]
   };
@@ -506,14 +513,19 @@ async function apiCreateBookingRequest(payload) {
   if (!fac) return { ok: false, error: "Facility not found." };
   if (payload.attendees > fac.Capacity) return { ok: false, error: `Capacity exceeded: max ${fac.Capacity} seats.` };
 
+  const isPlacement = (payload.requesterDeptId === "DEPT_PLACEMENT" || payload.isPlacementPriority);
   const clash = requests.find(r => {
     const matchesFac = (r.Facility_ID || r.facilityId) === facId;
     const rDate = r.Booking_Date || r.date;
-    return matchesFac && rDate === payload.date && r.status !== "Rejected" && checkIntervalOverlap(payload.startTime, payload.endTime, r.startTime || r.Start_Time, r.endTime || r.End_Time);
+    return matchesFac && rDate === payload.date && !["Rejected", "Cancelled"].includes(r.status) && checkIntervalOverlap(payload.startTime, payload.endTime, r.startTime || r.Start_Time, r.endTime || r.End_Time);
   });
-  if (clash) {
+  if (clash && !isPlacement) {
     return { ok: false, status: 409, error: `Double-Booking Prevented (FR13): '${fac.Facility_Name}' is already booked for '${clash.eventName}' (${clash.timeDisplay}).` };
   }
+
+  const isOverride = Boolean(clash && isPlacement);
+  const overriddenReqId = isOverride ? (clash.id || clash.Request_ID) : (payload.overriddenRequestId || null);
+  const clashEventTitle = isOverride ? (clash.eventName || "Existing Booking") : (payload.clashEventName || "");
 
   const ts = formatNowTimestamp();
   const isCent = Boolean(fac.Is_Centralized);
@@ -528,13 +540,22 @@ async function apiCreateBookingRequest(payload) {
     Facility_ID: facId, facilityId: facId, facilityName: fac.Facility_Name,
     facilityType: isCent ? "Centralised" : "Departmental", facilityDeptId: fac.Department_ID,
     Status: "Under Review", status: "Under Review",
-    currentStage: isCent ? "Pending Facility Manager Review" : `Pending HOD Approval (${fac.department})`,
+    isPlacementPriority: isPlacement,
+    isOverride: isOverride,
+    overriddenRequestId: overriddenReqId,
+    clashEventName: clashEventTitle,
+    priorityLevel: isPlacement ? "HIGH" : "NORMAL",
+    currentStage: isOverride
+      ? `⚡ Placement Priority Review (Overriding ${overriddenReqId})`
+      : (isCent ? "Pending Facility Manager Review" : `Pending HOD Approval (${fac.department})`),
     forwardedTo: isCent ? "Facility Manager (Shashidhar Patil)" : `${fac.deptShortCode || fac.department} HOD`,
     Submitted_At: ts, submittedAt: ts, submittedAtIso: new Date().toISOString().slice(0, 19), forwardedAt: ts,
     avSupportAuthority: isAud ? "InfoCell Coordinator" : `${fac.deptShortCode || fac.department} Department AV Support`,
     avDepartmentId: isAud ? "DEPT_ITCELL" : fac.Department_ID,
     avStatus: "Awaiting Approval",
-    remarks: `Submitted at ${ts}`
+    remarks: isOverride
+      ? `⚡ High-Priority Placement Drive Requisition (Overriding ${overriddenReqId}: "${clashEventTitle}"). Facility Manager override review required.`
+      : (isPlacement ? `⚡ High-Priority Placement Drive Requisition. Submitted at ${ts}.` : `Submitted at ${ts}`)
   };
   requests.unshift(newReq);
   saveStoredRequests(requests);
@@ -600,7 +621,42 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
     r.currentStage = "Pending C&M Head Final Approval";
     r.fmReviewedAt = r.forwardedAt = ts;
     r.forwardedTo = "C&M Head (Er. B. R. Patil)";
-    r.remarks = `Verified by Facility Manager (${ts}); forwarded to C&M Head.`;
+
+    const confId = opts.cancelConflictingId || r.overriddenRequestId;
+    if (confId) {
+      r.remarks = `Verified by Facility Manager (${ts}) with Placement Priority Override (Conflicting booking ${confId} cancelled); forwarded to C&M Head.`;
+      const confReq = requests.find(x => (x.id || x.Request_ID) === confId);
+      if (confReq) {
+        confReq.status = confReq.Status = "Rejected";
+        confReq.currentStage = `Cancelled: Venue reallocated for University Placement Drive (${r.eventName || 'Placement Drive'})`;
+        confReq.remarks = `Cancelled by Facility Manager (${ts}): Venue assigned to Placement Cell for high-priority campus recruitment (${r.eventName || ''}).`;
+        notifs.unshift({
+          notificationId: `NOTIF_${Date.now()}_conf`,
+          requestId: confReq.id || confReq.Request_ID,
+          targetRole: confReq.requesterRole || (confReq.isFaculty ? "faculty" : "sc"),
+          targetEmail: confReq.requesterEmail || "",
+          decision: "Cancelled",
+          title: `⚠️ Booking Cancelled: Reallocated for Placement Drive (${confReq.facilityName})`,
+          message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been cancelled by the Facility Manager in favor of an institutional High-Priority Placement Drive ('${r.eventName}'). Please contact the Facility Manager or submit for an alternate slot.`,
+          createdAt: ts,
+          isRead: false
+        });
+        const sb = getSupabaseClient();
+        if (sb) {
+          try {
+            await sb.from('booking_request').update({
+              status: confReq.status,
+              current_stage: confReq.currentStage,
+              remarks: confReq.remarks
+            }).eq('request_id', confReq.Request_ID || confReq.id);
+          } catch (e) {
+            console.warn("Supabase cancel sync err:", e);
+          }
+        }
+      }
+    } else {
+      r.remarks = `Verified by Facility Manager (${ts}); forwarded to C&M Head.`;
+    }
   } else if (action === "cm_sanction" || action === "hod_approve") {
     r.status = r.Status = "Confirmed";
     if (action === "cm_sanction") r.cmSanctionedAt = ts; else r.hodReviewedAt = ts;

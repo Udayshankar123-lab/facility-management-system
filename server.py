@@ -425,11 +425,13 @@ class Neo4jDatabase:
             "infocell": "infocell@kletech.ac.in",
             "infocell.head@kletech.ac.in": "infocell@kletech.ac.in",
             "anitha.n@kletech.ac.in": "faculty@kletech.ac.in",
+            "placement": "placement@kletech.ac.in",
+            "placement@kletech.ac.in": "placement@kletech.ac.in",
         }
         email = alias_map.get(raw, raw)
         # Compatible password aliases from quick-demo buttons
         demo_pwds = {
-            "R_USER": ["SC@kletech2026", "FAC@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
+            "R_USER": ["SC@kletech2026", "FAC@kletech2026", "PLACE@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
             "R_FM": ["Admin@1234", "FM@kletech2026"],
             "R_HOD": ["KLE@hod123", "HOD@kletech2026", "CM@kletech2026", "Admin@1234"],
             "R_CM": ["CM@kletech2026", "Admin@1234", "KLE@cm123"],
@@ -558,6 +560,7 @@ class Neo4jDatabase:
                 return {"error": "End Time must be strictly after Start Time.", "code": 400}
 
             # [TC-E4-01] E4 OS Atomic Submit Lock (FR13): Serialized inside Neo4j execute_write -> HTTP 409 Conflict on overlap
+            is_placement = bool(payload.get("requesterDeptId") == "DEPT_PLACEMENT" or payload.get("isPlacementPriority") or payload.get("isOverride"))
             existing = tx.run(
                 """
                 MATCH (b:BookingRequest)-[:IS_FOR]->(f:Facility { facilityId: $facId })
@@ -567,14 +570,18 @@ class Neo4jDatabase:
                 facId=fac_id,
                 bDate=b_date
             )
+            clashing_req = None
             for row in existing:
                 ex = dict(row["b"])
                 if intervals_overlap(start_t, end_t, ex["startTime"], ex["endTime"]):
-                    return {
-                        "error": f"Double-Booking Prevented (FR13): '{fac['facilityName']}' already has '{ex.get('eventName')}' booked for {ex.get('timeDisplay') or ex['startTime'] + ' - ' + ex['endTime']} on {b_date}.",
-                        "code": 409,
-                        "conflict": normalize_booking(ex)
-                    }
+                    clashing_req = ex
+                    if not is_placement:
+                        return {
+                            "error": f"Double-Booking Prevented (FR13): '{fac['facilityName']}' already has '{ex.get('eventName')}' booked for {ex.get('timeDisplay') or ex['startTime'] + ' - ' + ex['endTime']} on {b_date}.",
+                            "code": 409,
+                            "conflict": normalize_booking(ex)
+                        }
+                    break
 
             ts_disp, ts_iso = now_timestamps()
             is_fac = bool(payload.get("isFaculty", False))
@@ -592,6 +599,10 @@ class Neo4jDatabase:
             else:
                 current_stage = f"Pending HOD Approval ({dept_name})"
                 forwarded_to = f"{dept_code} HOD"
+
+            if is_placement and clashing_req:
+                overridden_id = clashing_req.get("requestId") or payload.get("overriddenRequestId")
+                current_stage = f"⚡ Placement Priority Review (Overriding {overridden_id})"
 
             # FR8 & FR9 AV Target Routing Setup
             if fac_id == "FAC_01":
@@ -649,7 +660,11 @@ class Neo4jDatabase:
                 "avDepartmentId": av_dept_id,
                 "avStatus": av_status,
                 "isFaculty": is_fac,
-                "priority": "Academic (High Priority)" if is_fac else "Standard",
+                "priority": "Placement Priority (Override)" if is_placement else ("Academic (High Priority)" if is_fac else "Standard"),
+                "isPlacementPriority": is_placement,
+                "isOverride": bool(is_placement and clashing_req),
+                "overriddenRequestId": clashing_req.get("requestId") if (is_placement and clashing_req) else (payload.get("overriddenRequestId") or ""),
+                "clashEventName": clashing_req.get("eventName") if (is_placement and clashing_req) else (payload.get("clashEventName") or ""),
                 "academicType": payload.get("academicType", ""),
                 "fundingAgency": payload.get("fundingAgency", ""),
                 "avRequirements": payload.get("avRequirements", ""),
@@ -736,6 +751,58 @@ class Neo4jDatabase:
                     "title": f"➡️ Forwarded to C&M Head: {req_id}",
                     "message": f"'{b['eventName']}' ({b['facilityName']}) cleared FM review at {ts_disp} and forwarded to C&M Head."
                 }
+
+                # Cancel conflicting booking if placement priority override
+                cancel_conf_id = payload.get("cancelConflictingId") or b.get("overriddenRequestId")
+                if cancel_conf_id:
+                    cancel_rec = tx.run(
+                        """
+                        MATCH (cb:BookingRequest { requestId: $confId })
+                        OPTIONAL MATCH (cb)<-[:SUBMITS]-(u:User)
+                        RETURN cb, u.userId AS uid
+                        """,
+                        confId=cancel_conf_id
+                    ).single()
+                    if cancel_rec:
+                        c_uid = cancel_rec["uid"] or "USR_01"
+                        cancel_remarks = f"Cancelled by Facility Manager ({ts_disp}): Venue reallocated for University Placement Drive ({b.get('eventName', 'Placement Drive')} - {req_id})."
+                        tx.run(
+                            """
+                            MATCH (cb:BookingRequest { requestId: $confId })
+                            SET cb.status = 'Rejected',
+                                cb.currentStage = 'Cancelled: Reallocated for Placement Drive',
+                                cb.remarks = $remarks,
+                                cb.fmReviewedAt = $tsDisp
+                            """,
+                            confId=cancel_conf_id,
+                            remarks=cancel_remarks,
+                            tsDisp=ts_disp
+                        )
+                        c_nid = f"NOTIF-{int(datetime.now().timestamp() * 1000) % 100000:05d}-CANC"
+                        tx.run(
+                            """
+                            OPTIONAL MATCH (u:User { userId: $uid })
+                            MATCH (cb:BookingRequest { requestId: $confId })
+                            CREATE (n:Notification {
+                                notificationId: $nid,
+                                title: $title,
+                                message: $msg,
+                                type: 'cancellation',
+                                isRead: false,
+                                timestamp: $tsDisp,
+                                timestampIso: $tsIso
+                            })
+                            MERGE (cb)-[:TRIGGERS_NOTIFICATION]->(n)
+                            FOREACH (_ IN CASE WHEN u IS NOT NULL THEN [1] ELSE [] END | MERGE (n)-[:DELIVERED_TO]->(u))
+                            """,
+                            uid=c_uid,
+                            confId=cancel_conf_id,
+                            nid=c_nid,
+                            title=f"⚠️ Urgent: Booking {cancel_conf_id} Cancelled (Placement Drive Reallocation)",
+                            msg=f"Your booking for {b.get('facilityName')} has been cancelled by the Facility Manager because the venue was urgently reallocated for the University Placement Drive ({b.get('eventName')}).",
+                            tsDisp=ts_disp,
+                            tsIso=ts_iso
+                        )
 
             elif action == "fm_reject":
                 b["status"] = "Rejected"
