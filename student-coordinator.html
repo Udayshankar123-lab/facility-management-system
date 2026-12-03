@@ -1090,7 +1090,8 @@
           } else {
             if (overrideNotice) overrideNotice.style.display = 'none';
             if (submitBtn) {
-              submitBtn.style.background = 'var(--accent-primary)';
+              submitBtn.style.background = '';
+              submitBtn.style.color = '#ffffff';
               submitBtn.innerText = '✓ Submit Booking Request for Review';
             }
             document.getElementById('selectedFacilityLabel').innerText = 
