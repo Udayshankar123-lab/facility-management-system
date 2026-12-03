@@ -18,7 +18,7 @@ const OFFICIAL_VENUES = [
 
 const OFFICIAL_REQUESTS = [
   {
-    id: "REQ-101",
+    id: "REQ-001",
     eventName: "National Technical Symposium & Paper Presentation",
     requesterName: "Udayshankar (Student Coordinator)",
     facilityName: "KLE Tech Auditorium",
@@ -34,7 +34,7 @@ const OFFICIAL_REQUESTS = [
     remarks: "Submitted by Student Coordinator; awaiting Tier-1 approval"
   },
   {
-    id: "REQ-102",
+    id: "REQ-002",
     eventName: "Hands-on Workshop on Embedded IoT & Robotics",
     requesterName: "Rakshita Patil (Student Coordinator)",
     facilityName: "New E&C Seminar Hall",
@@ -50,7 +50,7 @@ const OFFICIAL_REQUESTS = [
     remarks: "Submitted for E&C Department academic sign-off"
   },
   {
-    id: "REQ-103",
+    id: "REQ-003",
     eventName: "FDP on Bio-Process & Industrial Biotechnology",
     requesterName: "Vaishnavika Eresheemi (Student Coordinator)",
     facilityName: "BT Seminar Hall",

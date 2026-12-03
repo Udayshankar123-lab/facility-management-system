@@ -102,7 +102,7 @@ const OFFICIAL_VENUES = OFFICIAL_FACILITIES;
 // ==========================================
 const OFFICIAL_BOOKING_REQUESTS = [
   {
-    Request_ID: "REQ-201", id: "REQ-201",
+    Request_ID: "REQ-001", id: "REQ-001",
     Booking_Date: "2026-11-28", date: "2026-11-28",
     Start_Time: "09:00", startTime: "09:00",
     End_Time: "13:00", endTime: "13:00",
@@ -118,7 +118,7 @@ const OFFICIAL_BOOKING_REQUESTS = [
     remarks: "Awaiting Facility Manager review."
   },
   {
-    Request_ID: "REQ-202", id: "REQ-202",
+    Request_ID: "REQ-002", id: "REQ-002",
     Booking_Date: "2026-11-29", date: "2026-11-29",
     Start_Time: "10:00", startTime: "10:00",
     End_Time: "14:00", endTime: "14:00",
@@ -134,7 +134,7 @@ const OFFICIAL_BOOKING_REQUESTS = [
     remarks: "Approved by Facility Manager; forwarded to C&M Head (Er. B. R. Patil)."
   },
   {
-    Request_ID: "REQ-203", id: "REQ-203",
+    Request_ID: "REQ-003", id: "REQ-003",
     Booking_Date: "2026-11-27", date: "2026-11-27",
     Start_Time: "14:00", startTime: "14:00",
     End_Time: "17:00", endTime: "17:00",
@@ -613,6 +613,27 @@ async function apiAuthenticate(email, password) {
   };
 }
 
+function getNextSequentialRequestId(requestsList) {
+  const existingIds = new Set();
+  let maxNum = 0;
+  for (const r of (requestsList || [])) {
+    const rid = String(r.Request_ID || r.id || r.request_id || "").trim();
+    if (rid) existingIds.add(rid.toUpperCase());
+    const m = rid.match(/^REQ-(?:FAC-)?(\d+)$/i);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n < 10000 && n > maxNum) maxNum = n;
+    }
+  }
+  let nextNum = maxNum + 1;
+  let candidate = `REQ-${String(nextNum).padStart(3, "0")}`;
+  while (existingIds.has(candidate.toUpperCase())) {
+    nextNum++;
+    candidate = `REQ-${String(nextNum).padStart(3, "0")}`;
+  }
+  return candidate;
+}
+
 async function apiCreateBookingRequest(payload) {
   if (isHttpServerMode() && !isSupabaseConfigured()) {
     try {
@@ -625,6 +646,18 @@ async function apiCreateBookingRequest(payload) {
       if (!res.ok) return { ok: false, status: res.status, error: data.error || "Booking failed." };
       await pullBootstrapFromServer();
       return { ok: true, request: data.request };
+    } catch (e) {}
+  }
+
+  // Sync latest requests from Supabase before computing next sequential ID and checking clashes
+  const sbPre = getSupabaseClient();
+  let idSourceList = getStoredRequests();
+  if (sbPre) {
+    try {
+      const { data: dbReqs, error: idErr } = await sbPre.from('booking_request').select('request_id');
+      if (!idErr && Array.isArray(dbReqs)) {
+        idSourceList = dbReqs;
+      }
     } catch (e) {}
   }
 
@@ -654,7 +687,7 @@ async function apiCreateBookingRequest(payload) {
 
   const ts = formatNowTimestamp();
   const isCent = Boolean(fac.Is_Centralized);
-  const newId = `${payload.isFaculty ? "REQ-FAC-" : "REQ-"}${Date.now().toString().slice(-5)}`;
+  const newId = getNextSequentialRequestId(idSourceList);
   const timeDisp = `${minutesToDisplayTime(timeStringToMinutes(payload.startTime))} - ${minutesToDisplayTime(timeStringToMinutes(payload.endTime))}`;
   const isAud = facId === "FAC_01";
 

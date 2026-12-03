@@ -224,13 +224,13 @@ INSERT INTO booking_request (
     facility_name, facility_type, requester_name, current_stage, forwarded_to,
     av_support_authority, av_status, remarks
 ) VALUES
-('REQ-101', 'USR_SC_01', 'FAC_01', '2026-12-10', '09:00', '13:00',
+('REQ-001', 'USR_SC_01', 'FAC_01', '2026-12-10', '09:00', '13:00',
  'Annual Alumni Convention & Excellence Awards', 'Alumni Convention 2026', 'Confirmed',
  '2026-11-20 10:30:00', '09:00 AM - 01:00 PM', 400,
  'KLE Tech Auditorium', 'Centralised', 'Anand Meti', 'Completed',
  'Facility Manager (Shashidhar Patil)', 'InfoCell Coordinator', 'Confirmed', 'Sanctioned and AV cleared.'),
 
-('REQ-102', 'USR_SC_03', 'FAC_02', '2026-12-12', '14:00', '17:00',
+('REQ-002', 'USR_SC_03', 'FAC_02', '2026-12-12', '14:00', '17:00',
  'Technical Seminar on Embedded Systems & IoT', 'IoT Hands-on Workshop', 'Under Review',
  '2026-11-25 11:15:00', '02:00 PM - 05:00 PM', 180,
  'New E&C Seminar Hall', 'Departmental', 'Gireesh', 'Pending HOD Approval (E&C)',
@@ -238,4 +238,4 @@ INSERT INTO booking_request (
 
 -- Sample Initial Approval
 INSERT INTO approval (approval_id, request_id, approver_id, decision, review_date_time, approver_name, remarks) VALUES
-('APP-101', 'REQ-101', 'USR_CM_01', 'Approved', '2026-11-21 14:00:00', 'Er. B. R. Patil (C&M Head)', 'Venue sanctioned and cleared for InfoCell coordination.');
+('APP-001', 'REQ-001', 'USR_CM_01', 'Approved', '2026-11-21 14:00:00', 'Er. B. R. Patil (C&M Head)', 'Venue sanctioned and cleared for InfoCell coordination.');

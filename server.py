@@ -84,7 +84,7 @@ def intervals_overlap(start_a, end_a, start_b, end_b):
 # Initial seed booking requests (used only when BookingRequest count == 0)
 INITIAL_SEED_REQUESTS = [
     {
-        "requestId": "REQ-201",
+        "requestId": "REQ-001",
         "bookingDate": "2026-11-28",
         "startTime": "09:00",
         "endTime": "13:00",
@@ -115,7 +115,7 @@ INITIAL_SEED_REQUESTS = [
         "remarks": "Awaiting Facility Manager review."
     },
     {
-        "requestId": "REQ-202",
+        "requestId": "REQ-002",
         "bookingDate": "2026-11-29",
         "startTime": "10:00",
         "endTime": "14:00",
@@ -147,7 +147,7 @@ INITIAL_SEED_REQUESTS = [
         "remarks": "Approved by Facility Manager; forwarded to C&M Head (Er. B. R. Patil)."
     },
     {
-        "requestId": "REQ-203",
+        "requestId": "REQ-003",
         "bookingDate": "2026-11-27",
         "startTime": "14:00",
         "endTime": "17:00",
@@ -178,7 +178,7 @@ INITIAL_SEED_REQUESTS = [
         "remarks": "Pending HOD Civil academic sign-off."
     },
     {
-        "requestId": "REQ-205",
+        "requestId": "REQ-004",
         "bookingDate": "2026-11-26",
         "startTime": "14:00",
         "endTime": "17:00",
@@ -212,7 +212,7 @@ INITIAL_SEED_REQUESTS = [
         "remarks": "Pending HOD E&C approval."
     },
     {
-        "requestId": "REQ-101",
+        "requestId": "REQ-005",
         "bookingDate": "2026-11-30",
         "startTime": "09:00",
         "endTime": "13:00",
@@ -248,7 +248,7 @@ INITIAL_SEED_REQUESTS = [
         "remarks": "Sanctioned by C&M Head; forwarded to InfoCell Coordinator for Auditorium AV clearance (FR9)."
     },
     {
-        "requestId": "REQ-102",
+        "requestId": "REQ-006",
         "bookingDate": "2026-12-02",
         "startTime": "17:30",
         "endTime": "20:30",
@@ -367,9 +367,9 @@ class Neo4jDatabase:
                 "targetUserId": "USR_01",
                 "targetRole": "sc",
                 "targetEmail": "sc@kletech.ac.in",
-                "requestId": "REQ-101",
+                "requestId": "REQ-005",
                 "decision": "Approved",
-                "title": "Booking Sanctioned: REQ-101 (KLE Tech Auditorium)",
+                "title": "Booking Sanctioned: REQ-005 (KLE Tech Auditorium)",
                 "message": "Sanctioned by Er. B. R. Patil (C&M Head). Forwarded to InfoCell Coordinator for Auditorium AV setup.",
                 "createdAt": "24 Nov 2026, 02:30:00 PM",
                 "createdAtIso": "2026-11-24T14:30:00",
@@ -380,9 +380,9 @@ class Neo4jDatabase:
                 "targetUserId": "USR_22",
                 "targetRole": "faculty",
                 "targetEmail": "nalini.eee@kletech.ac.in",
-                "requestId": "REQ-205",
+                "requestId": "REQ-004",
                 "decision": "Under Review",
-                "title": "Requisition Under Review: REQ-205 (New E&C Seminar Hall)",
+                "title": "Requisition Under Review: REQ-004 (New E&C Seminar Hall)",
                 "message": "Submitted and forwarded to Dr. Uma Mudenagudi (HOD E&C) for departmental approval.",
                 "createdAt": "25 Nov 2026, 10:20:00 AM",
                 "createdAtIso": "2026-11-25T10:20:00",
@@ -588,8 +588,23 @@ class Neo4jDatabase:
 
             ts_disp, ts_iso = now_timestamps()
             is_fac = bool(payload.get("isFaculty", False))
-            prefix = "REQ-FAC-" if is_fac else "REQ-"
-            req_id = f"{prefix}{int(datetime.now().timestamp() * 1000) % 100000:05d}"
+            all_ids_rows = tx.run("MATCH (b:BookingRequest) RETURN b.requestId AS rid")
+            existing_ids = set()
+            max_num = 0
+            for r in all_ids_rows:
+                rid = str(r["rid"] or "").strip()
+                if rid:
+                    existing_ids.add(rid.upper())
+                m_id = re.match(r"^REQ-(?:FAC-)?(\d+)$", rid, re.IGNORECASE)
+                if m_id:
+                    n = int(m_id.group(1))
+                    if n < 10000 and n > max_num:
+                        max_num = n
+            next_num = max_num + 1
+            req_id = f"REQ-{next_num:03d}"
+            while req_id.upper() in existing_ids:
+                next_num += 1
+                req_id = f"REQ-{next_num:03d}"
 
             is_central = bool(fac["isCentralized"])
             dept_id = fac_rec["deptId"]

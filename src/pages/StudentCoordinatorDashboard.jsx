@@ -123,7 +123,12 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
     const eDisplay = minutesToDisplayTime(eMin);
     const timeDisplay = `${sDisplay} - ${eDisplay}`;
 
-    const newId = `REQ-${Date.now().toString().slice(-4)}`;
+    const maxSeq = (requests || []).reduce((mx, r) => {
+      const m = String(r.id || "").match(/^REQ-(?:FAC-)?(\d+)$/i);
+      const n = m ? parseInt(m[1], 10) : 0;
+      return (n < 10000 && n > mx) ? n : mx;
+    }, 0);
+    const newId = `REQ-${String(maxSeq + 1).padStart(3, "0")}`;
     const newReq = {
       id: newId,
       eventName,
