@@ -600,7 +600,11 @@
     function refreshOnSync() {
       requests = getStoredRequests();
       venues = getStoredFacilities();
+      document.getElementById('scFacilityCount').innerText = venues.length;
+      const bEl = document.getElementById('scVenuesBadge');
+      if (bEl) bEl.innerText = `${venues.length} Official Venues`;
       if (scUser) refreshRequesterNotifications('sc', scUser.email);
+      renderCatalog();
       renderHistory();
       if (document.getElementById('viewRequest').style.display !== 'none') {
         evaluateFacilityAvailability();

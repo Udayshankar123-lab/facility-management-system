@@ -996,6 +996,10 @@
 
     function renderPage() {
       requests = getStoredRequests();
+      venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
+      if (document.getElementById('viewDirect')?.style.display !== 'none') {
+        evaluateFMAvailability();
+      }
       const centralRequests = requests.filter(r => r.facilityType === 'Centralised' || r.isFMDirect || r.requesterRole === 'fm');
       const pendingFM = centralRequests.filter(r => r.status === 'Under Review');
 

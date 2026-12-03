@@ -165,7 +165,7 @@ function getStoredRoles() {
 
 function getStoredDepartments() {
   const s = localStorage.getItem(STORAGE_PREFIX + "departments");
-  if (!s || !s.includes("DEPT_PLACEMENT")) {
+  if (!s || (!s.includes("supabase") && !s.includes("DEPT_PLACEMENT"))) {
     localStorage.setItem(STORAGE_PREFIX + "departments", JSON.stringify(OFFICIAL_DEPARTMENTS));
     return OFFICIAL_DEPARTMENTS;
   }
@@ -178,7 +178,7 @@ function getAcademicDepartments() {
 
 function getStoredUsers() {
   const s = localStorage.getItem(STORAGE_PREFIX + "users");
-  if (!s || s.includes("R_SC") || s.includes("R_FACULTY") || s.includes("R_CM") || !s.includes("placement@kletech.ac.in")) {
+  if (!s || (!s.includes("supabase") && (s.includes("R_SC") || s.includes("R_FACULTY") || s.includes("R_CM") || !s.includes("placement@kletech.ac.in")))) {
     localStorage.setItem(STORAGE_PREFIX + "users", JSON.stringify(OFFICIAL_USERS));
     return OFFICIAL_USERS;
   }
@@ -187,7 +187,7 @@ function getStoredUsers() {
 
 function getStoredFacilities() {
   const s = localStorage.getItem(STORAGE_PREFIX + "facilities");
-  if (!s || s.includes("Central Campus Administration") || s.includes("FAC_09") || s.includes("Civil CAD") || !s.includes("C&M Cell")) {
+  if (!s || (!s.includes("supabase") && (s.includes("Central Campus Administration") || s.includes("FAC_09") || s.includes("Civil CAD") || !s.includes("C&M Cell")))) {
     localStorage.setItem(STORAGE_PREFIX + "facilities", JSON.stringify(OFFICIAL_FACILITIES));
     return OFFICIAL_FACILITIES;
   }
@@ -281,6 +281,18 @@ function setupSupabaseRealtime(client) {
   try {
     client
       .channel('public-fms-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'facility' }, async (payload) => {
+        console.log("⚡ [Supabase Realtime] facility updated:", payload);
+        await syncFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'department' }, async (payload) => {
+        console.log("⚡ [Supabase Realtime] department updated:", payload);
+        await syncFromSupabase();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async (payload) => {
+        console.log("⚡ [Supabase Realtime] users updated:", payload);
+        await syncFromSupabase();
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'booking_request' }, async (payload) => {
         console.log("⚡ [Supabase Realtime] booking_request updated:", payload);
         await syncFromSupabase();
@@ -308,6 +320,95 @@ async function syncFromSupabase() {
   const client = getSupabaseClient();
   if (!client) return false;
   try {
+    // 1. Sync Departments
+    let deptList = getStoredDepartments();
+    const { data: depts, error: dErr } = await client.from('department').select('*');
+    if (!dErr && depts && depts.length > 0) {
+      const orderDeptIds = OFFICIAL_DEPARTMENTS.map(x => x.Department_ID);
+      const sortedDepts = [...depts].sort((a, b) => {
+        const ia = orderDeptIds.indexOf(a.department_id);
+        const ib = orderDeptIds.indexOf(b.department_id);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return (a.department_id || "").localeCompare(b.department_id || "");
+      });
+      deptList = sortedDepts.map(d => {
+        const ref = OFFICIAL_DEPARTMENTS.find(x => x.Department_ID === d.department_id) || {};
+        return {
+          ...ref,
+          Department_ID: d.department_id,
+          Department_Name: d.department_name,
+          shortCode: d.short_code || ref.shortCode || d.department_id,
+          ownsFacility: Boolean(d.owns_facility),
+          isAcademic: ref.isAcademic !== undefined ? ref.isAcademic : !['DEPT_CM', 'DEPT_ITCELL'].includes(d.department_id),
+          _source: "supabase"
+        };
+      });
+      localStorage.setItem(STORAGE_PREFIX + "departments", JSON.stringify(deptList));
+    }
+
+    // 2. Sync Facilities (ensures live DB edits like capacity changes immediately reflect in UI)
+    const { data: facs, error: fErr } = await client.from('facility').select('*');
+    if (!fErr && facs && facs.length > 0) {
+      const orderFacIds = OFFICIAL_FACILITIES.map(x => x.Facility_ID);
+      const sortedFacs = [...facs].sort((a, b) => {
+        const ia = orderFacIds.indexOf(a.facility_id);
+        const ib = orderFacIds.indexOf(b.facility_id);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return (a.facility_id || "").localeCompare(b.facility_id || "");
+      });
+      const formattedFacs = sortedFacs.map(f => {
+        const ref = OFFICIAL_FACILITIES.find(x => x.Facility_ID === f.facility_id) || {};
+        const deptObj = deptList.find(d => d.Department_ID === f.department_id);
+        const isCentral = Boolean(f.is_centralized);
+        const deptName = isCentral ? "C&M Cell" : (deptObj ? deptObj.Department_Name : (ref.department || f.department_id));
+        const deptShort = isCentral ? "C&M" : (deptObj ? deptObj.shortCode : (ref.deptShortCode || f.department_id));
+        return {
+          Facility_ID: f.facility_id,
+          Facility_Name: f.facility_name,
+          Capacity: Number(f.capacity),
+          Category: f.category || ref.Category || "Seminar Hall",
+          Is_Centralized: isCentral,
+          is_centralized: isCentral,
+          Manager_ID: f.manager_id,
+          Department_ID: f.department_id,
+          Infocell_ID: f.infocell_id,
+          avSupportType: ref.avSupportType || (f.facility_id === "FAC_01" ? "InfoCell Coordinator" : `${deptShort} Department AV`),
+          id: f.facility_id,
+          name: f.facility_name,
+          type: isCentral ? "Centralised" : "Departmental",
+          capacity: Number(f.capacity),
+          department: deptName,
+          deptShortCode: deptShort,
+          _source: "supabase"
+        };
+      });
+      localStorage.setItem(STORAGE_PREFIX + "facilities", JSON.stringify(formattedFacs));
+    }
+
+    // 3. Sync Users
+    const { data: dbUsers, error: uErr } = await client.from('users').select('*');
+    if (!uErr && dbUsers && dbUsers.length > 0) {
+      const formattedUsers = dbUsers.map(u => {
+        const ref = OFFICIAL_USERS.find(x => x.User_ID === u.user_id || x.Email.toLowerCase() === (u.email || "").toLowerCase()) || {};
+        return {
+          ...ref,
+          User_ID: u.user_id,
+          Name: u.name,
+          Email: u.email,
+          Password: u.password,
+          Department_ID: u.department_id,
+          Role_ID: u.role_id,
+          _source: "supabase"
+        };
+      });
+      localStorage.setItem(STORAGE_PREFIX + "users", JSON.stringify(formattedUsers));
+    }
+
+    // 4. Sync Booking Requests
     const { data: reqs, error: rErr } = await client
       .from('booking_request')
       .select('*')
@@ -456,7 +557,10 @@ async function apiAuthenticate(email, password) {
       if (res.status === 401) return { ok: false, error: data.error || "Invalid email or password." };
     } catch (e) {}
   }
-  // Fallback offline authentication against OFFICIAL_USERS
+  if (isSupabaseConfigured()) {
+    await syncFromSupabase();
+  }
+  // Authenticate against Supabase-synced users or offline fallback
   const raw = (email || "").trim().toLowerCase();
   const aliases = {
     admin: "facility.manager@kletech.ac.in", "admin@kletech.ac.in": "facility.manager@kletech.ac.in",
@@ -467,7 +571,8 @@ async function apiAuthenticate(email, password) {
     placement: "placement@kletech.ac.in", "placement@kletech.ac.in": "placement@kletech.ac.in"
   };
   const resolved = aliases[raw] || raw;
-  const user = OFFICIAL_USERS.find(u => u.Email.toLowerCase() === resolved);
+  const usersList = getStoredUsers();
+  const user = usersList.find(u => (u.Email || "").toLowerCase() === resolved);
   if (!user) return { ok: false, error: "Invalid email or password." };
   const validPwds = {
     R_USER: ["SC@kletech2026", "FAC@kletech2026", "PLACE@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
@@ -492,7 +597,7 @@ async function apiAuthenticate(email, password) {
       routePage = "hod.html";
     }
   }
-  const deptObj = OFFICIAL_DEPARTMENTS.find(d => d.Department_ID === user.Department_ID);
+  const deptObj = getStoredDepartments().find(d => d.Department_ID === user.Department_ID);
   return {
     ok: true,
     db: "local-fallback",
