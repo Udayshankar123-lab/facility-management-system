@@ -105,7 +105,7 @@ export default function App() {
 
         <div className="nav-actions">
           <button className="btn-logout" onClick={handleLogout}>
-            Logout ⎋
+            Logout 
           </button>
         </div>
       </nav>

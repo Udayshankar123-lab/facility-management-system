@@ -282,32 +282,32 @@ function setupSupabaseRealtime(client) {
     client
       .channel('public-fms-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'facility' }, async (payload) => {
-        console.log("⚡ [Supabase Realtime] facility updated:", payload);
+        console.log("[Supabase Realtime] facility updated:", payload);
         await syncFromSupabase();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'department' }, async (payload) => {
-        console.log("⚡ [Supabase Realtime] department updated:", payload);
+        console.log("[Supabase Realtime] department updated:", payload);
         await syncFromSupabase();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async (payload) => {
-        console.log("⚡ [Supabase Realtime] users updated:", payload);
+        console.log("[Supabase Realtime] users updated:", payload);
         await syncFromSupabase();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'booking_request' }, async (payload) => {
-        console.log("⚡ [Supabase Realtime] booking_request updated:", payload);
+        console.log("[Supabase Realtime] booking_request updated:", payload);
         await syncFromSupabase();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'approval' }, async (payload) => {
-        console.log("⚡ [Supabase Realtime] approval updated:", payload);
+        console.log("[Supabase Realtime] approval updated:", payload);
         await syncFromSupabase();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notification' }, async (payload) => {
-        console.log("⚡ [Supabase Realtime] notification updated:", payload);
+        console.log("[Supabase Realtime] notification updated:", payload);
         await syncFromSupabase();
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          console.log("🟢 Connected to Supabase Cloud Database (Live Realtime Sync Active)");
+          console.log("Connected to Supabase Cloud Database (Live Realtime Sync Active)");
           SERVER_DB_STATUS = { db: "supabase", connected: true, realtime: true };
         }
       });
@@ -669,7 +669,7 @@ async function apiCreateBookingRequest(payload) {
       : "Pending C&M Head Final Approval";
     forwardedTo = "C&M Head (Er. B. R. Patil)";
   } else if (isOverride) {
-    currentStage = `⚡ Placement Priority Review (Overriding ${overriddenReqId})`;
+    currentStage = `Placement Priority Review (Overriding ${overriddenReqId})`;
   }
 
   let remarks = payload.remarks;
@@ -679,9 +679,9 @@ async function apiCreateBookingRequest(payload) {
         ? `Direct booking with administrative override (${overriddenReqId}: "${clashEventTitle}") initiated by Facility Manager; forwarded directly to C&M Head for sanction.`
         : `Direct booking initiated by Facility Manager; forwarded directly to C&M Head for sanction.`;
     } else if (isOverride) {
-      remarks = `⚡ High-Priority Placement Drive Requisition (Overriding ${overriddenReqId}: "${clashEventTitle}"). Facility Manager override review required.`;
+      remarks = `High-Priority Placement Drive Requisition (Overriding ${overriddenReqId}: "${clashEventTitle}"). Facility Manager override review required.`;
     } else {
-      remarks = isPlacement ? `⚡ High-Priority Placement Drive Requisition. Submitted at ${ts}.` : `Submitted at ${ts}`;
+      remarks = isPlacement ? `High-Priority Placement Drive Requisition. Submitted at ${ts}.` : `Submitted at ${ts}`;
     }
   }
 
@@ -793,7 +793,7 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
           targetRole: confReq.requesterRole || (confReq.isFaculty ? "faculty" : "sc"),
           targetEmail: confReq.requesterEmail || "",
           decision: "Rejected",
-          title: `❌ Booking Rejected: Overbooked by Placement Cell (${confReq.facilityName})`,
+          title: `Booking Rejected: Overbooked by Placement Cell (${confReq.facilityName})`,
           message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date || ''} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been REJECTED because the venue was overbooked by the Placement Cell for '${r.eventName}'. Please submit a request for an alternate date or venue.`,
           createdAt: ts,
           isRead: false
@@ -828,7 +828,7 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
     notifs.unshift({
       notificationId: `NOTIF_${Date.now()}`, requestId: reqId, targetRole: r.requesterRole || (r.isFaculty ? "faculty" : "sc"),
       targetEmail: r.requesterEmail || "", decision: "Approved",
-      title: `✅ Approved: ${reqId} (${r.facilityName})`, message: r.remarks, createdAt: ts, isRead: false
+      title: `Approved: ${reqId} (${r.facilityName})`, message: r.remarks, createdAt: ts, isRead: false
     });
 
     // If an administrative or placement override was sanctioned by C&M Head, ensure conflicting booking is cancelled
@@ -849,7 +849,7 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
           targetRole: confReq.requesterRole || (confReq.isFaculty ? "faculty" : "sc"),
           targetEmail: confReq.requesterEmail || "",
           decision: "Rejected",
-          title: `❌ Booking Rejected: Overbooked by Placement Cell (${confReq.facilityName})`,
+          title: `Booking Rejected: Overbooked by Placement Cell (${confReq.facilityName})`,
           message: `Your booking for ${confReq.facilityName} on ${confReq.date || confReq.Booking_Date || ''} (${confReq.timeDisplay || ''}) for '${confReq.eventName}' has been officially REJECTED and sanctioned to Placement Cell for '${r.eventName}'. Please submit a request for an alternate venue or date.`,
           createdAt: ts,
           isRead: false
@@ -873,7 +873,7 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
     notifs.unshift({
       notificationId: `NOTIF_${Date.now()}`, requestId: reqId, targetRole: r.requesterRole || (r.isFaculty ? "faculty" : "sc"),
       targetEmail: r.requesterEmail || "", decision: "Rejected",
-      title: `❌ Rejected: ${reqId} (${r.facilityName})`, message: r.remarks, createdAt: ts, isRead: false
+      title: `Rejected: ${reqId} (${r.facilityName})`, message: r.remarks, createdAt: ts, isRead: false
     });
   } else if (action === "infocell_clear" || action === "dept_av_clear") {
     r.status = r.Status = "AV Notified";
@@ -885,7 +885,7 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
     notifs.unshift({
       notificationId: `NOTIF_${Date.now()}`, requestId: reqId, targetRole: r.requesterRole || (r.isFaculty ? "faculty" : "sc"),
       targetEmail: r.requesterEmail || "", decision: "AV Ready",
-      title: `🎧 AV Support Ready: ${reqId} (${r.facilityName})`, message: r.remarks, createdAt: ts, isRead: false
+      title: `AV Support Ready: ${reqId} (${r.facilityName})`, message: r.remarks, createdAt: ts, isRead: false
     });
   } else if (action === "cancel") {
     r.status = r.Status = "Rejected";
@@ -1004,9 +1004,9 @@ function renderTimestampTimelineHtml(r) {
   const avAt = r.avClearedAt || r.avForwardedAt;
   return `
     <div style="font-size:0.75rem; line-height:1.45; color:#334155;">
-      <div>🕒 <b>Submitted:</b> <span style="color:#0f172a; font-weight:700;">${sub}</span></div>
-      ${fwd && fwd !== sub ? `<div>➡️ <b>Processed/Fwd:</b> <span style="color:#1e40af; font-weight:600;">${fwd}</span></div>` : ""}
-      ${avAt ? `<div>🎧 <b>AV Routed/Done:</b> <span style="color:#6d28d9; font-weight:600;">${avAt}</span></div>` : ""}
+      <div><b>Submitted:</b> <span style="color:#0f172a; font-weight:700;">${sub}</span></div>
+      ${fwd && fwd !== sub ? `<div><b>Processed/Fwd:</b> <span style="color:#1e40af; font-weight:600;">${fwd}</span></div>` : ""}
+      ${avAt ? `<div><b>AV Routed/Done:</b> <span style="color:#6d28d9; font-weight:600;">${avAt}</span></div>` : ""}
     </div>
   `;
 }
@@ -1026,7 +1026,7 @@ function mountRequesterNotifications(navContainerSelector, dashboardContainerSel
     btn.id = "notifBellBtn";
     btn.type = "button";
     btn.style.cssText = "position:relative; background:#fffbeb; color:#92400e; border:1px solid #fde68a; padding:7px 14px; border-radius:20px; font-size:0.82rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;";
-    btn.innerHTML = `🔔 Alerts <span id="notifUnreadBadge" style="background:#dc2626; color:#fff; border-radius:999px; padding:1px 7px; font-size:0.72rem; display:none;">0</span>`;
+    btn.innerHTML = `Alerts <span id="notifUnreadBadge" style="background:#dc2626; color:#fff; border-radius:999px; padding:1px 7px; font-size:0.72rem; display:none;">0</span>`;
     btn.onclick = () => {
       const panel = document.getElementById("requesterNotifPanel");
       if (panel) {
@@ -1046,10 +1046,10 @@ function mountRequesterNotifications(navContainerSelector, dashboardContainerSel
     panel.innerHTML = `
       <div class="panel-header" style="margin-bottom:12px; padding-bottom:10px;">
         <div>
-          <h3 style="margin:0; font-size:1rem;"><span>🔔</span> Booking Decision Notifications (FR10)</h3>
+          <h3 style="margin:0; font-size:1rem;">Booking Decision Notifications (FR10)</h3>
           <p style="margin:2px 0 0 0; font-size:0.8rem; color:#64748b;">Real-time approval, rejection, and AV dispatch alerts across connected laptops</p>
         </div>
-        <button type="button" id="btnMarkNotifsRead" class="btn-sm btn-details">✓ Mark All Read</button>
+        <button type="button" id="btnMarkNotifsRead" class="btn-sm btn-details">Mark All Read</button>
       </div>
       <div id="requesterNotifList" style="display:flex; flex-direction:column; gap:8px;"></div>
     `;

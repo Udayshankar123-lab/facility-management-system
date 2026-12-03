@@ -233,9 +233,9 @@
     </div>
     <div class="nav-actions">
       <div class="user-pill">
-        🎧 <b id="navAVName">Prof. Raghavendra Rao (InfoCell Coordinator)</b> &nbsp;(<span id="navAVEmail">infocell@kletech.ac.in</span>)
+ <b id="navAVName">Prof. Raghavendra Rao (InfoCell Coordinator)</b> &nbsp;(<span id="navAVEmail">infocell@kletech.ac.in</span>)
       </div>
-      <button class="btn-logout" onclick="logout()">Logout ⎋</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
   </nav>
 
@@ -248,7 +248,7 @@
         <h1>InfoCell Department Head Portal</h1>
         <p>Audio-Visual Technical Clearance &amp; Stage Systems Logistics</p>
       </div>
-      <div class="header-scope-pill">🎧 Technical &amp; AV Sign-Off</div>
+      <div class="header-scope-pill">Technical &amp; AV Sign-Off</div>
     </div>
 
     <!-- METRICS GRID -->
@@ -258,28 +258,24 @@
           <div class="stat-title">Awaiting AV Clearance</div>
           <div class="stat-value" id="avPendingCount">0</div>
         </div>
-        <div class="metric-icon metric-amber">🔔</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title">AV Clearance Granted</div>
           <div class="stat-value" id="avClearedCount">0</div>
         </div>
-        <div class="metric-icon metric-green">✅</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title">Total Confirmed Events</div>
           <div class="stat-value" id="avTotalCount">0</div>
         </div>
-        <div class="metric-icon metric-blue">📋</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title">Primary Venue Setup</div>
           <div class="stat-value" style="font-size:1.15rem; color:#a80f0a;">Auditorium (485)</div>
         </div>
-        <div class="metric-icon metric-red">🏛️</div>
       </div>
     </div>
 
@@ -287,7 +283,7 @@
     <div class="panel">
       <div class="panel-header">
         <div>
-          <h3><span>🎧</span> KLE Tech Auditorium — Events Requiring InfoCell AV Clearance</h3>
+          <h3>KLE Tech Auditorium — Events Requiring InfoCell AV Clearance</h3>
           <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
             InfoCell handles AV technical clearance strictly for <b>KLE Tech Auditorium</b>. Approved bookings for all other halls are routed directly to their respective departments.
           </p>
@@ -302,7 +298,7 @@
     <div class="panel">
       <div class="panel-header">
         <div>
-          <h3><span>📋</span> Master Confirmed Campus Schedule</h3>
+          <h3>Master Confirmed Campus Schedule</h3>
           <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
             Read-only overview of all university events confirmed by C&amp;M Head and Department HODs
           </p>
@@ -335,11 +331,11 @@
     <div class="modal-card" style="max-width: 640px;">
       <div class="modal-header">
         <h3>InfoCell Technical Clearance Slip</h3>
-        <button onclick="closeModal('modalJobCard')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">✕</button>
+        <button onclick="closeModal('modalJobCard')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">&times;</button>
       </div>
       <div class="modal-body" id="jobCardBody"></div>
       <div class="modal-footer" style="display:flex; justify-content:space-between;">
-        <button class="btn-sm btn-details" onclick="window.print()">🖨️ Print Slip</button>
+        <button class="btn-sm btn-details" onclick="window.print()">Print Slip</button>
         <button class="btn-sm btn-approve" onclick="closeModal('modalJobCard')">Close</button>
       </div>
     </div>
@@ -350,7 +346,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="detTitle">Request Details</h3>
-        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">✕</button>
+        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">&times;</button>
       </div>
       <div class="modal-body" id="detBody"></div>
       <div class="modal-footer">
@@ -406,7 +402,6 @@
       if (auditoriumConfirmed.length === 0) {
         container.innerHTML = `
           <div style="text-align:center; padding:36px; color:#64748b;">
-            <div style="font-size:2rem; margin-bottom:8px;">🎧</div>
             <div style="font-weight:700;">No confirmed KLE Tech Auditorium events in the InfoCell queue.</div>
             <div style="font-size:0.82rem; margin-top:4px;">Sanctioned KLE Tech Auditorium events will appear here automatically (non-Auditorium halls go to their respective Dept AV teams).</div>
           </div>
@@ -424,12 +419,12 @@
                     <strong style="font-family:monospace; color:#8B1528;">${r.id}</strong>
                     <h4 style="margin:0; font-size:1.15rem; font-weight:800; color:#0f172a;">${r.eventName}</h4>
                     ${!isCleared 
-                      ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">🔔 Awaiting Auditorium AV Clearance</span>'
-                      : '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">✅ Auditorium AV Cleared &amp; Dispatched</span>'
+                      ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">Awaiting Auditorium AV Clearance</span>'
+                      : '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:800;">Auditorium AV Cleared &amp; Dispatched</span>'
                     }
                   </div>
                   <div style="font-size:0.86rem; color:#475569; margin-bottom:6px;">
-                    🏛️ <b>${r.facilityName}</b> (${r.facilityType}) &bull; 📅 <b>${r.date || r.Booking_Date || r.booking_date || '—'}</b> &bull; ⏰ <b>${timeLabel}</b> &bull; 👥 <b>${r.attendees} delegates</b>
+ <b>${r.facilityName}</b> (${r.facilityType}) &bull; <b>${r.date || r.Booking_Date || r.booking_date || '—'}</b> &bull; <b>${timeLabel}</b> &bull; <b>${r.attendees} delegates</b>
                   </div>
                   <div style="font-size:0.8rem; color:#64748b; margin-bottom:6px;">
                     Requester: <b>${r.requesterName}</b> (${r.requesterDeptName || 'Campus'}) &bull; Approval: <i>${r.currentStage}</i>
@@ -440,10 +435,10 @@
 
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                   ${!isCleared
-                    ? `<button class="av-action-btn" onclick="grantAVClearance('${r.id}')">🎧 Grant Auditorium AV Clearance</button>`
-                    : `<button class="av-done-btn">✅ Clearance Granted</button>`
+                    ? `<button class="av-action-btn" onclick="grantAVClearance('${r.id}')">Grant Auditorium AV Clearance</button>`
+                    : `<button class="av-done-btn">Clearance Granted</button>`
                   }
-                  <button class="btn-slip" onclick="openJobCard('${r.id}')">📄 AV Job Card</button>
+                  <button class="btn-slip" onclick="openJobCard('${r.id}')">AV Job Card</button>
                   <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
                 </div>
               </div>
@@ -453,25 +448,25 @@
                 <div class="av-checklist-title">Auditorium Audio-Visual &amp; Stage Technical Checklist:</div>
                 <div class="av-checklist-grid">
                   <label class="av-check-item">
-                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 🎤 PA System &amp; Podium Mic
+                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> PA System &amp; Podium Mic
                   </label>
                   <label class="av-check-item">
-                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 🎙️ Wireless Handheld &amp; Collar Mics
+                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> Wireless Handheld &amp; Collar Mics
                   </label>
                   <label class="av-check-item">
-                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 📽️ High-Lumen Laser Projector
+                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> High-Lumen Laser Projector
                   </label>
                   <label class="av-check-item">
-                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 🎥 4K Live-Streaming &amp; Recording Kit
+                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 4K Live-Streaming &amp; Recording Kit
                   </label>
                   <label class="av-check-item">
-                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 💡 Stage Lighting &amp; Spotlights
+                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> Stage Lighting &amp; Spotlights
                   </label>
                   <label class="av-check-item">
-                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> ⚡ Backup UPS &amp; Power Phase
+                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> Backup UPS &amp; Power Phase
                   </label>
                   <label class="av-check-item">
-                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> 👨‍💻 InfoCell Technician On-Duty
+                    <input type="checkbox" ${isCleared ? 'checked disabled' : 'checked'}> InfoCell Technician On-Duty
                   </label>
                 </div>
               </div>
@@ -502,19 +497,19 @@
                 <div style="font-size:0.74rem; color:#475569; margin-top:2px;"><b>${r.attendees}</b> delegates</div>
               </td>
               <td>
-                <div style="font-weight:700;">📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
-                <div style="font-size:0.78rem; color:#64748b;">⏰ ${timeLabel}</div>
+                <div style="font-weight:700;">${r.date || r.Booking_Date || r.booking_date || '—'}</div>
+                <div style="font-size:0.78rem; color:#64748b;">${timeLabel}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
               <td><span class="badge badge-confirmed">${isCleared ? 'AV Cleared' : 'Confirmed'}</span></td>
               <td>
                 ${isAud
                   ? (isCleared
-                      ? '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">✅ InfoCell AV Cleared</span>'
-                      : '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">🔔 InfoCell Setup Pending</span>')
+                      ? '<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">InfoCell AV Cleared</span>'
+                      : '<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">InfoCell Setup Pending</span>')
                   : (isCleared
-                      ? `<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">✅ ${r.avSupportAuthority || 'Dept AV'} Cleared</span>`
-                      : `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">🏢 Routed to ${r.avSupportAuthority || 'Dept AV'}</span>`)
+                      ? `<span style="background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">${r.avSupportAuthority || 'Dept AV'} Cleared</span>`
+                      : `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:4px 10px; border-radius:8px; font-size:0.75rem; font-weight:800;">Routed to ${r.avSupportAuthority || 'Dept AV'}</span>`)
                 }
               </td>
             </tr>
@@ -534,10 +529,10 @@
           actorUserId: (avUser && avUser.userId) || "USR_07"
         });
         if (!res.ok) {
-          alert(`⚠️ Error: ${res.error}`);
+          alert(`Error: ${res.error}`);
           return;
         }
-        alert(`✅ Auditorium AV Clearance granted for ${id}!`);
+        alert(`Auditorium AV Clearance granted for ${id}!`);
         renderPage();
       }
     }
@@ -560,8 +555,8 @@
             <div><strong>Booking ID:</strong> ${r.id}</div>
             <div><strong>Target Facility:</strong> <span style="color:#a80f0a; font-weight:800;">${r.facilityName}</span></div>
             <div><strong>Expected Delegates:</strong> ${r.attendees}</div>
-            <div><strong>Event Date:</strong> 📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
-            <div><strong>Scheduled Time:</strong> ⏰ ${timeLabel}</div>
+            <div><strong>Event Date:</strong> ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
+            <div><strong>Scheduled Time:</strong> ${timeLabel}</div>
             <div><strong>Organizer:</strong> ${r.requesterName}</div>
             <div><strong>Event Title:</strong> ${r.eventName}</div>
           </div>
@@ -580,9 +575,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #cbd5e1; padding-top:14px; font-size:0.82rem;">
             <div>
               <b>Clearance Status:</b> 
-              <span style="font-weight:800; color:${isCleared ? '#166534' : '#b45309'};">
-                ${isCleared ? '✅ CLEARED &amp; DISPATCHED' : '⏳ PENDING ON-SITE CLEARANCE'}
-              </span>
+              <span style="font-weight:800; color:${isCleared ? '#166534' : '#b45309'};">${isCleared ? ' CLEARED &amp; DISPATCHED' : ' PENDING ON-SITE CLEARANCE'}</span>
             </div>
             <div style="text-align:right;">
               <div style="font-weight:800; color:#0f172a;">Prof. Raghavendra Rao</div>
@@ -604,8 +597,8 @@
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
-        <p style="margin-bottom:8px;"><strong>Date &amp; Time:</strong> 📅 ${r.date || r.Booking_Date || r.booking_date || '—'} &nbsp;⏰ ${timeLabel}</p>
-        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
+        <p style="margin-bottom:8px;"><strong>Date &amp; Time:</strong> ${r.date || r.Booking_Date || r.booking_date || '—'} &nbsp;${timeLabel}</p>
+        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> ${r.submittedAt || r.Submitted_At || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees}</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Current Stage:</strong> ${r.currentStage}</p>

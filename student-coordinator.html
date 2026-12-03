@@ -272,7 +272,7 @@
       <div id="scUserPill" style="font-size:0.88rem; font-weight:700; color:#991b1b; background:#fef2f2; padding:6px 16px; border-radius:20px; border:1px solid #fecaca;">
         <span id="navRolePrefix">Student Coordinator</span>: <b id="navSCName">Anand Meti</b>
       </div>
-      <button class="btn-logout" onclick="logout()">Logout ⎋</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
   </nav>
 
@@ -284,7 +284,7 @@
         <h1>Campus Facility Requester Portal</h1>
       </div>
       <button class="btn-header-gold" onclick="switchTab('request')">
-        ⚡ Request Facility Booking
+ Request Facility Booking
       </button>
     </div>
 
@@ -292,7 +292,6 @@
     <div id="overbookedAlertBanner" style="display:none; margin-bottom:24px; background:#fff1f2; border:1.5px solid #f43f5e; border-radius:14px; padding:18px 24px; box-shadow:0 4px 14px rgba(225,29,72,0.12);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
         <div style="display:flex; align-items:flex-start; gap:14px;">
-          <span style="font-size:1.8rem; line-height:1;">⚠️</span>
           <div>
             <h4 style="margin:0 0 6px 0; font-size:1.02rem; font-weight:800; color:#9f1239;">
               Notice: Venue Booking Rejected &amp; Overbooked by Placement Cell
@@ -301,7 +300,7 @@
           </div>
         </div>
         <button class="btn-sm" style="background:#be123c; color:#ffffff; border:none; padding:8px 18px; border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer;" onclick="switchTab('request')">
-          ⚡ Request Alternate Venue / Slot ➔
+ Request Alternate Venue / Slot 
         </button>
       </div>
     </div>
@@ -310,13 +309,13 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
-          🏛️ Campus Facilities Catalog
+ Campus Facilities Catalog
         </button>
         <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
-          📝 Booking History (<span id="tabHistoryCount">0</span>)
+ Booking History (<span id="tabHistoryCount">0</span>)
         </button>
         <button id="btnTabRequest" class="role-tab" onclick="switchTab('request')">
-          ⚡ Request Facility Booking
+ Request Facility Booking
         </button>
       </div>
     </div>
@@ -328,7 +327,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
+            <h3>Official Campus Facilities Directory</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
               4 Centralised Campus Halls (Auditorium, Arch, SMSR, Mech) + 3 Departmental Venues (Civil, E&amp;C, Biotech).
             </p>
@@ -353,35 +352,31 @@
             <div class="stat-title">Total Requests</div>
             <div class="stat-value" id="scTotalCount">0</div>
           </div>
-          <div class="metric-icon metric-red">📋</div>
         </div>
         <div class="metric-card">
           <div>
             <div class="stat-title">Pending Approvals</div>
             <div class="stat-value" id="scPendingCount">0</div>
           </div>
-          <div class="metric-icon metric-amber">⏳</div>
         </div>
         <div class="metric-card">
           <div>
             <div class="stat-title">Confirmed Bookings</div>
             <div class="stat-value" id="scConfirmedCount">0</div>
           </div>
-          <div class="metric-icon metric-green">✅</div>
         </div>
         <div class="metric-card">
           <div>
             <div class="stat-title">Available Facilities</div>
             <div class="stat-value" id="scFacilityCount">9</div>
           </div>
-          <div class="metric-icon metric-purple">🏛️</div>
         </div>
       </div>
 
       <!-- REQUESTS TABLE -->
       <div class="panel">
         <div class="panel-header">
-          <h3><span>📝</span> Submitted Booking History &amp; Live Approval Status</h3>
+          <h3>Submitted Booking History &amp; Live Approval Status</h3>
           <span id="scBadgeCount" class="panel-badge">0 Records</span>
         </div>
         <div class="table-responsive">
@@ -411,7 +406,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>⚡</span> Request Facility (Real-Time Availability &amp; Capacity Matching)</h3>
+            <h3>Request Facility (Real-Time Availability &amp; Capacity Matching)</h3>
           </div>
           <button class="btn-sm btn-details" onclick="switchTab('history')">View Booking History</button>
         </div>
@@ -420,7 +415,7 @@
           <!-- LEFT COLUMN: INPUT PARAMETERS -->
           <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:16px; padding:24px;">
             <div id="placementDeptNotice" style="display:none; background:#fdf4ff; border:1.5px solid #c084fc; border-radius:10px; padding:12px 16px; margin-bottom:16px; color:#581c87; font-size:0.86rem; font-weight:700;">
-              ⚡ <strong>Placement Cell High-Priority Mode Active:</strong> You are granted institutional priority. If a desired facility is currently reserved by another department, you can proceed with a Priority Overbooking requisition. The Facility Manager will reallocate the venue for your placement drive.
+ <strong>Placement Cell High-Priority Mode Active:</strong> You are granted institutional priority. If a desired facility is currently reserved by another department, you can proceed with a Priority Overbooking requisition. The Facility Manager will reallocate the venue for your placement drive.
             </div>
 
             <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-top:0; margin-bottom:16px;">
@@ -483,9 +478,7 @@
               <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin:0;">
                 2. Live Facilities Availability Analysis
               </h4>
-              <span id="analysisSummaryBadge" class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">
-                Real-Time Evaluator
-              </span>
+              <span id="analysisSummaryBadge" class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">Real-Time Evaluator</span>
             </div>
 
             <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;" id="analysisMetaText">
@@ -504,7 +497,7 @@
                   <div id="selectedFacilityLabel" style="font-size:1.05rem; font-weight:800; color:var(--text-main);">-</div>
                 </div>
                 <button type="button" id="btnSubmitBooking" class="btn-submit-booking" onclick="handleSubmitBooking()">
-                  ✓ Submit Booking Request for Review
+ Submit Booking Request for Review
                 </button>
               </div>
             </div>
@@ -519,7 +512,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="detTitle" style="margin:0;">Request Details</h3>
-        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">✕</button>
+        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">&times;</button>
       </div>
       <div class="modal-body" id="detBody"></div>
       <div class="modal-footer">
@@ -699,7 +692,7 @@
             </div>
 
             <button class="btn-catalog-book" onclick="startBookingForVenue('${vName}')">
-              ⚡ Request Booking for This Facility
+ Request Booking for This Facility
             </button>
           </div>
         `;
@@ -730,7 +723,7 @@
             const oDate = o.date || o.Booking_Date || o.booking_date || o.bookingDate || '—';
             const oTime = o.timeDisplay || o.timeSlot || `${o.startTime || ''} - ${o.endTime || ''}`;
             const pEvent = o.overbookingEventName ? ` ("${o.overbookingEventName}")` : '';
-            return `• Requisition <b>${o.id}</b> for <b>${o.facilityName}</b> on <b>📅 ${oDate}</b> (${oTime}) was rejected &amp; reallocated for the institutional Placement Drive${pEvent}.`;
+            return `• Requisition <b>${o.id}</b> for <b>${o.facilityName}</b> on <b>${oDate}</b> (${oTime}) was rejected &amp; reallocated for the institutional Placement Drive${pEvent}.`;
           }).join('<br/>');
         } else {
           alertBanner.style.display = 'none';
@@ -753,25 +746,25 @@
         <tr style="${isCancelledForPlacement ? 'background:#fff1f2; border-left:4px solid #e11d48;' : (isPriority ? 'background:#faf5ff;' : '')}">
           <td>
             <b style="color:var(--kle-crimson);">${r.id}</b>
-            ${isCancelledForPlacement ? `<br/><span class="badge" style="background:#ffe4e6; color:#9f1239; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block; border:1px solid #fecdd3;">⚠️ Overbooked by Placement Cell</span>` : (isPriority ? `<br/><span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block;">⚡ Placement Priority</span>` : '')}
+            ${isCancelledForPlacement ? `<br/><span class="badge" style="background:#ffe4e6; color:#9f1239; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block; border:1px solid #fecdd3;">Overbooked by Placement Cell</span>` : (isPriority ? `<br/><span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.68rem; font-weight:800; margin-top:3px; display:inline-block;">Placement Priority</span>` : '')}
           </td>
           <td>
             <strong>${r.eventName}</strong>
             <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">By: ${r.requesterName}</div>
             <div style="margin-top:3px;">${deptTag}</div>
-            ${r.overriddenRequestId ? `<div style="font-size:0.72rem; color:#7e22ce; font-weight:700; margin-top:2px;">⚡ Overrides: ${r.overriddenRequestId}</div>` : ''}
+            ${r.overriddenRequestId ? `<div style="font-size:0.72rem; color:#7e22ce; font-weight:700; margin-top:2px;">Overrides: ${r.overriddenRequestId}</div>` : ''}
           </td>
           <td>
             <strong>${r.facilityName}</strong>
             <div style="font-size:0.74rem; color:#64748b;">${r.facilityType} &bull; <b>${r.attendees}</b> seats</div>
           </td>
           <td>
-            <b>📅 ${dateDisplay}</b>
-            <div style="font-size:0.78rem; color:#0f172a; font-weight:700;">⏰ ${r.timeDisplay || r.timeSlot}</div>
+            <b>${dateDisplay}</b>
+            <div style="font-size:0.78rem; color:#0f172a; font-weight:700;">${r.timeDisplay || r.timeSlot}</div>
           </td>
           <td>${renderTimestampTimelineHtml(r)}</td>
           <td style="font-size:0.8rem; color:${isCancelledForPlacement ? '#be123c' : '#475569'}; font-weight:${isCancelledForPlacement ? '800' : '600'};">
-            ${isCancelledForPlacement ? '❌ Rejected: Overbooked by Placement Cell' : r.currentStage}
+            ${isCancelledForPlacement ? 'Rejected: Overbooked by Placement Cell' : r.currentStage}
           </td>
           <td>
             ${isCancelledForPlacement
@@ -808,7 +801,7 @@
       // Validation
       if (!startTime || !endTime) {
         alertBox.style.display = 'block';
-        alertBox.innerText = '⚠️ Please enter both Start Time and End Time.';
+        alertBox.innerText = 'Please enter both Start Time and End Time.';
         container.innerHTML = '';
         submitBox.style.display = 'none';
         return;
@@ -819,7 +812,7 @@
 
       if (sMin >= eMin) {
         alertBox.style.display = 'block';
-        alertBox.innerText = '⚠️ Invalid Time: Start Time must be strictly earlier than End Time.';
+        alertBox.innerText = 'Invalid Time: Start Time must be strictly earlier than End Time.';
         container.innerHTML = '';
         submitBox.style.display = 'none';
         return;
@@ -827,7 +820,7 @@
 
       if (eMin - sMin < 30) {
         alertBox.style.display = 'block';
-        alertBox.innerText = '⚠️ Minimum booking duration is 30 minutes.';
+        alertBox.innerText = 'Minimum booking duration is 30 minutes.';
         container.innerHTML = '';
         submitBox.style.display = 'none';
         return;
@@ -914,7 +907,7 @@
       // 1. Available Venues Section
       if (availableVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#059669; margin-top:14px; margin-bottom:10px;">
-          🟢 Available Facilities (${availableVenues.length} Ready for Selection)
+ Available Facilities (${availableVenues.length} Ready for Selection)
         </div>`;
 
         availableVenues.forEach(v => {
@@ -935,12 +928,12 @@
                     ${vType} | Dept: <b>${vDept}</b> | Capacity: <b>${vCap} seats</b>
                   </div>
                   <div style="font-size:0.8rem; color:#059669; font-weight:700; margin-top:6px;">
-                    ✓ Available for ${sDisplay} – ${eDisplay}
+ Available for ${sDisplay} – ${eDisplay}
                   </div>
                 </div>
                 <div>
                   <button type="button" class="btn-sm btn-approve" style="padding:6px 14px; font-size:0.82rem;">
-                    ${isSelected ? '✓ Selected' : 'Select Facility'}
+                    ${isSelected ? 'Selected' : 'Select Facility'}
                   </button>
                 </div>
               </div>
@@ -950,7 +943,7 @@
       } else {
         html += `
           <div style="padding:14px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; color:#92400e; font-size:0.88rem; margin-bottom:14px;">
-            ⚠️ No facilities are currently 100% available for this exact time and capacity. Review the ready-to-use times below to adjust your schedule.
+ No facilities are currently 100% available for this exact time and capacity. Review the ready-to-use times below to adjust your schedule.
           </div>
         `;
       }
@@ -958,7 +951,7 @@
       // 2. Busy Facilities Section (With Placement Overbooking if Placement Cell)
       if (busyVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#dc2626; margin-top:16px; margin-bottom:10px;">
-          🔴 Busy / Reserved Facilities (${busyVenues.length})
+ Busy / Reserved Facilities (${busyVenues.length})
         </div>`;
 
         busyVenues.forEach(item => {
@@ -977,21 +970,21 @@
                   <div style="flex:1; min-width:240px;">
                     <div style="display:flex; align-items:center; gap:8px;">
                       <h4 style="margin:0; font-size:1rem; font-weight:800; color:#0f172a;">${vName}</h4>
-                      <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-weight:800; font-size:0.72rem;">⚡ Overbookable</span>
+                      <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-weight:800; font-size:0.72rem;">Overbookable</span>
                     </div>
                     <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">
                       Capacity: <b>${vCap} seats</b> | Dept: <b>${vDept}</b>
                     </div>
                     <div style="font-size:0.82rem; color:#be123c; font-weight:700; margin-top:4px;">
-                      ⚠️ Currently Reserved: "${item.clashEvent}" (${item.clashTime})
+ Currently Reserved: "${item.clashEvent}" (${item.clashTime})
                     </div>
                     <div style="font-size:0.8rem; color:#6b21a8; font-weight:700; margin-top:6px; background:#f5f3ff; border:1px solid #d8b4fe; border-radius:6px; padding:6px 10px;">
-                      ⚡ <strong>Placement Priority Privilege:</strong> You can proceed to overbook this facility. Upon review, the Facility Manager will cancel the conflicting booking and reallocate the venue for the Placement Drive.
+ <strong>Placement Priority Privilege:</strong> You can proceed to overbook this facility. Upon review, the Facility Manager will cancel the conflicting booking and reallocate the venue for the Placement Drive.
                     </div>
                   </div>
                   <div style="text-align:right;">
                     <button type="button" class="btn-sm" style="background:${isSelected ? '#581c87' : '#7e22ce'}; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; box-shadow:0 2px 6px rgba(126,34,206,0.3);" onclick="selectFacilityForBooking('${vName}', true, '${item.clashId}')">
-                      ${isSelected ? '✓ Overbooking Selected' : '⚡ Request Priority Overbooking'}
+                      ${isSelected ? 'Overbooking Selected' : 'Request Priority Overbooking'}
                     </button>
                   </div>
                 </div>
@@ -1007,13 +1000,13 @@
                       Capacity: <b>${vCap} seats</b> | Dept: <b>${vDept}</b>
                     </div>
                     <div style="font-size:0.82rem; color:#991b1b; font-weight:700; margin-top:4px;">
-                      ⚠️ Clash with "${item.clashEvent}" (${item.clashTime})
+ Clash with "${item.clashEvent}" (${item.clashTime})
                     </div>
                   </div>
                   <span class="badge badge-rejected">Busy / Conflicted</span>
                 </div>
                 <div class="ready-time-box">
-                  💡 Ready to Use: Available on <u>${item.readyDate}</u> from <b>${item.readyTime} onwards</b>.
+ Ready to Use: Available on <u>${item.readyDate}</u> from <b>${item.readyTime} onwards</b>.
                 </div>
               </div>
             `;
@@ -1024,7 +1017,7 @@
       // 3. Ineligible Capacity Facilities
       if (ineligibleVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#64748b; margin-top:16px; margin-bottom:10px;">
-          ⚪ Insufficient Capacity (${ineligibleVenues.length} Facilities)
+ Insufficient Capacity (${ineligibleVenues.length} Facilities)
         </div>`;
 
         ineligibleVenues.forEach(item => {
@@ -1078,20 +1071,20 @@
           if (isOverride) {
             if (overrideNotice) {
               overrideNotice.style.display = 'block';
-              overrideNotice.innerHTML = `⚡ <strong>Priority Overbooking Requisition:</strong> Requesting <u>${sName}</u> will request the Facility Manager to cancel the conflicting booking (<em>"${selectedFacilityForBooking.clashEventName || 'Existing Booking'}"</em>) and reallocate this venue for your Placement Drive.`;
+              overrideNotice.innerHTML = `<strong>Priority Overbooking Requisition:</strong> Requesting <u>${sName}</u> will request the Facility Manager to cancel the conflicting booking (<em>"${selectedFacilityForBooking.clashEventName || 'Existing Booking'}"</em>) and reallocate this venue for your Placement Drive.`;
             }
             if (submitBtn) {
               submitBtn.style.background = '#7e22ce';
-              submitBtn.innerText = '⚡ Submit Placement Priority Overbooking';
+              submitBtn.innerText = 'Submit Placement Priority Overbooking';
             }
             document.getElementById('selectedFacilityLabel').innerHTML = 
-              `<span style="color:#7e22ce;">${sName} (${sCap} seats | ${sType})</span> <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.75rem; margin-left:6px;">⚡ PRIORITY OVERBOOKING</span>`;
+              `<span style="color:#7e22ce;">${sName} (${sCap} seats | ${sType})</span> <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.75rem; margin-left:6px;">PRIORITY OVERBOOKING</span>`;
           } else {
             if (overrideNotice) overrideNotice.style.display = 'none';
             if (submitBtn) {
               submitBtn.style.background = '';
               submitBtn.style.color = '#ffffff';
-              submitBtn.innerText = '✓ Submit Booking Request for Review';
+              submitBtn.innerText = 'Submit Booking Request for Review';
             }
             document.getElementById('selectedFacilityLabel').innerText = 
               `${sName} (${sCap} seats | ${sType})`;
@@ -1143,7 +1136,7 @@
     // [TC-E1-04 & TC-E4-01] E1/E4 SC Booking Intake & Atomic Submit Lock Test (FR2, 11 Depts, FR13): Sends club + dept to Neo4j API
     async function handleSubmitBooking() {
       if (!selectedFacilityForBooking) {
-        showToast("⚠️ Please select one of the available facilities first.", "error");
+        showToast("Please select one of the available facilities first.", "error");
         return;
       }
 
@@ -1166,7 +1159,7 @@
       const purpose = document.getElementById('formPurpose').value.trim();
 
       if (!eventName || !orgName || !date || !startTime || !endTime || !purpose) {
-        showToast("⚠️ Please fill in all event, organizer, and timing details.", "error");
+        showToast("Please fill in all event, organizer, and timing details.", "error");
         return;
       }
 
@@ -1199,7 +1192,7 @@
       });
 
       if (!res.ok) {
-        showToast(`⚠️ Booking Blocked: ${res.error}`, "error");
+        showToast(`Booking Blocked: ${res.error}`, "error");
         evaluateFacilityAvailability();
         return;
       }
@@ -1207,9 +1200,9 @@
       const created = res.request;
       requests = getStoredRequests();
       if (isOverride) {
-        showToast(`⚡ Priority Requisition ${created.id} submitted! Facility Manager will reallocate ${facName} and cancel conflicting booking.`, "success");
+        showToast(`Priority Requisition ${created.id} submitted! Facility Manager will reallocate ${facName} and cancel conflicting booking.`, "success");
       } else {
-        showToast(`🎉 Success! Request ${created.id} for ${facName} submitted successfully!`, "success");
+        showToast(`Success! Request ${created.id} for ${facName} submitted successfully!`, "success");
       }
 
       selectedFacilityForBooking = null;
@@ -1239,7 +1232,7 @@
       document.getElementById('detBody').innerHTML = `
         ${isCancelledForPlacement ? `
         <div style="background:#fff1f2; border:1.5px solid #fecdd3; border-radius:10px; padding:14px; margin-bottom:14px; color:#9f1239;">
-          <div style="font-weight:800; font-size:0.92rem; margin-bottom:4px;">⚠️ Venue Reallocated to Placement Cell</div>
+          <div style="font-weight:800; font-size:0.92rem; margin-bottom:4px;">Venue Reallocated to Placement Cell</div>
           <div style="font-size:0.84rem; line-height:1.4;">
             This booking was rejected because the venue was overbooked by the <strong>Placement Cell</strong> for <em>"${r.overbookingEventName || 'University Campus Placement Drive'}"</em>. Please submit a new request for an alternate venue or time slot.
           </div>
@@ -1249,12 +1242,12 @@
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName}</p>
         <p style="margin-bottom:8px;"><strong>Department:</strong> ${r.requesterDeptName || 'University Event'}</p>
-        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${dateDisplay} &nbsp;⏰ ${r.timeDisplay || r.timeSlot}</p>
-        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
-        ${r.forwardedAt ? `<p style="margin-bottom:8px;"><strong>Last Forwarded / Reviewed:</strong> ➡️ ${r.forwardedAt}</p>` : ''}
+        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> ${dateDisplay} &nbsp;${r.timeDisplay || r.timeSlot}</p>
+        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> ${r.submittedAt || r.Submitted_At || '—'}</p>
+        ${r.forwardedAt ? `<p style="margin-bottom:8px;"><strong>Last Forwarded / Reviewed:</strong> ${r.forwardedAt}</p>` : ''}
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} participants</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose}</p>
-        <p style="margin-bottom:8px;"><strong>Approval Stage:</strong> ${isCancelledForPlacement ? '<span style="color:#be123c; font-weight:800;">❌ Rejected: Overbooked by Placement Cell</span>' : r.currentStage}</p>
+        <p style="margin-bottom:8px;"><strong>Approval Stage:</strong> ${isCancelledForPlacement ? '<span style="color:#be123c; font-weight:800;">Rejected: Overbooked by Placement Cell</span>' : r.currentStage}</p>
         <p style="margin-bottom:8px;"><strong>Status:</strong> ${isCancelledForPlacement ? '<span class="badge" style="background:#ffe4e6; color:#be123c; font-weight:800; border:1px solid #fecdd3;">Rejected (Overbooked by Placement Cell)</span>' : `<span class="badge ${getStatusBadge(r.status)}">${r.status}</span>`}</p>
         <p style="margin-bottom:0;"><strong>Audit Trail:</strong> ${r.remarks || 'No remarks recorded'}</p>
       `;

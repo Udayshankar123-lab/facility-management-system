@@ -367,9 +367,9 @@
     </div>
     <div class="nav-actions">
       <div style="font-size:0.85rem; font-weight:700; color:#8B1528; background:#fef2f2; padding:6px 14px; border-radius:20px; border:1px solid #fecaca;">
-        👨‍🏫 Logged in as: <b id="navFacultyName">Prof. Anitha Naragund</b> (<span id="navFacultyEmail">faculty@kletech.ac.in</span>)
+ Logged in as: <b id="navFacultyName">Prof. Anitha Naragund</b> (<span id="navFacultyEmail">faculty@kletech.ac.in</span>)
       </div>
-      <button class="btn-logout" onclick="logout()">Logout ⎋</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
   </nav>
 
@@ -383,7 +383,7 @@
         <p>Academic Requisition, Curriculum Scheduling &amp; Priority Venue Governance</p>
       </div>
       <button class="btn-header-gold" onclick="switchTab('request')">
-        ⚡ Request Academic Facility
+ Request Academic Facility
       </button>
     </div>
 
@@ -394,28 +394,24 @@
           <div class="stat-title">My Requisitions</div>
           <div class="stat-value" id="kpiTotal">0</div>
         </div>
-        <div class="metric-icon metric-red">📚</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title">Confirmed &amp; Sanctioned</div>
           <div class="stat-value" id="kpiConfirmed">0</div>
         </div>
-        <div class="metric-icon metric-green">✅</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title">Under Review</div>
           <div class="stat-value" id="kpiPending">0</div>
         </div>
-        <div class="metric-icon metric-amber">⏳</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title">AV Support Ready</div>
           <div class="stat-value" id="kpiAV">0</div>
         </div>
-        <div class="metric-icon metric-purple">🎧</div>
       </div>
     </div>
 
@@ -423,13 +419,13 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
-          🏛️ Campus Facilities Catalog (7 Venues)
+ Campus Facilities Catalog (7 Venues)
         </button>
         <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
-          📋 My Academic Requisitions (<span id="tabHistoryCount">0</span>)
+ My Academic Requisitions (<span id="tabHistoryCount">0</span>)
         </button>
         <button id="btnTabRequest" class="role-tab" onclick="switchTab('request')">
-          ⚡ Request Academic Facility
+ Request Academic Facility
         </button>
       </div>
 
@@ -445,7 +441,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>🏛️</span> Official Campus Facilities Directory</h3>
+            <h3>Official Campus Facilities Directory</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
               4 Centralised Auditoriums &amp; Halls + 3 Departmental Venues. Verified seating capacities and AV technical specifications.
             </p>
@@ -466,7 +462,7 @@
       <!-- REQUESTS TABLE -->
       <div class="panel">
         <div class="panel-header">
-          <h3><span>📝</span> My Submitted Academic Requisitions &amp; Sanctions</h3>
+          <h3>My Submitted Academic Requisitions &amp; Sanctions</h3>
           <span id="facultyBadgeCount" class="panel-badge">0 Records</span>
         </div>
         <div class="table-responsive">
@@ -496,7 +492,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>⚡</span> Academic Facility Requisition (Real-Time Availability &amp; Priority Matching)</h3>
+            <h3>Academic Facility Requisition (Real-Time Availability &amp; Priority Matching)</h3>
           </div>
           <button class="btn-sm btn-details" onclick="switchTab('history')">View Requisition History</button>
         </div>
@@ -575,9 +571,7 @@
               <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin:0;">
                 2. Live Facilities Availability Analysis
               </h4>
-              <span id="analysisSummaryBadge" class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">
-                Real-Time Evaluator
-              </span>
+              <span id="analysisSummaryBadge" class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">Real-Time Evaluator</span>
             </div>
             <p id="analysisMetaText" style="font-size:0.82rem; color:var(--text-muted); margin:0 0 16px 0;">
               Evaluating facilities for specified date &amp; time window...
@@ -680,7 +674,7 @@
 
         <div class="no-print" style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
           <button onclick="window.print()" class="btn-sm btn-forward" style="padding:8px 18px; font-size:0.85rem;">
-            🖨️ Print Sanction Order
+ Print Sanction Order
           </button>
           <button onclick="closeSanctionModal()" class="btn-sm" style="background:#e2e8f0; color:#475569; border:none; padding:8px 14px; border-radius:8px; cursor:pointer;">
             Close
@@ -779,9 +773,7 @@
             <div>
               <div class="catalog-header">
                 <h4 class="catalog-title">${v.name || v.Facility_Name}</h4>
-                <span class="badge ${isCent ? 'badge-central' : 'badge-dept'}">
-                  ${isCent ? 'Centralised' : 'Departmental'}
-                </span>
+                <span class="badge ${isCent ? 'badge-central' : 'badge-dept'}">${isCent ? 'Centralised' : 'Departmental'}</span>
               </div>
               <div class="catalog-capacity-pill">
                 <span style="font-size:0.85rem; font-weight:700; color:#334155;">Seating Capacity:</span>
@@ -793,7 +785,7 @@
               </div>
             </div>
             <button class="btn-catalog-book" onclick="selectVenueFromCatalog('${v.id || v.Facility_ID}')">
-              ⚡ Request This Facility
+ Request This Facility
             </button>
           </div>
         `;
@@ -841,19 +833,19 @@
 
         if (r.status === 'AV Notified') {
           badgeClass = 'badge-confirmed';
-          badgeText = '🎧 AV Cleared';
+          badgeText = 'AV Cleared';
         } else if (isConf) {
           badgeClass = 'badge-confirmed';
-          badgeText = '✅ Sanctioned';
+          badgeText = 'Sanctioned';
         } else if (r.status === 'Pending C&M Head') {
           badgeClass = 'badge-forwarded';
-          badgeText = '⏳ Awaiting C&M Head';
+          badgeText = 'Awaiting C&M Head';
         } else if (r.status === 'Rejected') {
           badgeClass = 'badge-rejected';
-          badgeText = '❌ Rejected';
+          badgeText = 'Rejected';
         } else if (r.status === 'Under Review') {
           badgeClass = 'badge-pending';
-          badgeText = '⏳ In Governance Review';
+          badgeText = 'In Governance Review';
         }
 
         const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.72rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
@@ -880,7 +872,7 @@
             <td>
               ${isConf ? `
                 <button class="btn-sm btn-forward" onclick="openSanctionModal('${r.id || r.Request_ID}')">
-                  📜 Print Sanction Order
+ Print Sanction Order
                 </button>
               ` : `
                 <span style="font-size:0.78rem; color:#64748b;">${r.currentStage || 'In review'}</span>
@@ -987,13 +979,13 @@
             <div class="rec-card rec-card-available ${isSelected ? 'rec-card-selected' : ''}" onclick="selectFacilityCard('${facId}')">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong style="font-size:0.96rem; color:#0f172a;">${f.name || f.Facility_Name}</strong>
-                <span class="rec-badge-ok">✓ 100% AVAILABLE</span>
+                <span class="rec-badge-ok">100% AVAILABLE</span>
               </div>
               <div style="font-size:0.82rem; color:#334155; margin-top:4px;">
                 Seating Capacity: <b>${f.capacity || f.Capacity} seats</b> &bull; Scope: <b>${f.type || (f.Is_Centralized ? 'Centralised' : 'Departmental')}</b>
               </div>
               <div style="font-size:0.78rem; color:#16a34a; font-weight:700; margin-top:6px;">
-                ${isSelected ? '● SELECTED FOR REQUISITION' : '👉 Click to select this facility'}
+                ${isSelected ? '● SELECTED FOR REQUISITION' : 'Click to select this facility'}
               </div>
             </div>
           `;
@@ -1002,7 +994,7 @@
             <div class="rec-card rec-card-conflict">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong style="font-size:0.94rem; color:#475569;">${f.name || f.Facility_Name}</strong>
-                <span class="rec-badge-err">✕ CONFLICT</span>
+                <span class="rec-badge-err">CONFLICT</span>
               </div>
               <div style="font-size:0.8rem; color:#991b1b; margin-top:4px;">
                 ${item.conflictReason}
@@ -1093,13 +1085,13 @@
       });
 
       if (!res.ok) {
-        alert(`⚠️ Academic Requisition Blocked:\n\n${res.error}`);
+        alert(`Academic Requisition Blocked:\n\n${res.error}`);
         evaluateFacilityAvailability();
         return;
       }
 
       const created = res.request;
-      alert(`✅ Academic Requisition Committed!\n\nRequisition ID: ${created.id}\nVenue: ${created.facilityName}\nSubmitted At: ${created.submittedAt}\nStage: ${created.currentStage}`);
+      alert(`Academic Requisition Committed!\n\nRequisition ID: ${created.id}\nVenue: ${created.facilityName}\nSubmitted At: ${created.submittedAt}\nStage: ${created.currentStage}`);
 
       switchTab('history');
       renderAll();

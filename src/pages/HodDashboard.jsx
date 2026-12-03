@@ -81,7 +81,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
             <div className="stat-title">Pending HOD Approval</div>
             <div className="stat-value">{pendingHOD.length}</div>
           </div>
-          <div className="metric-icon metric-amber">⏳</div>
         </div>
 
         <div className="metric-card">
@@ -89,7 +88,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
             <div className="stat-title">Confirmed Dept Events</div>
             <div className="stat-value">{confirmedDept.length}</div>
           </div>
-          <div className="metric-icon metric-green">🎓</div>
         </div>
 
         <div className="metric-card">
@@ -97,7 +95,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
             <div className="stat-title">Rejected / Conflicts</div>
             <div className="stat-value">{rejectedDept.length}</div>
           </div>
-          <div className="metric-icon metric-red">🚫</div>
         </div>
 
         <div className="metric-card">
@@ -105,7 +102,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
             <div className="stat-title">Managed Labs & Halls</div>
             <div className="stat-value">{venues.filter((v) => v.type === "Departmental").length}</div>
           </div>
-          <div className="metric-icon metric-blue">🖥️</div>
         </div>
       </div>
 
@@ -113,7 +109,7 @@ export default function HodDashboard({ requests, setRequests, venues }) {
       <div className="panel">
         <div className="panel-header">
           <h3>
-            <span>📥</span> Departmental Facility Requests Pending HOD Decision
+            Departmental Facility Requests Pending HOD Decision
           </h3>
           <span className="panel-badge">{pendingHOD.length} Action Required</span>
         </div>
@@ -135,7 +131,7 @@ export default function HodDashboard({ requests, setRequests, venues }) {
               {pendingHOD.length === 0 ? (
                 <tr>
                   <td colSpan="7" style={{ textAlign: "center", padding: "24px", color: "#64748b" }}>
-                    🎉 No pending requests in queue! All departmental labs and seminar halls are clear.
+ No pending requests in queue! All departmental labs and seminar halls are clear.
                   </td>
                 </tr>
               ) : (
@@ -152,8 +148,8 @@ export default function HodDashboard({ requests, setRequests, venues }) {
                       <span className="badge badge-dept">{req.facilityName}</span>
                     </td>
                     <td>
-                      <div>📅 {req.date}</div>
-                      <div style={{ fontSize: "0.78rem", color: "#64748b" }}>⏰ {req.timeSlot}</div>
+                      <div>{req.date}</div>
+                      <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{req.timeSlot}</div>
                     </td>
                     <td>
                       <b>{req.attendees}</b> students
@@ -166,7 +162,7 @@ export default function HodDashboard({ requests, setRequests, venues }) {
                           title="Grant Final Approval"
                           onClick={() => handleApprove(req)}
                         >
-                          ✓ Approve (Final)
+ Approve (Final)
                         </button>
                         <button
                           className="btn-sm btn-reject"
@@ -194,7 +190,7 @@ export default function HodDashboard({ requests, setRequests, venues }) {
       <div className="panel">
         <div className="panel-header">
           <h3>
-            <span>🔬</span> Department Facilities & Labs Weekly Timetable
+            Department Facilities & Labs Weekly Timetable
           </h3>
           <span className="panel-badge">Curriculum vs Events</span>
         </div>
@@ -229,7 +225,7 @@ export default function HodDashboard({ requests, setRequests, venues }) {
                 onClick={() => setRejectModalReq(null)}
                 style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer" }}
               >
-                ✕
+                ×
               </button>
             </div>
 
@@ -274,7 +270,7 @@ export default function HodDashboard({ requests, setRequests, venues }) {
                 onClick={() => setSelectedReq(null)}
                 style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer" }}
               >
-                ✕
+                ×
               </button>
             </div>
             <div className="modal-body">

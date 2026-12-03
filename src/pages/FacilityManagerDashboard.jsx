@@ -81,7 +81,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
             <div className="stat-title">Pending FM Review</div>
             <div className="stat-value">{pendingFM.length}</div>
           </div>
-          <div className="metric-icon metric-amber">⏳</div>
         </div>
 
         <div className="metric-card">
@@ -89,7 +88,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
             <div className="stat-title">Forwarded to C&M Head</div>
             <div className="stat-value">{forwardedCM.length}</div>
           </div>
-          <div className="metric-icon metric-purple">➡️</div>
         </div>
 
         <div className="metric-card">
@@ -97,7 +95,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
             <div className="stat-title">Confirmed Central Bookings</div>
             <div className="stat-value">{confirmedCentral.length}</div>
           </div>
-          <div className="metric-icon metric-green">🏛️</div>
         </div>
 
         <div className="metric-card">
@@ -105,7 +102,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
             <div className="stat-title">Central Venues Monitored</div>
             <div className="stat-value">{venues.filter((v) => v.type === "Centralised").length}</div>
           </div>
-          <div className="metric-icon metric-blue">📊</div>
         </div>
       </div>
 
@@ -113,7 +109,7 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
       <div className="panel">
         <div className="panel-header">
           <h3>
-            <span>📥</span> Centralised Facility Requests Awaiting Review
+            Centralised Facility Requests Awaiting Review
           </h3>
           <span className="panel-badge">{pendingFM.length} Action Needed</span>
         </div>
@@ -135,7 +131,7 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
               {pendingFM.length === 0 ? (
                 <tr>
                   <td colSpan="7" style={{ textAlign: "center", padding: "24px", color: "#64748b" }}>
-                    🎉 No pending requests in queue! All centralized facility bookings are up to date.
+ No pending requests in queue! All centralized facility bookings are up to date.
                   </td>
                 </tr>
               ) : (
@@ -152,14 +148,14 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
                       <span className="badge badge-central">{req.facilityName}</span>
                     </td>
                     <td>
-                      <div>📅 {req.date}</div>
-                      <div style={{ fontSize: "0.78rem", color: "#64748b" }}>⏰ {req.timeSlot}</div>
+                      <div>{req.date}</div>
+                      <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{req.timeSlot}</div>
                     </td>
                     <td>
                       <b>{req.attendees}</b> seats
                     </td>
                     <td>
-                      <span className="badge badge-confirmed">✓ No Overlap</span>
+                      <span className="badge badge-confirmed">No Overlap</span>
                     </td>
                     <td>
                       <div className="btn-group">
@@ -168,7 +164,7 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
                           title="Forward to C&M Head"
                           onClick={() => handleApproveAndForward(req)}
                         >
-                          Approve & Forward ➔
+                          Approve & Forward 
                         </button>
                         <button
                           className="btn-sm btn-reject"
@@ -196,7 +192,7 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
       <div className="panel">
         <div className="panel-header">
           <h3>
-            <span>📋</span> Forwarded & Confirmed Central Bookings History
+            Forwarded & Confirmed Central Bookings History
           </h3>
           <span className="panel-badge">{centralRequests.length - pendingFM.length} processed</span>
         </div>
@@ -237,16 +233,12 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
                             ? "badge-rejected"
                             : "badge-forwarded"
                         }`}
-                      >
-                        {req.status}
-                      </span>
+                      >{req.status}</span>
                     </td>
                     <td>
-                      <span style={{ fontSize: "0.82rem", fontWeight: "600", color: "#0284c7" }}>
-                        {req.facilityName.includes("Auditorium")
-                          ? "🎧 InfoCell Coordinator"
-                          : "🏢 Department AV Team"}
-                      </span>
+                      <span style={{ fontSize: "0.82rem", fontWeight: "600", color: "#0284c7" }}>{req.facilityName.includes("Auditorium")
+                          ? " InfoCell Coordinator"
+                          : " Department AV Team"}</span>
                     </td>
                   </tr>
                 ))}
@@ -265,7 +257,7 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
                 onClick={() => setRejectModalReq(null)}
                 style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer" }}
               >
-                ✕
+                ×
               </button>
             </div>
 
@@ -310,7 +302,7 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
                 onClick={() => setSelectedReq(null)}
                 style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer" }}
               >
-                ✕
+                ×
               </button>
             </div>
             <div className="modal-body">

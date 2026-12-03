@@ -143,7 +143,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
     };
 
     setRequests([newReq, ...requests]);
-    alert(`🎉 Success! Booking Request ${newId} for ${selectedFacility.name} submitted successfully!`);
+    alert(`Success! Booking Request ${newId} for ${selectedFacility.name} submitted successfully!`);
     setSelectedFacility(null);
     setActiveTab("history");
   };
@@ -170,7 +170,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
           onClick={() => setActiveTab("request")}
           style={{ background: "#fca311", color: "#1e0201", fontWeight: 800, border: "none" }}
         >
-          ⚡ Request Facility Booking
+ Request Facility Booking
         </button>
       </div>
 
@@ -191,7 +191,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               color: activeTab === "catalog" ? "#ffffff" : "#475569"
             }}
           >
-            🏛️ Campus Facilities Catalog
+ Campus Facilities Catalog
           </button>
           <button
             className={`role-tab ${activeTab === "history" ? "active" : ""}`}
@@ -207,7 +207,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               color: activeTab === "history" ? "#ffffff" : "#475569"
             }}
           >
-            📝 Booking History ({requests.length})
+ Booking History ({requests.length})
           </button>
           <button
             className={`role-tab ${activeTab === "request" ? "active" : ""}`}
@@ -223,7 +223,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               color: activeTab === "request" ? "#ffffff" : "#475569"
             }}
           >
-            ⚡ Request Facility Booking
+ Request Facility Booking
           </button>
         </div>
       </div>
@@ -236,7 +236,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
           <div className="panel-header" style={{ marginBottom: "18px" }}>
             <div>
               <h3 style={{ margin: 0, fontSize: "1.2rem", color: "#0f172a" }}>
-                🏛️ Official Campus Facilities Directory
+ Official Campus Facilities Directory
               </h3>
               <p style={{ margin: "4px 0 0 0", fontSize: "0.84rem", color: "#64748b" }}>
                 1 Central Auditorium + 6 Department-Wise Seminar Halls with verified seating capacities.
@@ -262,9 +262,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
                     <h4 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: "#0f172a" }}>{v.name}</h4>
-                    <span className={`badge ${v.type === "Centralised" ? "badge-central" : "badge-dept"}`}>
-                      {v.type}
-                    </span>
+                    <span className={`badge ${v.type === "Centralised" ? "badge-central" : "badge-dept"}`}>{v.type}</span>
                   </div>
 
                   <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", padding: "8px 12px", borderRadius: "10px", marginBottom: "12px", display: "flex", justifyContent: "space-between" }}>
@@ -278,10 +276,10 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                   </div>
 
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "16px" }}>
-                    <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 600, color: "#475569" }}>📽️ Projector</span>
-                    <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 600, color: "#475569" }}>🎤 Sound/Mic</span>
-                    <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 600, color: "#475569" }}>❄️ AC</span>
-                    {v.type === "Centralised" && <span style={{ background: "#fef3c7", color: "#92400e", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 700 }}>⭐ InfoCell AV</span>}
+                    <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 600, color: "#475569" }}>Projector</span>
+                    <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 600, color: "#475569" }}>Sound/Mic</span>
+                    <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 600, color: "#475569" }}>AC</span>
+                    {v.type === "Centralised" && <span style={{ background: "#fef3c7", color: "#92400e", padding: "3px 8px", borderRadius: "6px", fontSize: "0.78rem", fontWeight: 700 }}>InfoCell AV</span>}
                   </div>
                 </div>
 
@@ -302,7 +300,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                   onMouseEnter={(e) => { e.currentTarget.style.background = "#2563eb"; e.currentTarget.style.color = "#fff"; e.currentTarget.style.borderColor = "#2563eb"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = "#f8fafc"; e.currentTarget.style.color = "#0f172a"; e.currentTarget.style.borderColor = "#cbd5e1"; }}
                 >
-                  ⚡ Request Booking for This Facility
+ Request Booking for This Facility
                 </button>
               </div>
             ))}
@@ -318,28 +316,28 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
           {/* Stats Ribbon */}
           <div className="stats-row">
             <div className="stat-card">
-              <div className="stat-icon" style={{ background: "#eff6ff", color: "#2563eb" }}>📋</div>
+              <div className="stat-icon" style={{ background: "#eff6ff", color: "#2563eb" }}></div>
               <div>
                 <div className="stat-value">{requests.length}</div>
                 <div className="stat-label">Total Booking Requests</div>
               </div>
             </div>
             <div className="stat-card">
-              <div className="stat-icon" style={{ background: "#fffbeb", color: "#d97706" }}>⏳</div>
+              <div className="stat-icon" style={{ background: "#fffbeb", color: "#d97706" }}></div>
               <div>
                 <div className="stat-value">{requests.filter((r) => r.status.includes("Review") || r.status.includes("Head")).length}</div>
                 <div className="stat-label">Pending Review</div>
               </div>
             </div>
             <div className="stat-card">
-              <div className="stat-icon" style={{ background: "#ecfdf5", color: "#059669" }}>✅</div>
+              <div className="stat-icon" style={{ background: "#ecfdf5", color: "#059669" }}></div>
               <div>
                 <div className="stat-value">{requests.filter((r) => r.status === "Confirmed").length}</div>
                 <div className="stat-label">Confirmed Reservations</div>
               </div>
             </div>
             <div className="stat-card">
-              <div className="stat-icon" style={{ background: "#f5f3ff", color: "#7c3aed" }}>🏛️</div>
+              <div className="stat-icon" style={{ background: "#f5f3ff", color: "#7c3aed" }}></div>
               <div>
                 <div className="stat-value">{venues.length}</div>
                 <div className="stat-label">Campus Venues</div>
@@ -349,7 +347,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
 
           <div className="panel">
             <div className="panel-header">
-              <h3><span>📝</span> My Submitted Booking History</h3>
+              <h3>My Submitted Booking History</h3>
               <span className="panel-badge">{requests.length} Records</span>
             </div>
             <div className="table-container">
@@ -379,17 +377,15 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                         <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{req.facilityType}</div>
                       </td>
                       <td>
-                        <b>📅 {req.date || req.Booking_Date || req.bookingDate || "—"}</b>
+                        <b>{req.date || req.Booking_Date || req.bookingDate || "—"}</b>
                         <div style={{ fontSize: "0.78rem", color: "#0284c7", fontWeight: 700 }}>
-                          ⏰ {req.timeDisplay || req.timeSlot}
+ {req.timeDisplay || req.timeSlot}
                         </div>
                       </td>
                       <td><b>{req.attendees}</b> seats</td>
                       <td style={{ fontSize: "0.8rem", color: "#475569", fontWeight: 600 }}>{req.currentStage}</td>
                       <td>
-                        <span className={`badge ${req.status === "Confirmed" ? "badge-confirmed" : req.status === "Rejected" ? "badge-rejected" : "badge-pending"}`}>
-                          {req.status}
-                        </span>
+                        <span className={`badge ${req.status === "Confirmed" ? "badge-confirmed" : req.status === "Rejected" ? "badge-rejected" : "badge-pending"}`}>{req.status}</span>
                       </td>
                       <td>
                         <div className="btn-group">
@@ -416,7 +412,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
           <div className="panel-header">
             <div>
               <h3 style={{ margin: 0, fontSize: "1.15rem", color: "#0f172a" }}>
-                ⚡ Request Facility (Real-Time Availability & Capacity Matching)
+ Request Facility (Real-Time Availability & Capacity Matching)
               </h3>
               <p style={{ margin: "4px 0 0 0", fontSize: "0.84rem", color: "#64748b" }}>
                 Specify event timing and capacity. The system checks all 7 facilities and calculates next ready times.
@@ -507,7 +503,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
 
               {!isTimeValid && (
                 <div style={{ padding: "10px 14px", borderRadius: "8px", fontSize: "0.85rem", fontWeight: 700, background: "#fef2f2", color: "#991b1b", border: "1px solid #fecaca" }}>
-                  ⚠️ Invalid Time: Start time must be strictly earlier than End time (minimum 30 minutes).
+ Invalid Time: Start time must be strictly earlier than End time (minimum 30 minutes).
                 </div>
               )}
             </div>
@@ -518,9 +514,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                 <h4 style={{ fontSize: "1rem", fontWeight: 800, color: "#0f172a", margin: 0 }}>
                   2. Live Facilities Availability Analysis
                 </h4>
-                <span className="badge badge-confirmed" style={{ background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe" }}>
-                  Real-Time Engine
-                </span>
+                <span className="badge badge-confirmed" style={{ background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe" }}>Real-Time Engine</span>
               </div>
 
               <div style={{ fontSize: "0.82rem", color: "#64748b", marginBottom: "14px" }}>
@@ -531,7 +525,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               {availableVenues.length > 0 && (
                 <div>
                   <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#059669", marginBottom: "10px" }}>
-                    🟢 Available Facilities ({availableVenues.length} Ready)
+ Available Facilities ({availableVenues.length} Ready)
                   </div>
                   {availableVenues.map((v) => {
                     const isSel = selectedFacility && selectedFacility.name === v.name;
@@ -558,7 +552,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                             {v.type} | Dept: <b>{v.department}</b> | Capacity: <b>{v.capacity} seats</b>
                           </div>
                           <div style={{ fontSize: "0.8rem", color: "#059669", fontWeight: 700, marginTop: "4px" }}>
-                            ✓ Available for Selected Time Window
+ Available for Selected Time Window
                           </div>
                         </div>
                         <button
@@ -566,7 +560,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                           className="btn-sm btn-approve"
                           style={{ padding: "6px 14px", fontSize: "0.82rem" }}
                         >
-                          {isSel ? "✓ Selected" : "Select Facility"}
+                          {isSel ? "Selected" : "Select Facility"}
                         </button>
                       </div>
                     );
@@ -578,7 +572,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               {busyVenues.length > 0 && (
                 <div style={{ marginTop: "16px" }}>
                   <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#dc2626", marginBottom: "10px" }}>
-                    🔴 Busy / Conflicted Facilities ({busyVenues.length})
+ Busy / Conflicted Facilities ({busyVenues.length})
                   </div>
                   {busyVenues.map((item) => (
                     <div
@@ -598,13 +592,13 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                             Capacity: <b>{item.venue.capacity} seats</b> | {item.venue.department}
                           </div>
                           <div style={{ fontSize: "0.82rem", color: "#991b1b", fontWeight: 700, marginTop: "4px" }}>
-                            ⚠️ Clash with "{item.clashEvent}" ({item.clashTime})
+ Clash with "{item.clashEvent}" ({item.clashTime})
                           </div>
                         </div>
                         <span className="badge badge-rejected">Busy / Conflicted</span>
                       </div>
                       <div style={{ marginTop: "8px", padding: "8px 12px", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: "8px", fontSize: "0.84rem", color: "#92400e", fontWeight: 700 }}>
-                        💡 Ready to Use: Available on <u>{item.readyDate}</u> from <b>{item.readyTime} onwards</b>.
+ Ready to Use: Available on <u>{item.readyDate}</u> from <b>{item.readyTime} onwards</b>.
                       </div>
                     </div>
                   ))}
@@ -615,7 +609,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               {ineligibleVenues.length > 0 && (
                 <div style={{ marginTop: "16px" }}>
                   <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#64748b", marginBottom: "10px" }}>
-                    ⚪ Insufficient Capacity ({ineligibleVenues.length} Facilities)
+ Insufficient Capacity ({ineligibleVenues.length} Facilities)
                   </div>
                   {ineligibleVenues.map((item) => (
                     <div
@@ -637,9 +631,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                           Max Seating: <b>{item.venue.capacity} seats</b> (Requires {attendees})
                         </div>
                       </div>
-                      <span className="badge badge-dept" style={{ background: "#f1f5f9", color: "#64748b" }}>
-                        Capacity Too Small
-                      </span>
+                      <span className="badge badge-dept" style={{ background: "#f1f5f9", color: "#64748b" }}>Capacity Too Small</span>
                     </div>
                   ))}
                 </div>
@@ -669,7 +661,7 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                     }}
                     onClick={handleSubmitBooking}
                   >
-                    ✓ Submit Booking Request for Review
+ Submit Booking Request for Review
                   </button>
                 </div>
               )}
@@ -684,22 +676,20 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
           <div className="modal-card">
             <div className="modal-header">
               <h3 style={{ margin: 0, fontSize: "1.15rem", color: "#0f172a" }}>Request Details – {selectedReq.id}</h3>
-              <button onClick={() => setSelectedReq(null)} style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer" }}>✕</button>
+              <button onClick={() => setSelectedReq(null)} style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer" }}>×</button>
             </div>
             <div className="modal-body">
               <p style={{ marginBottom: "8px" }}><strong>Event:</strong> {selectedReq.eventName}</p>
               <p style={{ marginBottom: "8px" }}><strong>Facility:</strong> {selectedReq.facilityName} ({selectedReq.facilityType})</p>
               <p style={{ marginBottom: "8px" }}><strong>Requester:</strong> {selectedReq.requesterName}</p>
-              <p style={{ marginBottom: "8px" }}><strong>Date:</strong> 📅 {selectedReq.date || selectedReq.Booking_Date || selectedReq.bookingDate || "—"}</p>
-              <p style={{ marginBottom: "8px" }}><strong>Time Window:</strong> ⏰ {selectedReq.timeDisplay || selectedReq.timeSlot}</p>
+              <p style={{ marginBottom: "8px" }}><strong>Date:</strong> {selectedReq.date || selectedReq.Booking_Date || selectedReq.bookingDate || "—"}</p>
+              <p style={{ marginBottom: "8px" }}><strong>Time Window:</strong> {selectedReq.timeDisplay || selectedReq.timeSlot}</p>
               <p style={{ marginBottom: "8px" }}><strong>Attendees:</strong> {selectedReq.attendees} participants</p>
               <p style={{ marginBottom: "8px" }}><strong>Purpose:</strong> {selectedReq.purpose}</p>
               <p style={{ marginBottom: "8px" }}><strong>Approval Stage:</strong> {selectedReq.currentStage}</p>
               <p style={{ marginBottom: "8px" }}>
                 <strong>Status:</strong>{" "}
-                <span className={`badge ${selectedReq.status === "Confirmed" ? "badge-confirmed" : selectedReq.status === "Rejected" ? "badge-rejected" : "badge-pending"}`}>
-                  {selectedReq.status}
-                </span>
+                <span className={`badge ${selectedReq.status === "Confirmed" ? "badge-confirmed" : selectedReq.status === "Rejected" ? "badge-rejected" : "badge-pending"}`}>{selectedReq.status}</span>
               </p>
               <p style={{ marginBottom: "8px" }}><strong>Audit Trail:</strong> {selectedReq.remarks || "No remarks recorded"}</p>
             </div>

@@ -369,7 +369,7 @@ class Neo4jDatabase:
                 "targetEmail": "sc@kletech.ac.in",
                 "requestId": "REQ-101",
                 "decision": "Approved",
-                "title": "✅ Booking Sanctioned: REQ-101 (KLE Tech Auditorium)",
+                "title": "Booking Sanctioned: REQ-101 (KLE Tech Auditorium)",
                 "message": "Sanctioned by Er. B. R. Patil (C&M Head). Forwarded to InfoCell Coordinator for Auditorium AV setup.",
                 "createdAt": "24 Nov 2026, 02:30:00 PM",
                 "createdAtIso": "2026-11-24T14:30:00",
@@ -382,7 +382,7 @@ class Neo4jDatabase:
                 "targetEmail": "nalini.eee@kletech.ac.in",
                 "requestId": "REQ-205",
                 "decision": "Under Review",
-                "title": "📋 Requisition Under Review: REQ-205 (New E&C Seminar Hall)",
+                "title": "Requisition Under Review: REQ-205 (New E&C Seminar Hall)",
                 "message": "Submitted and forwarded to Dr. Uma Mudenagudi (HOD E&C) for departmental approval.",
                 "createdAt": "25 Nov 2026, 10:20:00 AM",
                 "createdAtIso": "2026-11-25T10:20:00",
@@ -610,7 +610,7 @@ class Neo4jDatabase:
 
             if is_placement and clashing_req:
                 overridden_id = clashing_req.get("requestId") or payload.get("overriddenRequestId")
-                current_stage = f"⚡ Placement Priority Review (Overriding {overridden_id})"
+                current_stage = f"Placement Priority Review (Overriding {overridden_id})"
 
             # FR8 & FR9 AV Target Routing Setup
             if fac_id == "FAC_01":
@@ -758,7 +758,7 @@ class Neo4jDatabase:
                 actor_id = payload.get("actorUserId") or "USR_05"
                 notif = {
                     "decision": "Forwarded",
-                    "title": f"➡️ Forwarded to C&M Head: {req_id}",
+                    "title": f"Forwarded to C&M Head: {req_id}",
                     "message": f"'{b['eventName']}' ({b['facilityName']}) cleared FM review at {ts_disp} and forwarded to C&M Head."
                 }
 
@@ -811,7 +811,7 @@ class Neo4jDatabase:
                             uid=c_uid,
                             confId=cancel_conf_id,
                             nid=c_nid,
-                            title=f"❌ Booking Rejected: Overbooked by Placement Cell ({b.get('facilityName')})",
+                            title=f"Booking Rejected: Overbooked by Placement Cell ({b.get('facilityName')})",
                             msg=f"Your booking for {b.get('facilityName')} has been REJECTED because the venue was overbooked by the Placement Cell for '{b.get('eventName')}'. Please choose an alternate venue or slot.",
                             tsDisp=ts_disp,
                             tsIso=ts_iso
@@ -826,7 +826,7 @@ class Neo4jDatabase:
                 actor_id = payload.get("actorUserId") or "USR_05"
                 notif = {
                     "decision": "Rejected",
-                    "title": f"❌ Booking Rejected: {req_id} ({b['facilityName']})",
+                    "title": f"Booking Rejected: {req_id} ({b['facilityName']})",
                     "message": f"Rejected by Facility Manager at {ts_disp}. Reason: {reason or 'Operational constraint'}."
                 }
 
@@ -858,7 +858,7 @@ class Neo4jDatabase:
                 actor_id = payload.get("actorUserId") or "USR_15"
                 notif = {
                     "decision": "Approved",
-                    "title": f"✅ Booking Sanctioned: {req_id} ({b['facilityName']})",
+                    "title": f"Booking Sanctioned: {req_id} ({b['facilityName']})",
                     "message": f"Sanction Order {order_id} issued at {ts_disp}. AV support routed to {b['avSupportAuthority']}."
                 }
 
@@ -911,7 +911,7 @@ class Neo4jDatabase:
                             uid=c_uid,
                             confId=cancel_conf_id,
                             nid=c_nid,
-                            title=f"❌ Booking Rejected: Overbooked by Placement Cell ({b.get('facilityName')})",
+                            title=f"Booking Rejected: Overbooked by Placement Cell ({b.get('facilityName')})",
                             msg=f"Your booking for {b.get('facilityName')} has been officially REJECTED and sanctioned to Placement Cell for '{b.get('eventName')}'. Please submit a request for an alternate venue or slot.",
                             tsDisp=ts_disp,
                             tsIso=ts_iso
@@ -926,7 +926,7 @@ class Neo4jDatabase:
                 actor_id = payload.get("actorUserId") or "USR_15"
                 notif = {
                     "decision": "Rejected",
-                    "title": f"❌ Booking Rejected: {req_id} ({b['facilityName']})",
+                    "title": f"Booking Rejected: {req_id} ({b['facilityName']})",
                     "message": f"Rejected by C&M Head at {ts_disp}. Reason: {reason or 'Executive decision'}."
                 }
 
@@ -947,7 +947,7 @@ class Neo4jDatabase:
                 approval_decision = "Approved"
                 notif = {
                     "decision": "Approved",
-                    "title": f"✅ Booking Approved: {req_id} ({b['facilityName']})",
+                    "title": f"Booking Approved: {req_id} ({b['facilityName']})",
                     "message": f"Approved by {actor_name} at {ts_disp}. Routed to {fac_dept_name} AV support."
                 }
 
@@ -959,7 +959,7 @@ class Neo4jDatabase:
                 approval_decision = "Rejected"
                 notif = {
                     "decision": "Rejected",
-                    "title": f"❌ Booking Rejected: {req_id} ({b['facilityName']})",
+                    "title": f"Booking Rejected: {req_id} ({b['facilityName']})",
                     "message": f"Rejected by {actor_name} at {ts_disp}. Reason: {reason or 'Academic conflict'}."
                 }
 
@@ -980,7 +980,7 @@ class Neo4jDatabase:
                 actor_id = "USR_07"
                 notif = {
                     "decision": "AV Ready",
-                    "title": f"🎧 Auditorium AV Ready: {req_id}",
+                    "title": f"Auditorium AV Ready: {req_id}",
                     "message": f"InfoCell Coordinator dispatched sound, PA, and projection team for '{b['eventName']}' at {ts_disp}."
                 }
 
@@ -996,7 +996,7 @@ class Neo4jDatabase:
                 approval_decision = "AV Notified"
                 notif = {
                     "decision": "AV Ready",
-                    "title": f"🎧 Dept AV Setup Ready: {req_id} ({b['facilityName']})",
+                    "title": f"Dept AV Setup Ready: {req_id} ({b['facilityName']})",
                     "message": f"{fac_dept_name} AV team confirmed projector/mics readiness for '{b['eventName']}' at {ts_disp}."
                 }
 
@@ -1314,7 +1314,7 @@ if __name__ == "__main__":
     print("  KLE TECHNOLOGICAL UNIVERSITY - CAMPUS FACILITY SCHEDULING SYSTEM")
     print("  MULTI-LAPTOP LIVE SYNC SERVER (BACKED BY SUPABASE CLOUD DATABASE)")
     print("=" * 72)
-    print("  • Database Engine   : 🟢 SUPABASE POSTGRESQL + REALTIME WEBSOCKETS")
+    print("  • Database Engine   : SUPABASE POSTGRESQL + REALTIME WEBSOCKETS")
     print("  • Project URL       : https://fnbzrandwigizzebzrql.supabase.co")
     print(f"  • Host App URL      : http://localhost:{PORT}")
     print(f"  • LAN Multi-Laptop  : http://{local_ip}:{PORT}")

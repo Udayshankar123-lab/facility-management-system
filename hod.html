@@ -254,9 +254,9 @@
     </div>
     <div class="nav-actions">
       <div class="user-pill">
-        🎓 <b id="navHODName">Head of Department</b> &nbsp;(<span id="navHODEmail">—</span>)
+ <b id="navHODName">Head of Department</b> &nbsp;(<span id="navHODEmail">—</span>)
       </div>
-      <button class="btn-logout" onclick="logout()">Logout ⎋</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
   </nav>
 
@@ -269,37 +269,37 @@
         <h1 id="headerTitle">Head of Department Portal</h1>
         <p id="headerSubtitle">Academic Sign-Off &amp; Governance for Department Venues</p>
       </div>
-      <div class="header-scope-pill" id="headerScopePill">🎓 Department Scope</div>
+      <div class="header-scope-pill" id="headerScopePill">Department Scope</div>
     </div>
 
     <!-- QUICK DEPARTMENT SWITCHER -->
     <div class="dept-switcher-bar">
       <div class="dept-switcher-label">
-        <span>🏛️</span>
+        
         <span>Active Department Jurisdiction:</span>
       </div>
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <select id="deptSelect" class="dept-select" onchange="onSwitchDepartment(this.value)">
-          <optgroup label="🏛️ Facility-Owning Departmental Approving HODs">
-            <option value="hod.civil@kletech.ac.in">🏗️ Civil Engineering HOD (Dr. Gurunath Kampli)</option>
-            <option value="hod.ec@kletech.ac.in">⚡ E&amp;C Department HOD (Dr. Suneeta V Budihal)</option>
-            <option value="hod.bt@kletech.ac.in">🧬 Biotechnology HOD (Dr. Basavraj Hungund)</option>
+          <optgroup label="Facility-Owning Departmental Approving HODs">
+            <option value="hod.civil@kletech.ac.in">Civil Engineering HOD (Dr. Gurunath Kampli)</option>
+            <option value="hod.ec@kletech.ac.in">E&amp;C Department HOD (Dr. Suneeta V Budihal)</option>
+            <option value="hod.bt@kletech.ac.in">Biotechnology HOD (Dr. Basavraj Hungund)</option>
           </optgroup>
-          <optgroup label="🎧 Host Department AV Support (Centralised Halls)">
-            <option value="hod.arch@kletech.ac.in">📐 Architecture HOD (Dr. Vinaya R. Hiremat)</option>
-            <option value="hod.mech@kletech.ac.in">⚙️ Mechanical HOD (Dr. G U Raju)</option>
-            <option value="hod.smsr@kletech.ac.in">📊 SMSR HOD (Dr. Malingesh R Sollapur)</option>
+          <optgroup label="Host Department AV Support (Centralised Halls)">
+            <option value="hod.arch@kletech.ac.in">Architecture HOD (Dr. Vinaya R. Hiremat)</option>
+            <option value="hod.mech@kletech.ac.in">Mechanical HOD (Dr. G U Raju)</option>
+            <option value="hod.smsr@kletech.ac.in">SMSR HOD (Dr. Malingesh R Sollapur)</option>
           </optgroup>
-          <optgroup label="🎓 Academic Department HODs">
-            <option value="hod.cse@kletech.ac.in">💻 CSE Department HOD (Dr. Vijay Lakshmi M)</option>
-            <option value="hod.csai@kletech.ac.in">🤖 CS(AI) Department HOD (Dr. Narayan DG)</option>
-            <option value="hod.eee@kletech.ac.in">💡 EEE Department HOD (Dr. Saroja Siddamal)</option>
-            <option value="hod.vlsi@kletech.ac.in">🔬 EC(VLSI) Department HOD (Dr. Sujata Kotbagi)</option>
-            <option value="hod.ar@kletech.ac.in">🦾 A&amp;R Department HOD (Dr. Vinay Kulkarni)</option>
+          <optgroup label="Academic Department HODs">
+            <option value="hod.cse@kletech.ac.in">CSE Department HOD (Dr. Vijay Lakshmi M)</option>
+            <option value="hod.csai@kletech.ac.in">CS(AI) Department HOD (Dr. Narayan DG)</option>
+            <option value="hod.eee@kletech.ac.in">EEE Department HOD (Dr. Saroja Siddamal)</option>
+            <option value="hod.vlsi@kletech.ac.in">EC(VLSI) Department HOD (Dr. Sujata Kotbagi)</option>
+            <option value="hod.ar@kletech.ac.in">A&amp;R Department HOD (Dr. Vinay Kulkarni)</option>
           </optgroup>
         </select>
         <a href="cm.html" style="font-size:0.8rem; font-weight:700; color:#8B1528; text-decoration:none; padding:7px 14px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; display:inline-flex; align-items:center; gap:6px;">
-          🏢 C&amp;M Head Portal (Centralised Approvals) &rarr;
+ C&amp;M Head Portal (Centralised Approvals) &rarr;
         </a>
       </div>
     </div>
@@ -307,7 +307,7 @@
     <!-- HOST DEPT INFO BANNER (Only for Centralised Hall Host Depts: Arch, Mech, SMSR) -->
     <div id="hostDeptBanner" style="display:none; background:#eff6ff; border:1.5px solid #bfdbfe; color:#1e3a8a; border-radius:14px; padding:14px 20px; margin-bottom:20px; font-size:0.86rem; font-weight:600; justify-content:space-between; align-items:center; gap:12px;">
       <div>
-        🎧 <b>Department AV Support Jurisdiction:</b> Bookings for this hall are approved by the <b>Facility Manager &amp; C&amp;M Head</b>. Since this venue is <i>not</i> KLE Tech Auditorium, your department coordinates its <b>Audio-Visual (AV) Setup</b> once sanctioned!
+ <b>Department AV Support Jurisdiction:</b> Bookings for this hall are approved by the <b>Facility Manager &amp; C&amp;M Head</b>. Since this venue is <i>not</i> KLE Tech Auditorium, your department coordinates its <b>Audio-Visual (AV) Setup</b> once sanctioned!
       </div>
       <span style="background:#dbeafe; border:1px solid #93c5fd; padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; white-space:nowrap;">DEPT AV</span>
     </div>
@@ -319,28 +319,24 @@
           <div class="stat-title" id="metricTitle1">Pending Academic Approval</div>
           <div class="stat-value" id="metricVal1">0</div>
         </div>
-        <div class="metric-icon metric-amber">⏳</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title" id="metricTitle2">Confirmed Department Bookings</div>
           <div class="stat-value" id="metricVal2">0</div>
         </div>
-        <div class="metric-icon metric-green">🎓</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title" id="metricTitle3">Facilities Under Purview</div>
           <div class="stat-value" id="metricVal3">1</div>
         </div>
-        <div class="metric-icon metric-blue">🏛️</div>
       </div>
       <div class="metric-card">
         <div>
           <div class="stat-title">AV Support Authority</div>
           <div class="stat-value" id="metricVal4" style="font-size:1.1rem; color:#7c3aed;">Dept AV Pending: 0</div>
         </div>
-        <div class="metric-icon metric-purple">🎧</div>
       </div>
     </div>
 
@@ -348,16 +344,16 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabDept" class="role-tab active" onclick="switchTab('dept')">
-          📥 Awaiting Academic Sign-Off (<span id="tabDeptBadge">0</span>)
+ Awaiting Academic Sign-Off (<span id="tabDeptBadge">0</span>)
         </button>
         <button id="btnTabAV" class="role-tab" onclick="switchTab('av')">
-          🎧 Department AV Support (<span id="tabAVBadge">0</span>)
+ Department AV Support (<span id="tabAVBadge">0</span>)
         </button>
         <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
-          📋 Booking History (<span id="tabHistoryBadge">0</span>)
+ Booking History (<span id="tabHistoryBadge">0</span>)
         </button>
         <button id="btnTabDir" class="role-tab" onclick="switchTab('dir')">
-          🏛️ Department Venues
+ Department Venues
         </button>
       </div>
 
@@ -373,7 +369,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>📥</span> Requisitions Awaiting Department Academic Sign-Off</h3>
+            <h3>Requisitions Awaiting Department Academic Sign-Off</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
               Single-tier academic approval authority for your departmental seminar halls &amp; labs. Approved events automatically route to Dept AV Support.
             </p>
@@ -407,7 +403,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>🎧</span> Departmental Audio-Visual (AV) Support Queue</h3>
+            <h3>Departmental Audio-Visual (AV) Support Queue</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
               Approved bookings for facilities other than KLE Tech Auditorium are routed directly to your department's technical staff for AV readiness (InfoCell handles Auditorium only).
             </p>
@@ -426,7 +422,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>📋</span> Department Decision Audit Trail &amp; History</h3>
+            <h3>Department Decision Audit Trail &amp; History</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
               Complete audit record of approved, rejected, and department-AV-coordinated bookings.
             </p>
@@ -460,7 +456,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>🏛️</span> Department Facilities Under Active Jurisdiction</h3>
+            <h3>Department Facilities Under Active Jurisdiction</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
               Official seminar halls, research labs, and academic venues managed by this department.
             </p>
@@ -552,7 +548,7 @@
       document.getElementById('headerSubtitle').innerText = currentHODInfo.isCentralHostAVOnly
         ? `Host Department AV Support for ${currentHODInfo.deptVenues.join(' & ')}`
         : `Academic Sign-Off & Dept AV Coordination for ${currentHODInfo.deptVenues.join(' & ')}`;
-      document.getElementById('headerScopePill').innerHTML = `🎓 ${currentHODInfo.dept}`;
+      document.getElementById('headerScopePill').innerHTML = `${currentHODInfo.dept}`;
       document.getElementById('jurisdictionBadge').innerText = currentHODInfo.deptVenues.join(', ');
       document.getElementById('hostDeptBanner').style.display = currentHODInfo.isCentralHostAVOnly ? 'flex' : 'none';
 
@@ -606,14 +602,13 @@
           <tr>
             <td colspan="7" style="text-align:center; padding:32px; color:#1e40af; background:#eff6ff;">
               <strong>Centralised Hall Host Department</strong>
-              <p style="font-size:0.84rem; margin:6px 0 0 0;">Requests for ${myVenues.join(', ')} are approved by Facility Manager &rarr; C&amp;M Head.<br>Open the <b>🎧 Department AV Support</b> tab to clear AV support for sanctioned events!</p>
+              <p style="font-size:0.84rem; margin:6px 0 0 0;">Requests for ${myVenues.join(', ')} are approved by Facility Manager &rarr; C&amp;M Head.<br>Open the <b>Department AV Support</b> tab to clear AV support for sanctioned events!</p>
             </td>
           </tr>`;
       } else if (pendingReqs.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="7" style="text-align:center; padding:36px; color:#64748b;">
-              <div style="font-size:2rem; margin-bottom:8px;">✅</div>
               <strong>No Department Requisitions Awaiting Sign-Off</strong>
               <p style="font-size:0.82rem; margin:4px 0 0 0;">All requests for ${myVenues.join(' and ')} are up to date.</p>
             </td>
@@ -631,23 +626,21 @@
                 <div style="margin-top:3px;">${deptTag}</div>
               </td>
               <td>
-                <span class="badge badge-dept">🏛️ ${r.facilityName}</span>
+                <span class="badge badge-dept">${r.facilityName}</span>
                 <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees || 0}</b> seats</div>
               </td>
               <td>
-                <div style="font-weight:700;">📅 ${r.date || r.Booking_Date}</div>
-                <div style="font-size:0.78rem; color:#64748b;">⏰ ${r.timeDisplay || r.timeSlot}</div>
+                <div style="font-weight:700;">${r.date || r.Booking_Date}</div>
+                <div style="font-size:0.78rem; color:#64748b;">${r.timeDisplay || r.timeSlot}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
               <td>
-                <span class="badge" style="${r.isFaculty ? 'background:#dcfce7; color:#166534; border:1px solid #bbf7d0;' : 'background:#f1f5f9; color:#475569;'}">
-                  ${r.isFaculty ? 'Faculty (High)' : 'Student Club'}
-                </span>
+                <span class="badge" style="${r.isFaculty ? 'background:#dcfce7; color:#166534; border:1px solid #bbf7d0;' : 'background:#f1f5f9; color:#475569;'}">${r.isFaculty ? 'Faculty (High)' : 'Student Club'}</span>
               </td>
               <td>
                 <div style="display:flex; gap:6px;">
                   <button class="btn-approve" onclick="approveDeptRequest('${r.id || r.Request_ID}')">
-                    ✅ Approve
+ Approve
                   </button>
                   <button class="btn-reject" onclick="rejectDeptRequest('${r.id || r.Request_ID}')">
                     Reject
@@ -664,7 +657,6 @@
       if (confirmedReqs.length === 0) {
         avContainer.innerHTML = `
           <div style="text-align:center; padding:34px; color:#64748b;">
-            <div style="font-size:2rem; margin-bottom:8px;">🎧</div>
             <strong>No Approved Events Requiring Departmental AV Support</strong>
             <p style="font-size:0.82rem; margin-top:4px;">When bookings for ${myVenues.join(' / ')} are approved, they automatically appear here for your department's AV setup.</p>
           </div>
@@ -680,12 +672,10 @@
                   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
                     <strong style="font-family:monospace; color:#8B1528;">${reqId}</strong>
                     <h4 style="margin:0; font-size:1.05rem; color:#0f172a;">${r.eventName || r.Purpose}</h4>
-                    <span class="badge ${isCleared ? 'badge-confirmed' : 'badge-pending'}">
-                      ${isCleared ? '✅ Dept AV Ready & Dispatched' : '🔔 Pending Dept AV Support'}
-                    </span>
+                    <span class="badge ${isCleared ? 'badge-confirmed' : 'badge-pending'}">${isCleared ? ' Dept AV Ready & Dispatched' : ' Pending Dept AV Support'}</span>
                   </div>
                   <div style="font-size:0.84rem; color:#334155;">
-                    🏛️ <b>${r.facilityName}</b> &bull; 📅 <b>${r.date || r.Booking_Date}</b> &bull; ⏰ <b>${r.timeDisplay || r.timeSlot}</b> &bull; 👥 <b>${r.attendees || 0}</b> seats
+ <b>${r.facilityName}</b> &bull; <b>${r.date || r.Booking_Date}</b> &bull; <b>${r.timeDisplay || r.timeSlot}</b> &bull; <b>${r.attendees || 0}</b> seats
                   </div>
                   <div style="font-size:0.78rem; color:#475569; margin-top:4px;">
                     Requester: <b>${r.requesterName}</b> (${r.requesterDeptName || 'Campus'}) &bull; AV Needs: <i>${r.avRequirements || 'Projector & Mics'}</i>
@@ -695,20 +685,18 @@
                 <div>
                   ${!isCleared ? `
                     <button class="btn-approve" style="padding:10px 18px; font-size:0.86rem;" onclick="clearDeptAVSupport('${reqId}')">
-                      🎧 Confirm Dept AV Ready &amp; Dispatch
+ Confirm Dept AV Ready &amp; Dispatch
                     </button>
                   ` : `
-                    <span style="display:inline-block; background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:8px 14px; border-radius:8px; font-weight:800; font-size:0.82rem;">
-                      ✅ AV Cleared by ${r.avClearedBy || currentHODInfo.deptCode + ' AV Team'}
-                    </span>
+                    <span style="display:inline-block; background:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:8px 14px; border-radius:8px; font-weight:800; font-size:0.82rem;">AV Cleared by ${r.avClearedBy || currentHODInfo.deptCode + ' AV Team'}</span>
                   `}
                 </div>
               </div>
               <div style="margin-top:12px; padding:10px 14px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; display:flex; gap:18px; flex-wrap:wrap; font-size:0.8rem; font-weight:600; color:#334155;">
-                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> 🎤 Dept Podium &amp; Cordless Mic</label>
-                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> 📽️ Hall Laser Projector</label>
-                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> 💻 HDMI / Audio Console Tested</label>
-                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> 👨‍💻 Dept Technical Assistant Assigned</label>
+                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> Dept Podium &amp; Cordless Mic</label>
+                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> Hall Laser Projector</label>
+                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> HDMI / Audio Console Tested</label>
+                <label><input type="checkbox" checked ${isCleared ? 'disabled' : ''}> Dept Technical Assistant Assigned</label>
               </div>
             </div>
           `;
@@ -733,14 +721,12 @@
               </td>
               <td><span style="font-weight:600; color:#1d4ed8;">${r.facilityName}</span></td>
               <td>
-                <div>📅 ${r.date || r.Booking_Date}</div>
-                <div style="font-size:0.78rem; color:#64748b;">⏰ ${r.timeDisplay || r.timeSlot}</div>
+                <div>${r.date || r.Booking_Date}</div>
+                <div style="font-size:0.78rem; color:#64748b;">${r.timeDisplay || r.timeSlot}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
               <td>
-                <span class="badge ${isConf ? 'badge-confirmed' : (r.status === 'Rejected' ? 'badge-rejected' : 'badge-pending')}">
-                  ${r.status === 'AV Notified' ? '🎧 AV Cleared' : (isConf ? '✅ Approved' : r.status)}
-                </span>
+                <span class="badge ${isConf ? 'badge-confirmed' : (r.status === 'Rejected' ? 'badge-rejected' : 'badge-pending')}">${r.status === 'AV Notified' ? ' AV Cleared' : (isConf ? ' Approved' : r.status)}</span>
               </td>
               <td style="font-size:0.8rem; color:#475569;">${r.remarks || 'Academic sign-off processed.'}</td>
             </tr>
@@ -780,7 +766,7 @@
         actorUserId: currentHODInfo.userId || "USR_12"
       });
       if (!res.ok) {
-        alert(`⚠️ Approval Blocked:\n\n${res.error}`);
+        alert(`Approval Blocked:\n\n${res.error}`);
         return;
       }
       refreshHODContext();
@@ -797,10 +783,10 @@
         actorUserId: currentHODInfo.userId || "USR_12"
       });
       if (!res.ok) {
-        alert(`⚠️ Error: ${res.error}`);
+        alert(`Error: ${res.error}`);
         return;
       }
-      alert(`❌ Request ${reqId} rejected and requester notified (FR10).`);
+      alert(`Request ${reqId} rejected and requester notified (FR10).`);
       refreshHODContext();
     }
 
@@ -812,10 +798,10 @@
         actorUserId: currentHODInfo.userId || "USR_12"
       });
       if (!res.ok) {
-        alert(`⚠️ Error: ${res.error}`);
+        alert(`Error: ${res.error}`);
         return;
       }
-      alert(`🎧 Department AV Support confirmed for ${reqId}! Requester notified (FR10).`);
+      alert(`Department AV Support confirmed for ${reqId}! Requester notified (FR10).`);
       refreshHODContext();
     }
   </script>

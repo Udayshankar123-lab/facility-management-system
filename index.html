@@ -484,7 +484,7 @@
 
       sessionStorage.setItem('fms_user', JSON.stringify(res.user));
       alertBox.className = "alert-msg alert-success";
-      alertBox.innerText = `✓ Authenticated successfully! Redirecting to ${res.user.name}...`;
+      alertBox.innerText = `Authenticated successfully! Redirecting to ${res.user.name}...`;
       alertBox.style.display = 'block';
       setTimeout(() => { window.location.href = res.user.routePage; }, 350);
     }

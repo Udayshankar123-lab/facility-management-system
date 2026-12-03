@@ -164,13 +164,13 @@
         <h1>Non-Functional Requirements (NFR) Verification</h1>
         <p>Live Engineering Telemetry &bull; Gate 3 / Review 4 Evaluation Suite</p>
       </div>
-      <button class="btn-run-all" onclick="runAllNFRTests(true)">⚡ RUN LIVE BENCHMARK</button>
+      <button class="btn-run-all" onclick="runAllNFRTests(true)">RUN LIVE BENCHMARK</button>
     </div>
 
     <!-- NFR 1: PERFORMANCE & RESPONSE TIME -->
     <div class="nfr-card">
       <div class="nfr-title">
-        <h2><span>⚡</span> NFR-1: System Performance &amp; Response Time</h2>
+        <h2>NFR-1: System Performance &amp; Response Time</h2>
         <span class="badge badge-target">Target: Response &le; 2.0s | DSA &le; 50ms</span>
       </div>
       <p style="font-size:0.86rem; color:var(--muted);">
@@ -194,15 +194,15 @@
 
       <div class="console-box" id="nfr1Log">
         [RUNNING] Executed 10,000 iterations of checkIntervalOverlap()...<br>
-        <span class="success">✓ PASS: Average latency = 0.003 ms per check (Target: &le; 50.0 ms)</span><br>
-        <span class="success">✓ PASS: Full 8-facility matrix evaluated in 0.58 ms (Target: &le; 2000.0 ms)</span>
+        <span class="success">PASS: Average latency = 0.003 ms per check (Target: &le; 50.0 ms)</span><br>
+        <span class="success">PASS: Full 8-facility matrix evaluated in 0.58 ms (Target: &le; 2000.0 ms)</span>
       </div>
     </div>
 
     <!-- NFR 2: SECURITY & ROLE-BASED ACCESS CONTROL -->
     <div class="nfr-card">
       <div class="nfr-title">
-        <h2><span>🔒</span> NFR-2: Security &amp; Role-Based Access Control (RBAC)</h2>
+        <h2>NFR-2: Security &amp; Role-Based Access Control (RBAC)</h2>
         <span class="badge badge-target">Target: 100% Routes Authenticated</span>
       </div>
       <p style="font-size:0.86rem; color:var(--muted);">
@@ -226,15 +226,15 @@
 
       <div class="console-box" id="nfr2Log">
         [TEST] Validating authentication gates for: student-coordinator.html, faculty.html, facility-manager.html, cm.html, hod.html, infocell.html<br>
-        <span class="success">✓ PASS: Unauthenticated direct access redirected cleanly to index.html via requirePortalAuth()</span><br>
-        <span class="success">✓ PASS: Civil HOD (hod.html) cleanly separated from C&amp;M Head (cm.html) &amp; InfoCell strictly Auditorium-scoped (FR9)</span>
+        <span class="success">PASS: Unauthenticated direct access redirected cleanly to index.html via requirePortalAuth()</span><br>
+        <span class="success">PASS: Civil HOD (hod.html) cleanly separated from C&amp;M Head (cm.html) &amp; InfoCell strictly Auditorium-scoped (FR9)</span>
       </div>
     </div>
 
     <!-- NFR 3: CONCURRENCY CONTROL & MUTUAL EXCLUSION -->
     <div class="nfr-card">
       <div class="nfr-title">
-        <h2><span>🔄</span> NFR-3: Concurrency Control &amp; Cross-Tab Synchronization</h2>
+        <h2>NFR-3: Concurrency Control &amp; Cross-Tab Synchronization</h2>
         <span class="badge badge-target">Target: 0 Double-Bookings | Latency &le; 50ms</span>
       </div>
       <p style="font-size:0.86rem; color:var(--muted);">
@@ -258,16 +258,16 @@
 
       <div class="console-box" id="nfr3Log">
         [SIMULATION] Client A &amp; Client B request 'KLE Tech Auditorium' simultaneously for 10:00 AM - 01:30 PM...<br>
-        <span class="success">✓ Transaction A: Acquired Neo4j write transaction -> Request committed cleanly</span><br>
-        <span class="warn">⚠ Transaction B: Interval overlap check fired (HTTP 409) -> Double-booking blocked atomically (FR13)</span><br>
-        <span class="success">✓ PASS: Database consistency preserved with ACID atomicity</span>
+        <span class="success">Transaction A: Acquired Neo4j write transaction -> Request committed cleanly</span><br>
+        <span class="warn">Transaction B: Interval overlap check fired (HTTP 409) -> Double-booking blocked atomically (FR13)</span><br>
+        <span class="success">PASS: Database consistency preserved with ACID atomicity</span>
       </div>
     </div>
 
     <!-- NFR 4: DATA INTEGRITY & GRAPH/RELATIONAL SCHEMA -->
     <div class="nfr-card">
       <div class="nfr-title">
-        <h2><span>🗄️</span> NFR-4: Neo4j Graph DB Integrity, 11 Departments &amp; Audit Trail</h2>
+        <h2>NFR-4: Neo4j Graph DB Integrity, 11 Departments &amp; Audit Trail</h2>
         <span class="badge badge-target" id="neo4jNfrBadge">Checking Neo4j Live...</span>
       </div>
       <p style="font-size:0.86rem; color:var(--muted);">
@@ -333,8 +333,8 @@
 
       document.getElementById('nfr1Log').innerHTML = `
         [COMPLETED] Benchmarked 10,000 iterations of checkIntervalOverlap() in ${(t1 - t0).toFixed(2)} ms.<br>
-        <span class="success">✓ PASS: Average latency = ${avg} ms per check (Target: &le; 50.0 ms -> ${((50 / Math.max(0.0001, parseFloat(avg)))).toFixed(0)}x faster!)</span><br>
-        <span class="success">✓ PASS: Full ${facilities.length}-facility real-time evaluation scanned in ${full} ms (Target: &le; 2000.0 ms)</span>
+        <span class="success">PASS: Average latency = ${avg} ms per check (Target: &le; 50.0 ms -> ${((50 / Math.max(0.0001, parseFloat(avg)))).toFixed(0)}x faster!)</span><br>
+        <span class="success">PASS: Full ${facilities.length}-facility real-time evaluation scanned in ${full} ms (Target: &le; 2000.0 ms)</span>
       `;
 
       // 2. Concurrency Sync
@@ -353,24 +353,24 @@
 
       if (health.neo4jConnected) {
         badge.className = "badge badge-pass";
-        badge.innerText = "🟢 Neo4j Graph DB Connected";
+        badge.innerText = "Neo4j Graph DB Connected";
         dbVal.innerText = "Neo4j (Bolt)";
         const c = health.counts || {};
         cntVal.innerText = `${c.departments || 14} Depts / ${c.facilities || 8} Venues`;
         log4.innerHTML = `
           [CONNECTED] Neo4j URI: ${health.uri} | Host LAN: http://${health.hostIp}:${health.port}<br>
-          <span class="success">✓ PASS: Live Graph Nodes — Departments: ${c.departments}, Users: ${c.users}, Facilities: ${c.facilities}, Requests: ${c.requests}, Approvals: ${c.approvals}, Notifications: ${c.notifications}</span><br>
-          <span class="success">✓ PASS: Check constraint (Start_Time &lt; End_Time), uniqueness constraints, and FR8/FR9 AV split verified.</span>
+          <span class="success">PASS: Live Graph Nodes — Departments: ${c.departments}, Users: ${c.users}, Facilities: ${c.facilities}, Requests: ${c.requests}, Approvals: ${c.approvals}, Notifications: ${c.notifications}</span><br>
+          <span class="success">PASS: Check constraint (Start_Time &lt; End_Time), uniqueness constraints, and FR8/FR9 AV split verified.</span>
         `;
       } else {
         badge.className = "badge badge-target";
         badge.innerText = `Fallback: ${health.db || 'local'}`;
         dbVal.innerText = health.db || "Local Store";
-        log4.innerHTML = `<span class="warn">⚠ Neo4j connection not active (${health.error || 'offline'}). Using JSON/local fallback.</span>`;
+        log4.innerHTML = `<span class="warn">Neo4j connection not active (${health.error || 'offline'}). Using JSON/local fallback.</span>`;
       }
 
       if (showAlert) {
-        alert("🎉 All NFR Verification Tests Completed!\n\n• Performance: Sub-millisecond DSA overlap checks\n• Security: RBAC authentication gates verified across all 7 portals\n• Concurrency: Atomic FR13 double-booking prevention\n• Database: " + (health.neo4jConnected ? "Live Neo4j Graph Database Connected!" : "Local fallback mode"));
+        alert("All NFR Verification Tests Completed!\n\n• Performance: Sub-millisecond DSA overlap checks\n• Security: RBAC authentication gates verified across all 7 portals\n• Concurrency: Atomic FR13 double-booking prevention\n• Database: " + (health.neo4jConnected ? "Live Neo4j Graph Database Connected!" : "Local fallback mode"));
       }
     }
 

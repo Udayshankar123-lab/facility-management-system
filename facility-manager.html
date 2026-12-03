@@ -253,9 +253,9 @@
     </div>
     <div class="nav-actions">
       <div class="user-pill">
-        🏛️ <b id="navFMName">Shashidhar Patil (Facility Manager)</b> &nbsp;(<span id="navFMEmail">facility.manager@kletech.ac.in</span>)
+ <b id="navFMName">Shashidhar Patil (Facility Manager)</b> &nbsp;(<span id="navFMEmail">facility.manager@kletech.ac.in</span>)
       </div>
-      <button class="btn-logout" onclick="logout()">Logout ⎋</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
   </nav>
 
@@ -272,7 +272,7 @@
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
         <button type="button" onclick="switchTab('direct')" style="background:#fca311; color:#1e0201; font-weight:800; border:none; padding:9px 18px; border-radius:20px; cursor:pointer; font-size:0.85rem; box-shadow:0 2px 8px rgba(0,0,0,0.15);">
-          ⚡ Direct Booking to C&amp;M Head
+ Direct Booking to C&amp;M Head
         </button>
       </div>
     </div>
@@ -281,13 +281,13 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabPending" class="role-tab active" onclick="switchTab('pending')">
-          📥 Central Facility Reviews (<span id="fmTabPendingCount">0</span>)
+ Central Facility Reviews (<span id="fmTabPendingCount">0</span>)
         </button>
         <button id="btnTabDirect" class="role-tab" onclick="switchTab('direct')">
-          ⚡ Direct Booking to C&amp;M Head
+ Direct Booking to C&amp;M Head
         </button>
         <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
-          📋 Forwarded &amp; Confirmed History (<span id="fmTabHistoryCount">0</span>)
+ Forwarded &amp; Confirmed History (<span id="fmTabHistoryCount">0</span>)
         </button>
       </div>
     </div>
@@ -303,28 +303,24 @@
             <div class="stat-title">Pending FM Review</div>
             <div class="stat-value" id="fmPendingCount">0</div>
           </div>
-          <div class="metric-icon metric-amber">⏳</div>
         </div>
         <div class="metric-card">
           <div>
             <div class="stat-title">Forwarded to C&amp;M Head</div>
             <div class="stat-value" id="fmForwardedCount">0</div>
           </div>
-          <div class="metric-icon metric-purple">➡️</div>
         </div>
         <div class="metric-card">
           <div>
             <div class="stat-title">Confirmed Events</div>
             <div class="stat-value" id="fmConfirmedCount">0</div>
           </div>
-          <div class="metric-icon metric-green">🏛️</div>
         </div>
         <div class="metric-card">
           <div>
             <div class="stat-title">Official Facilities</div>
             <div class="stat-value" style="color:var(--kle-crimson,#a80f0a);">7</div>
           </div>
-          <div class="metric-icon metric-red">🏛️</div>
         </div>
       </div>
 
@@ -332,7 +328,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>📥</span> Centralised Facility Requests Awaiting FM Review</h3>
+            <h3>Centralised Facility Requests Awaiting FM Review</h3>
             <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
               Verify scheduling, capacity eligibility, and forward to C&amp;M Head for final executive sanction
             </p>
@@ -365,7 +361,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>⚡</span> Direct Facility Requisition (To C&amp;M Head)</h3>
+            <h3>Direct Facility Requisition (To C&amp;M Head)</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
               Initiate central administrative or institutional facility reservation with real-time capacity and clash evaluation.
             </p>
@@ -436,9 +432,7 @@
               <h4 style="font-size:1rem; font-weight:800; color:var(--text-main,#0f172a); margin:0;">
                 2. Live Facilities Availability Analysis
               </h4>
-              <span id="fmAnalysisSummaryBadge" class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">
-                Real-Time Evaluator
-              </span>
+              <span id="fmAnalysisSummaryBadge" class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;">Real-Time Evaluator</span>
             </div>
 
             <div style="font-size:0.84rem; color:var(--text-muted,#64748b); margin-bottom:14px;" id="fmAnalysisMetaText">
@@ -457,7 +451,7 @@
                   <div id="fmSelectedFacilityLabel" style="font-size:1.05rem; font-weight:800; color:var(--text-main,#0f172a);">-</div>
                 </div>
                 <button type="button" id="btnSubmitFMBooking" class="btn-submit-booking" onclick="handleSubmitFMBooking()">
-                  ⚡ Submit Directly to C&amp;M Head ➔
+ Submit Directly to C&amp;M Head 
                 </button>
               </div>
             </div>
@@ -474,7 +468,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>📋</span> Forwarded &amp; Confirmed Central Facility Bookings</h3>
+            <h3>Forwarded &amp; Confirmed Central Facility Bookings</h3>
           </div>
           <span class="panel-badge">Audit Trail</span>
         </div>
@@ -504,7 +498,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="detTitle">Request Details</h3>
-        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">✕</button>
+        <button onclick="closeModal('modalDetails')" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">&times;</button>
       </div>
       <div class="modal-body" id="detBody"></div>
       <div class="modal-footer">
@@ -630,7 +624,7 @@
 
       if (!startTime || !endTime) {
         alertBox.style.display = 'block';
-        alertBox.innerText = '⚠️ Please enter both Start Time and End Time.';
+        alertBox.innerText = 'Please enter both Start Time and End Time.';
         container.innerHTML = '';
         submitBox.style.display = 'none';
         return;
@@ -641,7 +635,7 @@
 
       if (sMin >= eMin) {
         alertBox.style.display = 'block';
-        alertBox.innerText = '⚠️ Invalid Time: Start Time must be strictly earlier than End Time.';
+        alertBox.innerText = 'Invalid Time: Start Time must be strictly earlier than End Time.';
         container.innerHTML = '';
         submitBox.style.display = 'none';
         return;
@@ -649,7 +643,7 @@
 
       if (eMin - sMin < 30) {
         alertBox.style.display = 'block';
-        alertBox.innerText = '⚠️ Minimum booking duration is 30 minutes.';
+        alertBox.innerText = 'Minimum booking duration is 30 minutes.';
         container.innerHTML = '';
         submitBox.style.display = 'none';
         return;
@@ -727,7 +721,7 @@
       // 1. Available Venues Section
       if (availableVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#059669; margin-top:14px; margin-bottom:10px;">
-          🟢 Available Facilities (${availableVenues.length} Ready for Selection)
+ Available Facilities (${availableVenues.length} Ready for Selection)
         </div>`;
 
         availableVenues.forEach(v => {
@@ -748,12 +742,12 @@
                     ${vType} | Dept: <b>${vDept}</b> | Capacity: <b>${vCap} seats</b>
                   </div>
                   <div style="font-size:0.8rem; color:#059669; font-weight:700; margin-top:6px;">
-                    ✓ Available for ${sDisplay} – ${eDisplay}
+ Available for ${sDisplay} – ${eDisplay}
                   </div>
                 </div>
                 <div>
                   <button type="button" class="btn-sm btn-approve" style="padding:6px 14px; font-size:0.82rem;">
-                    ${isSelected ? '✓ Selected' : 'Select Facility'}
+                    ${isSelected ? 'Selected' : 'Select Facility'}
                   </button>
                 </div>
               </div>
@@ -763,7 +757,7 @@
       } else {
         html += `
           <div style="padding:14px; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; color:#92400e; font-size:0.88rem; margin-bottom:14px;">
-            ⚠️ No facilities are currently 100% available for this exact time and capacity. Review the ready-to-use times below or proceed with an administrative override if required.
+ No facilities are currently 100% available for this exact time and capacity. Review the ready-to-use times below or proceed with an administrative override if required.
           </div>
         `;
       }
@@ -771,7 +765,7 @@
       // 2. Busy Facilities Section
       if (busyVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#dc2626; margin-top:16px; margin-bottom:10px;">
-          🔴 Busy / Reserved Facilities (${busyVenues.length})
+ Busy / Reserved Facilities (${busyVenues.length})
         </div>`;
 
         busyVenues.forEach(item => {
@@ -789,21 +783,21 @@
                 <div style="flex:1; min-width:240px;">
                   <div style="display:flex; align-items:center; gap:8px;">
                     <h4 style="margin:0; font-size:1rem; font-weight:800; color:#0f172a;">${vName}</h4>
-                    <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-weight:800; font-size:0.72rem;">⚡ Overbookable</span>
+                    <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-weight:800; font-size:0.72rem;">Overbookable</span>
                   </div>
                   <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">
                     Capacity: <b>${vCap} seats</b> | Dept: <b>${vDept}</b>
                   </div>
                   <div style="font-size:0.82rem; color:#be123c; font-weight:700; margin-top:4px;">
-                    ⚠️ Currently Reserved: "${item.clashEvent}" (${item.clashTime})
+ Currently Reserved: "${item.clashEvent}" (${item.clashTime})
                   </div>
                   <div style="font-size:0.8rem; color:#6b21a8; font-weight:700; margin-top:6px; background:#f5f3ff; border:1px solid #d8b4fe; border-radius:6px; padding:6px 10px;">
-                    ⚡ <strong>Facility Manager Privilege:</strong> You can submit an Administrative Overbooking requisition. C&amp;M Head will review and sanction the venue reallocation.
+ <strong>Facility Manager Privilege:</strong> You can submit an Administrative Overbooking requisition. C&amp;M Head will review and sanction the venue reallocation.
                   </div>
                 </div>
                 <div style="text-align:right;">
                   <button type="button" class="btn-sm" style="background:${isSelected ? '#581c87' : '#7e22ce'}; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; box-shadow:0 2px 6px rgba(126,34,206,0.3);" onclick="selectFMFacilityForBooking('${vName}', true, '${item.clashId}')">
-                    ${isSelected ? '✓ Overbooking Selected' : '⚡ Request Priority Overbooking'}
+                    ${isSelected ? 'Overbooking Selected' : 'Request Priority Overbooking'}
                   </button>
                 </div>
               </div>
@@ -815,7 +809,7 @@
       // 3. Ineligible Capacity Facilities
       if (ineligibleVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#64748b; margin-top:16px; margin-bottom:10px;">
-          ⚪ Insufficient Capacity (${ineligibleVenues.length} Facilities)
+ Insufficient Capacity (${ineligibleVenues.length} Facilities)
         </div>`;
 
         ineligibleVenues.forEach(item => {
@@ -869,19 +863,19 @@
           if (isOverride) {
             if (overrideNotice) {
               overrideNotice.style.display = 'block';
-              overrideNotice.innerHTML = `⚡ <strong>Administrative Overbooking Requisition:</strong> Requesting <u>${sName}</u> will escalate to C&amp;M Head to cancel the conflicting booking (<em>"${fmSelectedFacilityForBooking.clashEventName || 'Existing Booking'}"</em>) and sanction the central event.`;
+              overrideNotice.innerHTML = `<strong>Administrative Overbooking Requisition:</strong> Requesting <u>${sName}</u> will escalate to C&amp;M Head to cancel the conflicting booking (<em>"${fmSelectedFacilityForBooking.clashEventName || 'Existing Booking'}"</em>) and sanction the central event.`;
             }
             if (submitBtn) {
               submitBtn.style.background = '#7e22ce';
-              submitBtn.innerText = '⚡ Submit Administrative Overbooking to C&M Head ➔';
+              submitBtn.innerText = 'Submit Administrative Overbooking to C&M Head';
             }
             document.getElementById('fmSelectedFacilityLabel').innerHTML = 
-              `<span style="color:#7e22ce;">${sName} (${sCap} seats | ${sType})</span> <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.75rem; margin-left:6px;">⚡ ADMINISTRATIVE OVERBOOKING</span>`;
+              `<span style="color:#7e22ce;">${sName} (${sCap} seats | ${sType})</span> <span class="badge" style="background:#f3e8ff; color:#7e22ce; font-size:0.75rem; margin-left:6px;">ADMINISTRATIVE OVERBOOKING</span>`;
           } else {
             if (overrideNotice) overrideNotice.style.display = 'none';
             if (submitBtn) {
               submitBtn.style.background = 'var(--kle-crimson, #a80f0a)';
-              submitBtn.innerText = '⚡ Submit Directly to C&M Head ➔';
+              submitBtn.innerText = 'Submit Directly to C&M Head';
             }
             document.getElementById('fmSelectedFacilityLabel').innerText = 
               `${sName} (${sCap} seats | ${sType})`;
@@ -916,7 +910,7 @@
 
     async function handleSubmitFMBooking() {
       if (!fmSelectedFacilityForBooking) {
-        showToast("⚠️ Please select one of the available facilities first.", "error");
+        showToast("Please select one of the available facilities first.", "error");
         return;
       }
 
@@ -939,7 +933,7 @@
       const purpose = document.getElementById('fmPurpose').value.trim();
 
       if (!eventName || !orgName || !date || !startTime || !endTime || !purpose) {
-        showToast("⚠️ Please fill in all event, organizer, and timing details.", "error");
+        showToast("Please fill in all event, organizer, and timing details.", "error");
         return;
       }
 
@@ -976,17 +970,17 @@
       });
 
       btn.disabled = false;
-      btn.innerText = "⚡ Submit Directly to C&M Head ➔";
+      btn.innerText = "Submit Directly to C&M Head";
 
       if (!res.ok) {
-        showToast(`⚠️ Booking Blocked: ${res.error}`, "error");
+        showToast(`Booking Blocked: ${res.error}`, "error");
         evaluateFMAvailability();
         return;
       }
 
       const created = res.request;
       requests = getStoredRequests();
-      showToast(`🎉 Success! Request ${created.id} for ${facName} forwarded directly to C&M Head for sanction.`, "success");
+      showToast(`Success! Request ${created.id} for ${facName} forwarded directly to C&M Head for sanction.`, "success");
 
       fmSelectedFacilityForBooking = null;
       renderPage();
@@ -1006,7 +1000,6 @@
       const tbody = document.getElementById('fmPendingTbody');
       if (pendingFM.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
-          <div style="font-size:2rem; margin-bottom:8px;">🎉</div>
           <div style="font-weight:700;">No pending requests for Centralised Facilities!</div>
           <div style="font-size:0.82rem; margin-top:4px;">All incoming requests have been reviewed and forwarded.</div>
         </td></tr>`;
@@ -1016,15 +1009,15 @@
           const isPlacement = Boolean(r.isPlacementPriority || r.overriddenRequestId || (r.requesterDeptId === 'DEPT_PLACEMENT'));
           const confId = r.overriddenRequestId;
           const priorityBadge = isPlacement
-            ? `<span class="badge" style="background:#7c3aed; color:#fff; font-size:0.68rem; padding:2px 6px; border-radius:4px; font-weight:800; margin-left:4px;">⚡ Placement Priority</span>`
+            ? `<span class="badge" style="background:#7c3aed; color:#fff; font-size:0.68rem; padding:2px 6px; border-radius:4px; font-weight:800; margin-left:4px;">Placement Priority</span>`
             : '';
           const deptTag = r.requesterDeptName ? `<span style="background:${isPlacement ? '#f3e8ff; color:#6b21a8' : '#f1f5f9; color:#334155'}; padding:2px 6px; border-radius:6px; font-size:0.71rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
           const conflictBadge = (isPlacement && confId)
-            ? `<span class="badge" style="background:#fef2f2; color:#b91c1c; border:1px solid #f87171; font-weight:800; font-size:0.75rem; padding:4px 8px; border-radius:6px; display:inline-block;">⚠️ Overlaps: ${confId}</span><div style="font-size:0.72rem; color:#7e22ce; font-weight:700; margin-top:3px;">⚡ Placement Override</div>`
-            : `<span class="conflict-free-badge">✓ Conflict-Free</span>`;
+            ? `<span class="badge" style="background:#fef2f2; color:#b91c1c; border:1px solid #f87171; font-weight:800; font-size:0.75rem; padding:4px 8px; border-radius:6px; display:inline-block;">Overlaps: ${confId}</span><div style="font-size:0.72rem; color:#7e22ce; font-weight:700; margin-top:3px;">Placement Override</div>`
+            : `<span class="conflict-free-badge">Conflict-Free</span>`;
           const actionBtn = (isPlacement && confId)
-            ? `<button class="btn-forward" style="background:linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); border-color:#6d28d9;" onclick="handleApprove('${r.id}')">⚡ Sanction &amp; Cancel ${confId} ➔</button>`
-            : `<button class="btn-forward" onclick="handleApprove('${r.id}')">Approve &amp; Forward ➔</button>`;
+            ? `<button class="btn-forward" style="background:linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); border-color:#6d28d9;" onclick="handleApprove('${r.id}')">Sanction &amp; Cancel ${confId}</button>`
+            : `<button class="btn-forward" onclick="handleApprove('${r.id}')">Approve &amp; Forward</button>`;
 
           return `
             <tr style="${isPlacement && confId ? 'background:#faf5ff;' : ''}">
@@ -1032,7 +1025,7 @@
               <td>
                 <strong>${r.eventName}</strong> ${priorityBadge}
                 <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">
-                  By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">👨‍🏫 Faculty</span>' : ''}
+                  By: ${r.requesterName} ${r.isFaculty ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem; padding:2px 6px; border:1px solid #bfdbfe;">Faculty</span>' : ''}
                 </div>
                 <div style="margin-top:3px;">${deptTag}</div>
               </td>
@@ -1041,15 +1034,15 @@
                 <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees}</b> attendees</div>
               </td>
               <td>
-                <div style="font-weight:700;">📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
-                <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
+                <div style="font-weight:700;">${r.date || r.Booking_Date || r.booking_date || '—'}</div>
+                <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">${timeLabel}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
               <td>${conflictBadge}</td>
               <td>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   ${actionBtn}
-                  <button class="btn-sm btn-reject" onclick="handleReject('${r.id}')">✕ Reject</button>
+                  <button class="btn-sm btn-reject" onclick="handleReject('${r.id}')">Reject</button>
                   <button class="btn-sm btn-details" onclick="openDetails('${r.id}')">Details</button>
                 </div>
               </td>
@@ -1075,8 +1068,8 @@
               </td>
               <td><span class="badge badge-central">${r.facilityName}</span></td>
               <td>
-                <div style="font-weight:700;">📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
-                <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">⏰ ${timeLabel}</div>
+                <div style="font-weight:700;">${r.date || r.Booking_Date || r.booking_date || '—'}</div>
+                <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">${timeLabel}</div>
               </td>
               <td>${renderTimestampTimelineHtml(r)}</td>
               <td style="font-weight:600; font-size:0.82rem; color:#475569;">${r.currentStage}</td>
@@ -1122,7 +1115,7 @@
       if (isOverride && confId) {
         const confReq = requests.find(x => x.id === confId);
         const confDesc = confReq ? `"${confReq.eventName}" (${confReq.id})` : `booking ${confId}`;
-        const confirmMsg = `⚡ High-Priority Placement Requisition Approval!\n\nApproving request ${id} ("${r.eventName}") will automatically CANCEL the current overlapping booking:\n👉 ${confDesc}\n\nThe previous requester will receive an immediate cancellation notification.\n\nProceed with Placement Drive Override & Sanction?`;
+        const confirmMsg = `High-Priority Placement Requisition Approval!\n\nApproving request ${id} ("${r.eventName}") will automatically CANCEL the current overlapping booking:\n${confDesc}\n\nThe previous requester will receive an immediate cancellation notification.\n\nProceed with Placement Drive Override & Sanction?`;
         if (confirm(confirmMsg)) {
           const res = await apiSubmitDecision(id, "fm_approve", {
             actorName: fmUser ? fmUser.name : "Shashidhar Patil (Facility Manager)",
@@ -1130,10 +1123,10 @@
             cancelConflictingId: confId
           });
           if (!res.ok) {
-            showToast(`⚠️ Error: ${res.error}`, "error");
+            showToast(`Error: ${res.error}`, "error");
             return;
           }
-          showToast(`✅ Request ${id} approved & conflicting booking ${confId} cancelled!`, "success");
+          showToast(`Request ${id} approved & conflicting booking ${confId} cancelled!`, "success");
           renderPage();
         }
         return;
@@ -1145,10 +1138,10 @@
           actorUserId: (fmUser && fmUser.userId) || "USR_05"
         });
         if (!res.ok) {
-          showToast(`⚠️ Error: ${res.error}`, "error");
+          showToast(`Error: ${res.error}`, "error");
           return;
         }
-        showToast(`✅ Request ${id} approved and forwarded to C&M Head!`, "success");
+        showToast(`Request ${id} approved and forwarded to C&M Head!`, "success");
         renderPage();
       }
     }
@@ -1163,10 +1156,10 @@
           actorUserId: (fmUser && fmUser.userId) || "USR_05"
         });
         if (!res.ok) {
-          showToast(`⚠️ Error: ${res.error}`, "error");
+          showToast(`Error: ${res.error}`, "error");
           return;
         }
-        showToast(`❌ Request ${id} rejected and requester notified (FR10).`, "info");
+        showToast(`Request ${id} rejected and requester notified (FR10).`, "info");
         renderPage();
       }
     }
@@ -1180,8 +1173,8 @@
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName} (${r.requesterDeptName || 'Campus'})</p>
-        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${r.date || r.Booking_Date || r.booking_date || '—'} &nbsp;⏰ ${timeLabel}</p>
-        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
+        <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> ${r.date || r.Booking_Date || r.booking_date || '—'} &nbsp;${timeLabel}</p>
+        <p style="margin-bottom:8px;"><strong>Submitted At:</strong> ${r.submittedAt || r.Submitted_At || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} delegates</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Stage:</strong> ${r.currentStage}</p>
