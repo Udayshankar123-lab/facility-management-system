@@ -1133,7 +1133,7 @@
       }, 4000);
     }
 
-    // [TC-E1-04 & TC-E4-01] E1/E4 SC Booking Intake & Atomic Submit Lock Test (FR2, 11 Depts, FR13): Sends club + dept to Neo4j API
+    // [TC-E1-04 & TC-E4-01] E1/E4 SC Booking Intake & Atomic Submit Lock Test (FR2, 11 Depts, FR13): Sends club + dept to Supabase/API
     async function handleSubmitBooking() {
       if (!selectedFacilityForBooking) {
         showToast("Please select one of the available facilities first.", "error");

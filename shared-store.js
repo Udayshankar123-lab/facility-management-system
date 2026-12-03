@@ -1,7 +1,7 @@
 // ==============================================================================
 // KLE TECHNOLOGICAL UNIVERSITY - CAMPUS FACILITY SCHEDULING & COORDINATION
-// SHARED DATA ENGINE, NEO4J API CLIENT, DSA INTERVAL ENGINE & NOTIFICATION HUB
-// Aligned with Neo4j Graph Model + 6-Entity Relational Schema (FR1-FR13)
+// SHARED DATA ENGINE, SUPABASE API CLIENT, DSA INTERVAL ENGINE & NOTIFICATION HUB
+// Aligned with Supabase Cloud PostgreSQL 6-Entity Relational Schema (FR1-FR13)
 // ==============================================================================
 
 const STORAGE_PREFIX = "fms_v8_";
@@ -40,7 +40,7 @@ const OFFICIAL_DEPARTMENTS = [
 ];
 
 // ==========================================
-// 3. USER ENTITY (Offline Fallback Mirror of Neo4j User Nodes)
+// 3. USER ENTITY (Offline Fallback Mirror of Supabase Users Table)
 // ==========================================
 const OFFICIAL_USERS = [
   // --- 11 DEPARTMENT STUDENT COORDINATORS (ROLE: R_USER) ---

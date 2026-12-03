@@ -196,7 +196,7 @@ INSERT INTO users (user_id, name, email, password, department_id, role_id) VALUE
 
 -- Central Campus Administrators & Approvers
 ('USR_FM_01',  'Shashidhar Patil (Facility Manager)', 'facility.manager@kletech.ac.in', 'FM@kletech2026', 'DEPT_CM', 'R_FM'),
-('USR_CM_01',  'Er. B. R. Patil (C&M Head)',          'cm.head@kletech.ac.in',          'CM@kletech2026', 'DEPT_CM',      'R_HOD'),
+('USR_CM_01',  'Er. M. R. Patil (C&M Head)',          'cm.head@kletech.ac.in',          'CM@kletech2026', 'DEPT_CM',      'R_HOD'),
 ('USR_AV_01',  'Prof. Raghavendra Rao (InfoCell)',    'infocell@kletech.ac.in',         'AV@kletech2026', 'DEPT_ITCELL',  'R_HOD'),
 ('USR_PLACEMENT_01', 'Prof. C. D. Kerure (Placement Officer)', 'placement@kletech.ac.in', 'PLACE@kletech2026', 'DEPT_PLACEMENT', 'R_USER'),
 
@@ -210,7 +210,7 @@ INSERT INTO users (user_id, name, email, password, department_id, role_id) VALUE
 -- Facilities
 INSERT INTO facility (facility_id, facility_name, capacity, category, is_centralized, manager_id, department_id, infocell_id) VALUES
 ('FAC_01', 'KLE Tech Auditorium',         485, 'Auditorium',   TRUE,  'USR_FM_01',  'DEPT_CM',      'USR_AV_01'),
-('FAC_03', 'Architecture Seminar Hall',   167, 'Seminar Hall', TRUE,  'USR_FM_01',  'DEPT_ARCH',    'USR_HOD_09'),
+('FAC_03', 'Architecture Seminar Hall',   170, 'Seminar Hall', TRUE,  'USR_FM_01',  'DEPT_ARCH',    'USR_HOD_09'),
 ('FAC_04', 'SMSR Seminar Hall',           150, 'Seminar Hall', TRUE,  'USR_FM_01',  'DEPT_SMSR',    'USR_HOD_11'),
 ('FAC_05', 'Mechanical Seminar Hall',     120, 'Seminar Hall', TRUE,  'USR_FM_01',  'DEPT_ME',      'USR_HOD_06'),
 ('FAC_07', 'Civil Seminar Hall',          80,  'Seminar Hall', FALSE, 'USR_HOD_08', 'DEPT_CV',      'USR_HOD_08'),
