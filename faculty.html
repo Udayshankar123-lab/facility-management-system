@@ -475,7 +475,7 @@
               <tr>
                 <th>Requisition ID</th>
                 <th>Academic Event &amp; Dept</th>
-                <th>Venue &amp; AV Route</th>
+                <th>Venue</th>
                 <th>Date &amp; Time Window</th>
                 <th>Submission &amp; Forwarding Timing</th>
                 <th>Academic Type</th>
@@ -856,10 +856,6 @@
           badgeText = '⏳ In Governance Review';
         }
 
-        const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
-        const avBadge = isAud
-          ? `<span style="font-size:0.72rem; color:#7c3aed; font-weight:700;">🎧 InfoCell AV (FR9)</span>`
-          : `<span style="font-size:0.72rem; color:#0369a1; font-weight:700;">🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)</span>`;
         const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.72rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
 
         return `
@@ -873,7 +869,6 @@
             <td>
               <span style="font-weight:700; color:#1d4ed8;">${r.facilityName}</span>
               <div style="font-size:0.74rem; color:#64748b;">${r.facilityType} &bull; <b>${r.attendees || 0}</b> seats</div>
-              <div style="margin-top:2px;">${avBadge}</div>
             </td>
             <td>
               <div style="font-weight:700;">${r.date || r.Booking_Date}</div>
@@ -1130,7 +1125,7 @@
         const avTitle = sealEls[1].querySelectorAll('div')[1];
         const avSub = sealEls[1].querySelectorAll('div')[2];
         if (avTitle) avTitle.innerText = isAud ? 'InfoCell Coordinator' : (req.avSupportAuthority || 'Department AV Team');
-        if (avSub) avSub.innerText = isAud ? 'KLE Tech Auditorium AV (FR9)' : 'Respective Department AV Support (FR8)';
+        if (avSub) avSub.innerText = isAud ? 'KLE Tech Auditorium AV' : 'Respective Department AV Support';
       }
 
       document.getElementById('sanctionModal').style.display = 'flex';

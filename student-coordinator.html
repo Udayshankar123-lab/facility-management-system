@@ -390,7 +390,7 @@
               <tr>
                 <th>Request ID</th>
                 <th>Event / Activity &amp; Dept</th>
-                <th>Facility &amp; AV Route</th>
+                <th>Facility</th>
                 <th>Date &amp; Time Window</th>
                 <th>Submission &amp; Forwarding Timing</th>
                 <th>Approval Stage</th>
@@ -744,10 +744,6 @@
       }
 
       tbody.innerHTML = requests.map(r => {
-        const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
-        const avBadge = isAud
-          ? `<span style="font-size:0.72rem; color:#7c3aed; font-weight:700;">🎧 InfoCell AV (FR9)</span>`
-          : `<span style="font-size:0.72rem; color:#0369a1; font-weight:700;">🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)</span>`;
         const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.72rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
         const isPriority = r.isPlacementPriority || r.overriddenRequestId || (r.requesterDeptId === 'DEPT_PLACEMENT');
         const isCancelledForPlacement = r.status === 'Rejected' && (r.isOverbookedByPlacement || (r.remarks || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('placement') || (r.currentStage || '').toLowerCase().includes('overbooked'));
@@ -768,7 +764,6 @@
           <td>
             <strong>${r.facilityName}</strong>
             <div style="font-size:0.74rem; color:#64748b;">${r.facilityType} &bull; <b>${r.attendees}</b> seats</div>
-            <div style="margin-top:2px;">${avBadge}</div>
           </td>
           <td>
             <b>📅 ${dateDisplay}</b>
@@ -1257,7 +1252,6 @@
         <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${dateDisplay} &nbsp;⏰ ${r.timeDisplay || r.timeSlot}</p>
         <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
         ${r.forwardedAt ? `<p style="margin-bottom:8px;"><strong>Last Forwarded / Reviewed:</strong> ➡️ ${r.forwardedAt}</p>` : ''}
-        <p style="margin-bottom:8px;"><strong>AV Support Route:</strong> 🎧 ${r.avSupportAuthority || ((r.Facility_ID === 'FAC_01') ? 'InfoCell Coordinator (FR9)' : 'Department AV Support (FR8)')}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} participants</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose}</p>
         <p style="margin-bottom:8px;"><strong>Approval Stage:</strong> ${isCancelledForPlacement ? '<span style="color:#be123c; font-weight:800;">❌ Rejected: Overbooked by Placement Cell</span>' : r.currentStage}</p>

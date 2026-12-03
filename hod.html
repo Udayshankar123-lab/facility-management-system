@@ -280,12 +280,12 @@
       </div>
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <select id="deptSelect" class="dept-select" onchange="onSwitchDepartment(this.value)">
-          <optgroup label="🏛️ Facility-Owning Departmental Approving HODs (FR6 &amp; FR7 + Dept AV FR8)">
+          <optgroup label="🏛️ Facility-Owning Departmental Approving HODs">
             <option value="hod.civil@kletech.ac.in">🏗️ Civil Engineering HOD (Dr. Gurunath Kampli)</option>
             <option value="hod.ec@kletech.ac.in">⚡ E&amp;C Department HOD (Dr. Suneeta V Budihal)</option>
             <option value="hod.bt@kletech.ac.in">🧬 Biotechnology HOD (Dr. Basavraj Hungund)</option>
           </optgroup>
-          <optgroup label="🎧 Host Department AV Support (Centralised Halls — FR8)">
+          <optgroup label="🎧 Host Department AV Support (Centralised Halls)">
             <option value="hod.arch@kletech.ac.in">📐 Architecture HOD (Dr. Vinaya R. Hiremat)</option>
             <option value="hod.mech@kletech.ac.in">⚙️ Mechanical HOD (Dr. G U Raju)</option>
             <option value="hod.smsr@kletech.ac.in">📊 SMSR HOD (Dr. Malingesh R Sollapur)</option>
@@ -307,9 +307,9 @@
     <!-- HOST DEPT INFO BANNER (Only for Centralised Hall Host Depts: Arch, Mech, SMSR) -->
     <div id="hostDeptBanner" style="display:none; background:#eff6ff; border:1.5px solid #bfdbfe; color:#1e3a8a; border-radius:14px; padding:14px 20px; margin-bottom:20px; font-size:0.86rem; font-weight:600; justify-content:space-between; align-items:center; gap:12px;">
       <div>
-        🎧 <b>Department AV Support Jurisdiction (FR8):</b> Bookings for this hall are approved by the <b>Facility Manager &amp; C&amp;M Head</b>. Since this venue is <i>not</i> KLE Tech Auditorium, your department coordinates its <b>Audio-Visual (AV) Setup</b> once sanctioned!
+        🎧 <b>Department AV Support Jurisdiction:</b> Bookings for this hall are approved by the <b>Facility Manager &amp; C&amp;M Head</b>. Since this venue is <i>not</i> KLE Tech Auditorium, your department coordinates its <b>Audio-Visual (AV) Setup</b> once sanctioned!
       </div>
-      <span style="background:#dbeafe; border:1px solid #93c5fd; padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; white-space:nowrap;">FR8 DEPT AV</span>
+      <span style="background:#dbeafe; border:1px solid #93c5fd; padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; white-space:nowrap;">DEPT AV</span>
     </div>
 
     <!-- METRICS GRID -->
@@ -337,7 +337,7 @@
       </div>
       <div class="metric-card">
         <div>
-          <div class="stat-title">AV Support Authority (FR8)</div>
+          <div class="stat-title">AV Support Authority</div>
           <div class="stat-value" id="metricVal4" style="font-size:1.1rem; color:#7c3aed;">Dept AV Pending: 0</div>
         </div>
         <div class="metric-icon metric-purple">🎧</div>
@@ -351,7 +351,7 @@
           📥 Awaiting Academic Sign-Off (<span id="tabDeptBadge">0</span>)
         </button>
         <button id="btnTabAV" class="role-tab" onclick="switchTab('av')">
-          🎧 Department AV Support — FR8 (<span id="tabAVBadge">0</span>)
+          🎧 Department AV Support (<span id="tabAVBadge">0</span>)
         </button>
         <button id="btnTabHistory" class="role-tab" onclick="switchTab('history')">
           📋 Booking History (<span id="tabHistoryBadge">0</span>)
@@ -375,7 +375,7 @@
           <div>
             <h3><span>📥</span> Requisitions Awaiting Department Academic Sign-Off</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              Single-tier academic approval authority (FR6/FR7) for your departmental seminar halls &amp; labs. Approved events automatically route to Dept AV Support (FR8).
+              Single-tier academic approval authority for your departmental seminar halls &amp; labs. Approved events automatically route to Dept AV Support.
             </p>
           </div>
           <span id="badgePendingCount" class="panel-badge">0 Pending</span>
@@ -407,9 +407,9 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3><span>🎧</span> Departmental Audio-Visual (AV) Support Queue (FR8)</h3>
+            <h3><span>🎧</span> Departmental Audio-Visual (AV) Support Queue</h3>
             <p style="margin:4px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
-              Per FR8: Approved bookings for facilities other than KLE Tech Auditorium are routed directly to your department's technical staff for AV readiness (InfoCell handles Auditorium only).
+              Approved bookings for facilities other than KLE Tech Auditorium are routed directly to your department's technical staff for AV readiness (InfoCell handles Auditorium only).
             </p>
           </div>
           <span id="avBadgeCount" class="panel-badge">0 Active</span>
@@ -550,8 +550,8 @@
       document.getElementById('navHODEmail').innerText = currentHODInfo.email;
       document.getElementById('headerTitle').innerText = `Head of Department — ${currentHODInfo.dept}`;
       document.getElementById('headerSubtitle').innerText = currentHODInfo.isCentralHostAVOnly
-        ? `Host Department AV Support (FR8) for ${currentHODInfo.deptVenues.join(' & ')}`
-        : `Academic Sign-Off & Dept AV Coordination (FR6–FR8) for ${currentHODInfo.deptVenues.join(' & ')}`;
+        ? `Host Department AV Support for ${currentHODInfo.deptVenues.join(' & ')}`
+        : `Academic Sign-Off & Dept AV Coordination for ${currentHODInfo.deptVenues.join(' & ')}`;
       document.getElementById('headerScopePill').innerHTML = `🎓 ${currentHODInfo.dept}`;
       document.getElementById('jurisdictionBadge').innerText = currentHODInfo.deptVenues.join(', ');
       document.getElementById('hostDeptBanner').style.display = currentHODInfo.isCentralHostAVOnly ? 'flex' : 'none';
@@ -606,7 +606,7 @@
           <tr>
             <td colspan="7" style="text-align:center; padding:32px; color:#1e40af; background:#eff6ff;">
               <strong>Centralised Hall Host Department</strong>
-              <p style="font-size:0.84rem; margin:6px 0 0 0;">Requests for ${myVenues.join(', ')} are approved by Facility Manager &rarr; C&amp;M Head.<br>Open the <b>🎧 Department AV Support — FR8</b> tab to clear AV support for sanctioned events!</p>
+              <p style="font-size:0.84rem; margin:6px 0 0 0;">Requests for ${myVenues.join(', ')} are approved by Facility Manager &rarr; C&amp;M Head.<br>Open the <b>🎧 Department AV Support</b> tab to clear AV support for sanctioned events!</p>
             </td>
           </tr>`;
       } else if (pendingReqs.length === 0) {
@@ -666,7 +666,7 @@
           <div style="text-align:center; padding:34px; color:#64748b;">
             <div style="font-size:2rem; margin-bottom:8px;">🎧</div>
             <strong>No Approved Events Requiring Departmental AV Support</strong>
-            <p style="font-size:0.82rem; margin-top:4px;">When bookings for ${myVenues.join(' / ')} are approved, they automatically appear here for your department's AV setup (FR8).</p>
+            <p style="font-size:0.82rem; margin-top:4px;">When bookings for ${myVenues.join(' / ')} are approved, they automatically appear here for your department's AV setup.</p>
           </div>
         `;
       } else {
@@ -681,7 +681,7 @@
                     <strong style="font-family:monospace; color:#8B1528;">${reqId}</strong>
                     <h4 style="margin:0; font-size:1.05rem; color:#0f172a;">${r.eventName || r.Purpose}</h4>
                     <span class="badge ${isCleared ? 'badge-confirmed' : 'badge-pending'}">
-                      ${isCleared ? '✅ Dept AV Ready & Dispatched' : '🔔 Pending Dept AV Support (FR8)'}
+                      ${isCleared ? '✅ Dept AV Ready & Dispatched' : '🔔 Pending Dept AV Support'}
                     </span>
                   </div>
                   <div style="font-size:0.84rem; color:#334155;">
@@ -764,7 +764,7 @@
           <div style="font-size:0.82rem; color:#475569; margin-bottom:14px; line-height:1.55;">
             <strong>Department Scope:</strong> ${v.department || currentHODInfo.dept}<br>
             <strong>Booking Approval:</strong> ${v.Is_Centralized ? 'Facility Manager &rarr; C&amp;M Head' : currentHODInfo.name}<br>
-            <strong>AV Support (FR8):</strong> ${currentHODInfo.dept} Technical Staff
+            <strong>AV Support:</strong> ${currentHODInfo.dept} Technical Staff
           </div>
         </div>
       `).join('');
@@ -773,7 +773,7 @@
     // [TC-E3-04] E3 Departmental HOD Approval Test (FR6, FR7): Approves Dept seminar hall & forwards AV to Dept AV Support (FR8)
     async function approveDeptRequest(reqId) {
       const target = requests.find(r => (r.id || r.Request_ID) === reqId);
-      if (!confirm(`Grant academic approval for ${reqId} (Submitted: ${target?.submittedAt || '—'})?\n\nThis confirms the slot, notifies the requester (FR10), and forwards AV setup to ${currentHODInfo.dept} AV Support (FR8).`)) return;
+      if (!confirm(`Grant academic approval for ${reqId} (Submitted: ${target?.submittedAt || '—'})?\n\nThis confirms the slot, notifies the requester, and forwards AV setup to ${currentHODInfo.dept} AV Support.`)) return;
 
       const res = await apiSubmitDecision(reqId, "hod_approve", {
         actorName: currentHODInfo.name,
@@ -806,7 +806,7 @@
 
     // [TC-E3-04] E3 FR8 Departmental AV Support Clearance Test: Clears non-Auditorium hall AV readiness without routing to InfoCell
     async function clearDeptAVSupport(reqId) {
-      if (!confirm(`Confirm ${currentHODInfo.dept} AV Equipment & Technician Dispatch for ${reqId} (FR8)?`)) return;
+      if (!confirm(`Confirm ${currentHODInfo.dept} AV Equipment & Technician Dispatch for ${reqId}?`)) return;
       const res = await apiSubmitDecision(reqId, "dept_av_clear", {
         actorName: `${currentHODInfo.deptCode || currentHODInfo.dept} AV Team (${currentHODInfo.name})`,
         actorUserId: currentHODInfo.userId || "USR_12"

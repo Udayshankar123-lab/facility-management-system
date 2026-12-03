@@ -345,7 +345,7 @@
               <tr>
                 <th>Req ID</th>
                 <th>Event / Activity &amp; Dept</th>
-                <th>Central Facility &amp; AV Route</th>
+                <th>Central Facility</th>
                 <th>Date &amp; Time Slot</th>
                 <th>Submitted At (Exact Time)</th>
                 <th>Conflict Check</th>
@@ -489,7 +489,6 @@
                 <th>Submission &amp; Forwarding Timing</th>
                 <th>Approval Stage</th>
                 <th>Status</th>
-                <th>AV Route (FR8/FR9)</th>
               </tr>
             </thead>
             <tbody id="fmHistoryTbody"></tbody>
@@ -1014,8 +1013,6 @@
       } else {
         tbody.innerHTML = pendingFM.map(r => {
           const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
-          const avRoute = isAud ? '🎧 InfoCell AV (FR9)' : `🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)`;
           const isPlacement = Boolean(r.isPlacementPriority || r.overriddenRequestId || (r.requesterDeptId === 'DEPT_PLACEMENT'));
           const confId = r.overriddenRequestId;
           const priorityBadge = isPlacement
@@ -1041,7 +1038,7 @@
               </td>
               <td>
                 <span class="badge badge-central">${r.facilityName}</span>
-                <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees}</b> attendees &bull; ${avRoute}</div>
+                <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees}</b> attendees</div>
               </td>
               <td>
                 <div style="font-weight:700;">📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
@@ -1065,12 +1062,10 @@
       const histTbody = document.getElementById('fmHistoryTbody');
       const processed = centralRequests.filter(r => r.status !== 'Under Review');
       if (processed.length === 0) {
-        histTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px; color:#64748b;">No processed centralised bookings yet.</td></tr>`;
+        histTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">No processed centralised bookings yet.</td></tr>`;
       } else {
         histTbody.innerHTML = processed.map(r => {
           const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
-          const avRoute = isAud ? '🎧 InfoCell AV (FR9)' : `🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)`;
           return `
             <tr>
               <td><b style="color:var(--kle-crimson,#a80f0a);">${r.id}</b></td>
@@ -1090,7 +1085,6 @@
                   ? `<span class="badge" style="background:#ffe4e6; color:#be123c; font-weight:800; border:1px solid #fecdd3; padding:4px 8px;">Rejected (Overbooked by Placement Cell)</span>`
                   : `<span class="badge ${getStatusBadge(r.status)}">${r.status}</span>`}
               </td>
-              <td><span class="av-badge">${avRoute}</span></td>
             </tr>
           `;
         }).join('');
@@ -1188,7 +1182,6 @@
         <p style="margin-bottom:8px;"><strong>Requester:</strong> ${r.requesterName} (${r.requesterDeptName || 'Campus'})</p>
         <p style="margin-bottom:8px;"><strong>Date &amp; Slot:</strong> 📅 ${r.date || r.Booking_Date || r.booking_date || '—'} &nbsp;⏰ ${timeLabel}</p>
         <p style="margin-bottom:8px;"><strong>Submitted At:</strong> 🕒 ${r.submittedAt || r.Submitted_At || '—'}</p>
-        <p style="margin-bottom:8px;"><strong>AV Support Route:</strong> 🎧 ${r.avSupportAuthority || 'InfoCell / Dept AV'}</p>
         <p style="margin-bottom:8px;"><strong>Attendees:</strong> ${r.attendees} delegates</p>
         <p style="margin-bottom:8px;"><strong>Purpose:</strong> ${r.purpose || '—'}</p>
         <p style="margin-bottom:8px;"><strong>Stage:</strong> ${r.currentStage}</p>

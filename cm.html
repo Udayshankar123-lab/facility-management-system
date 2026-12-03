@@ -397,7 +397,7 @@
               <tr>
                 <th>Request ID</th>
                 <th>Event / Purpose &amp; Dept</th>
-                <th>Facility &amp; AV Route</th>
+                <th>Facility</th>
                 <th>Date &amp; Time Window</th>
                 <th>Submitted &amp; FM Forwarded Timing</th>
                 <th>FM Status</th>
@@ -452,7 +452,7 @@
               <tr>
                 <th>Request ID</th>
                 <th>Event Name &amp; Dept</th>
-                <th>Facility &amp; AV Route</th>
+                <th>Facility</th>
                 <th>Date &amp; Time Window</th>
                 <th>Submitted &amp; Sanction Timing</th>
                 <th>Sanction Status</th>
@@ -630,8 +630,6 @@
         `;
       } else {
         queueTbody.innerHTML = pendingList.map(r => {
-          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
-          const avRoute = isAud ? '🎧 Routes to InfoCell AV (FR9)' : `🏢 Routes to ${r.avSupportAuthority || 'Host Dept AV'} (FR8)`;
           const deptTag = r.requesterDeptName ? `<span style="background:#f1f5f9; color:#334155; padding:2px 6px; border-radius:6px; font-size:0.71rem; font-weight:700;">${r.requesterDeptName}</span>` : '';
           return `
             <tr>
@@ -643,7 +641,7 @@
               </td>
               <td>
                 <span class="badge badge-central">🏛️ ${r.facilityName}</span>
-                <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees || 0}</b> seats &bull; ${avRoute}</div>
+                <div style="font-size:0.74rem; color:#475569; margin-top:3px;"><b>${r.attendees || 0}</b> seats</div>
               </td>
               <td>
                 <div style="font-weight:700; color:#0f172a;">📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
@@ -684,8 +682,7 @@
           <div style="font-size:0.82rem; color:#475569; margin-bottom:14px; line-height:1.55;">
             <strong>Host Dept:</strong> ${v.department || 'Central Campus'}<br>
             <strong>Tier-1 Review:</strong> Shashidhar Patil (Facility Manager)<br>
-            <strong>Tier-2 Sanction:</strong> Er. B. R. Patil (C&amp;M Head)<br>
-            <strong>AV Support:</strong> ${isAud ? '🎧 InfoCell Coordinator (FR9)' : `🏢 ${v.avSupportType || 'Host Dept AV Team'} (FR8)`}
+            <strong>Tier-2 Sanction:</strong> Er. B. R. Patil (C&amp;M Head)
           </div>
         </div>
       `;}).join('');
@@ -702,8 +699,6 @@
       } else {
         historyTbody.innerHTML = processedList.map(r => {
           const isApproved = r.status === 'Confirmed' || r.status === 'AV Notified';
-          const isAud = (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium';
-          const avRoute = isAud ? '🎧 InfoCell AV (FR9)' : `🏢 ${r.avSupportAuthority || 'Dept AV Support'} (FR8)`;
           return `
             <tr>
               <td><strong style="font-family:monospace; color:#0f172a;">${r.id || r.Request_ID}</strong></td>
@@ -713,7 +708,6 @@
               </td>
               <td>
                 <span class="badge badge-central">${r.facilityName}</span>
-                <div style="font-size:0.74rem; color:#475569; margin-top:3px;">${avRoute}</div>
               </td>
               <td>
                 <div>📅 ${r.date || r.Booking_Date || r.booking_date || '—'}</div>
@@ -761,8 +755,8 @@
       const target = requests.find(r => (r.id || r.Request_ID) === reqId);
       const isAud = target && ((target.Facility_ID || target.facilityId) === 'FAC_01' || target.facilityName === 'KLE Tech Auditorium');
       const avMsg = isAud
-        ? "notify InfoCell Coordinator (FR9 — KLE Tech Auditorium AV)"
-        : "notify the host Department AV team (FR8 — Non-Auditorium AV Support)";
+        ? "notify InfoCell Coordinator (KLE Tech Auditorium AV)"
+        : "notify the host Department AV team";
 
       if (!confirm(`GRANT OFFICIAL SANCTION for ${reqId} (Submitted: ${target?.submittedAt || '—'})?\n\nThis will issue a Sanction Order, notify the requester (FR10), and ${avMsg}.`)) {
         return;
@@ -826,7 +820,7 @@
         const avSub = sealEls[1].querySelectorAll('div')[2];
         const avStamp = sealEls[1].querySelector('.seal-stamp');
         if (avTitle) avTitle.innerText = isAud ? 'InfoCell Coordinator' : (req.avSupportAuthority || 'Host Department AV');
-        if (avSub) avSub.innerText = isAud ? 'KLE Tech Auditorium AV (FR9)' : 'Respective Department AV Support (FR8)';
+        if (avSub) avSub.innerText = isAud ? 'KLE Tech Auditorium AV' : 'Respective Department AV Support';
         if (avStamp) avStamp.innerText = (req.status === 'AV Notified') ? 'AV DISPATCHED' : 'AV ASSIGNED';
       }
 
