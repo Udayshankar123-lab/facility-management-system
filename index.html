@@ -29,9 +29,7 @@
       grid-template-columns: 1.25fr 0.95fr;
     }
 
-    /* ==========================================================================
-       LEFT SIDE - BVB CAMPUS BACKDROP & CLEAN TYPOGRAPHY (EXACT MATCH)
-       ========================================================================== */
+    /* Left panel: campus backdrop */
     .left {
       position: relative;
       min-height: 100vh;
@@ -46,7 +44,7 @@
       overflow: hidden;
     }
 
-    /* Natural dark vignette allowing the white campus facade and statue to be visible */
+    /* Dark overlay over campus photo */
     .overlay {
       position: absolute;
       top: 0;
@@ -63,7 +61,7 @@
       z-index: 1;
     }
 
-    /* Floating white logo pill in top-left */
+    /* Top-left logo */
     .logo-badge {
       position: absolute;
       top: 32px;
@@ -84,7 +82,7 @@
       display: block;
     }
 
-    /* Hero Typography */
+    /* Hero text */
     .hero-content {
       position: relative;
       z-index: 2;
@@ -125,9 +123,7 @@
       opacity: 0.95;
     }
 
-    /* ==========================================================================
-       RIGHT SIDE - CRIMSON PANEL WITH GLASS LOGIN CARD (EXACT MATCH)
-       ========================================================================== */
+    /* Right panel: login card */
     .right {
       background: linear-gradient(135deg, #a81328 0%, #700c1c 50%, #4a0510 100%);
       display: flex;
@@ -160,7 +156,7 @@
       margin-bottom: 26px;
     }
 
-    /* Form Fields */
+    /* Inputs */
     .form-group {
       margin-bottom: 18px;
     }
@@ -199,7 +195,7 @@
       box-shadow: 0 0 0 3px rgba(252, 163, 17, 0.25);
     }
 
-    /* Amber Credential Box (Exact replica of reference image) */
+    /* Role hint box */
     .credential-box {
       background: rgba(217, 119, 6, 0.35);
       border-left: 4px solid #f59e0b;
@@ -239,7 +235,7 @@
       cursor: pointer;
     }
 
-    /* Primary White SIGN IN Button */
+    /* Sign in button */
     .btn-signin {
       width: 100%;
       margin-top: 22px;
@@ -268,7 +264,7 @@
       transform: translateY(0);
     }
 
-    /* Feedback Alert */
+    /* Alerts */
     .alert-msg {
       margin-top: 14px;
       padding: 11px 14px;
@@ -292,7 +288,7 @@
       border: 1px solid rgba(239, 68, 68, 0.4);
     }
 
-    /* NFR Benchmark Link */
+    /* Benchmark link */
     .nfr-link-wrap {
       text-align: center;
       margin-top: 16px;
@@ -335,16 +331,14 @@
 <body>
 
   <div class="container">
-    <!-- LEFT PANEL: BVB CAMPUS BACKDROP & CLEAN TYPOGRAPHY -->
+    <!-- Campus photo & intro -->
     <div class="left">
       <div class="overlay"></div>
 
-      <!-- Top-Left Floating University Logo Card -->
       <div class="logo-badge">
         <img src="public/kle2.jpeg" alt="KLE Technological University" />
       </div>
 
-      <!-- Hero Typography -->
       <div class="hero-content">
         <h1 class="hero-title">Campus Facility Scheduling &amp;<br>Allocation System</h1>
         <div class="hero-subhead-1">KLE Technological University, Hubballi</div>
@@ -355,13 +349,12 @@
       </div>
     </div>
 
-    <!-- RIGHT PANEL: CRIMSON WITH GLASS LOGIN CARD -->
+    <!-- Login card -->
     <div class="right">
       <div class="login-card">
         <h2 class="card-title">LOGIN</h2>
 
         <form id="loginForm" onsubmit="handleLogin(event)">
-          <!-- User Email Address -->
           <div class="form-group">
             <label class="form-label" for="email">USER EMAIL ADDRESS</label>
             <input
@@ -374,7 +367,6 @@
             />
           </div>
 
-          <!-- Account Password -->
           <div class="form-group" style="margin-bottom: 6px;">
             <label class="form-label" for="password">ACCOUNT PASSWORD</label>
             <input
@@ -387,7 +379,6 @@
             />
           </div>
 
-          <!-- White SIGN IN Button -->
           <button type="submit" id="submitBtn" class="btn-signin">SIGN IN</button>
 
           <div id="alertBox" class="alert-msg"></div>
@@ -427,7 +418,6 @@
       document.getElementById('alertBox').style.display = 'none';
     }
 
-    // [TC-E1-01 & TC-E1-02] E1 Login Test (FR1): Valid credentials redirect to role portal; invalid password shows HTTP 401 red error alert
     async function handleLogin(e) {
       e.preventDefault();
       const emailInput = document.getElementById('email').value.trim();

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./Dashboard.css";
 
-// Time utility functions
+// Convert 12h/24h time string into minutes from midnight
 function timeStringToMinutes(str) {
   if (!str) return 0;
   str = str.trim().toUpperCase();
@@ -40,10 +40,9 @@ function checkIntervalOverlap(startA, endA, startB, endB) {
 }
 
 export default function StudentCoordinatorDashboard({ requests, setRequests, venues }) {
-  const [activeTab, setActiveTab] = useState("catalog"); // "catalog", "history", "request"
+  const [activeTab, setActiveTab] = useState("catalog");
   const [selectedReq, setSelectedReq] = useState(null);
 
-  // Time-based Booking Form State
   const [eventName, setEventName] = useState("National Level Technical Symposium 2026");
   const [date, setDate] = useState("2026-11-20");
   const [startTime, setStartTime] = useState("10:00");
@@ -52,7 +51,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
   const [purpose, setPurpose] = useState("Annual university-level technical symposium with paper presentations and keynote talks.");
   const [selectedFacility, setSelectedFacility] = useState(null);
 
-  // Calculate dynamic availability
   const sMin = timeStringToMinutes(startTime);
   const eMin = timeStringToMinutes(endTime);
   const isTimeValid = startTime && endTime && sMin < eMin && eMin - sMin >= 30;
@@ -71,7 +69,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
         return;
       }
 
-      // Check conflict
       const venueBookings = requests.filter(
         (r) => r.facilityName === v.name && r.date === date && r.status !== "Rejected"
       );
@@ -165,7 +162,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
 
   return (
     <div className="dashboard-container" style={{ padding: "20px", maxWidth: "1400px", margin: "0 auto" }}>
-      {/* HERO HEADER BANNER (MATCHING LOGIN THEME) */}
       <div className="dashboard-header" style={{ background: "linear-gradient(135deg, #a80f0a 0%, #450301 100%)", borderRadius: "20px", marginBottom: "24px" }}>
         <div className="header-info">
           <h1 style={{ color: "#ffffff", fontSize: "1.85rem", fontWeight: 900 }}>Student Coordinator Portal</h1>
@@ -179,7 +175,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
         </button>
       </div>
 
-      {/* TAB NAVIGATION PILLS */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
         <div className="role-switcher-pill" style={{ padding: "5px", borderRadius: "14px", background: "#f1f5f9", border: "1px solid #cbd5e1", display: "inline-flex", gap: "6px" }}>
           <button
@@ -233,9 +228,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
         </div>
       </div>
 
-      {/* ============================================================== */}
-      {/* TAB 1: CAMPUS FACILITIES CATALOG (CLEAN: NO SLOTS DISPLAYED)     */}
-      {/* ============================================================== */}
       {activeTab === "catalog" && (
         <div className="panel">
           <div className="panel-header" style={{ marginBottom: "18px" }}>
@@ -313,12 +305,8 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* TAB 2: BOOKING HISTORY                                         */}
-      {/* ============================================================== */}
       {activeTab === "history" && (
         <div>
-          {/* Stats Ribbon */}
           <div className="stats-row">
             <div className="stat-card">
               <div className="stat-icon" style={{ background: "#eff6ff", color: "#2563eb" }}></div>
@@ -409,9 +397,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* TAB 3: REQUEST FACILITY (TIME-BASED DYNAMIC AVAILABILITY)      */}
-      {/* ============================================================== */}
       {activeTab === "request" && (
         <div className="panel">
           <div className="panel-header">
@@ -429,7 +414,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1.35fr", gap: "24px", padding: "10px 0" }}>
-            {/* LEFT COLUMN: FORM */}
             <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "14px", padding: "20px" }}>
               <h4 style={{ fontSize: "1rem", fontWeight: 800, color: "#0f172a", marginTop: 0, marginBottom: "14px" }}>
                 1. Event Timing & Capacity Requirements
@@ -513,7 +497,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
               )}
             </div>
 
-            {/* RIGHT COLUMN: REAL-TIME RESULTS */}
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                 <h4 style={{ fontSize: "1rem", fontWeight: 800, color: "#0f172a", margin: 0 }}>
@@ -526,7 +509,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                 Evaluating all 7 facilities for <b>{date}</b> ({minutesToDisplayTime(sMin)} – {minutesToDisplayTime(eMin)}, {attendees} attendees)
               </div>
 
-              {/* AVAILABLE FACILITIES */}
               {availableVenues.length > 0 && (
                 <div>
                   <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#059669", marginBottom: "10px" }}>
@@ -573,7 +555,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                 </div>
               )}
 
-              {/* BUSY FACILITIES WITH READY-TO-USE TIME */}
               {busyVenues.length > 0 && (
                 <div style={{ marginTop: "16px" }}>
                   <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#dc2626", marginBottom: "10px" }}>
@@ -610,7 +591,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                 </div>
               )}
 
-              {/* INSUFFICIENT CAPACITY */}
               {ineligibleVenues.length > 0 && (
                 <div style={{ marginTop: "16px" }}>
                   <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#64748b", marginBottom: "10px" }}>
@@ -642,7 +622,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
                 </div>
               )}
 
-              {/* SUBMIT BUTTON SECTION */}
               {selectedFacility && (
                 <div style={{ marginTop: "20px", padding: "16px", background: "#ffffff", border: "1.5px solid #cbd5e1", borderRadius: "12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
@@ -675,7 +654,6 @@ export default function StudentCoordinatorDashboard({ requests, setRequests, ven
         </div>
       )}
 
-      {/* DETAILS MODAL */}
       {selectedReq && (
         <div className="modal-overlay" style={{ display: "flex" }}>
           <div className="modal-card">

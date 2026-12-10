@@ -1,4 +1,4 @@
-/* ── DASHBOARD GLOBAL & SHARED STYLES ── */
+/* Shared dashboard styles */
 :root {
   --primary-red: #a80f0a;
   --primary-dark: #6e0804;
@@ -29,7 +29,7 @@ body {
   min-height: 100vh;
 }
 
-/* ── TOP NAVBAR ── */
+/* Navbar */
 .navbar {
   background: #ffffff;
   border-bottom: 1px solid var(--border-color);
@@ -122,14 +122,14 @@ body {
   color: #ffffff;
 }
 
-/* ── DASHBOARD CONTAINER ── */
+/* Layout container */
 .dashboard-container {
   max-width: 1400px;
   margin: 0 auto;
   padding: 28px 32px 60px 32px;
 }
 
-/* ── HEADER BANNER ── */
+/* Header banner */
 .dashboard-header {
   display: flex;
   justify-content: space-between;
@@ -191,7 +191,7 @@ body {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
-/* ── STATS METRICS ROW ── */
+/* Metrics row */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -247,7 +247,7 @@ body {
 .metric-purple { background: #f5f3ff; color: #7c3aed; }
 .metric-red { background: #fef2f2; color: #dc2626; }
 
-/* ── SECTION PANELS ── */
+/* Panels */
 .panel {
   background: var(--card-bg);
   border-radius: 18px;
@@ -284,7 +284,7 @@ body {
   font-weight: 700;
 }
 
-/* ── DATA TABLES ── */
+/* Tables */
 .table-responsive {
   width: 100%;
   overflow-x: auto;
@@ -320,7 +320,7 @@ body {
   background-color: #fafbfc;
 }
 
-/* ── STATUS BADGES ── */
+/* Status badges */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -339,7 +339,7 @@ body {
 .badge-central { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
 .badge-dept { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
 
-/* ── ACTION BUTTONS ── */
+/* Buttons */
 .btn-group {
   display: flex;
   gap: 8px;
@@ -380,7 +380,7 @@ body {
 }
 .btn-details:hover { background: #e2e8f0; }
 
-/* ── MODAL STYLES ── */
+/* Modals */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -494,7 +494,7 @@ body {
   gap: 12px;
 }
 
-/* ── TIMELINE / SCHEDULE PREVIEW ── */
+/* Schedule grid */
 .schedule-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

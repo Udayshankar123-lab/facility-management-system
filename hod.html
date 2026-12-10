@@ -243,7 +243,6 @@
 </head>
 <body>
 
-  <!-- TOP NAVBAR -->
   <nav class="navbar">
     <div class="nav-brand">
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
@@ -260,10 +259,8 @@
     </div>
   </nav>
 
-  <!-- DASHBOARD CONTAINER -->
   <div class="dashboard-container">
 
-    <!-- HERO HEADER BANNER -->
     <div class="dashboard-header">
       <div class="header-info">
         <h1 id="headerTitle">Head of Department Portal</h1>
@@ -272,7 +269,6 @@
       <div class="header-scope-pill" id="headerScopePill">Department Scope</div>
     </div>
 
-    <!-- QUICK DEPARTMENT SWITCHER -->
     <div class="dept-switcher-bar">
       <div class="dept-switcher-label">
         
@@ -304,7 +300,6 @@
       </div>
     </div>
 
-    <!-- HOST DEPT INFO BANNER (Only for Centralised Hall Host Depts: Arch, Mech, SMSR) -->
     <div id="hostDeptBanner" style="display:none; background:#eff6ff; border:1.5px solid #bfdbfe; color:#1e3a8a; border-radius:14px; padding:14px 20px; margin-bottom:20px; font-size:0.86rem; font-weight:600; justify-content:space-between; align-items:center; gap:12px;">
       <div>
  <b>Department AV Support Jurisdiction:</b> Bookings for this hall are approved by the <b>Facility Manager &amp; C&amp;M Head</b>. Since this venue is <i>not</i> KLE Tech Auditorium, your department coordinates its <b>Audio-Visual (AV) Setup</b> once sanctioned!
@@ -312,7 +307,6 @@
       <span style="background:#dbeafe; border:1px solid #93c5fd; padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; white-space:nowrap;">DEPT AV</span>
     </div>
 
-    <!-- METRICS GRID -->
     <div class="metrics-grid">
       <div class="metric-card">
         <div>
@@ -340,7 +334,6 @@
       </div>
     </div>
 
-    <!-- ROLE TABS -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabDept" class="role-tab active" onclick="switchTab('dept')">
@@ -362,9 +355,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 1: PENDING DEPARTMENT REQUISITIONS                         -->
-    <!-- ============================================================== -->
+    <!-- Tab 1: pending approvals -->
     <div id="tabContentDept">
       <div class="panel">
         <div class="panel-header">
@@ -396,9 +387,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 2: DEPARTMENT AV SUPPORT QUEUE (FR8)                       -->
-    <!-- ============================================================== -->
+    <!-- Tab 2: department AV queue -->
     <div id="tabContentAV" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -415,9 +404,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 3: DEPARTMENT BOOKING HISTORY                              -->
-    <!-- ============================================================== -->
+    <!-- Tab 3: history -->
     <div id="tabContentHistory" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -449,9 +436,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 3: DEPARTMENT FACILITIES DIRECTORY                        -->
-    <!-- ============================================================== -->
+    <!-- Tab 4: venues directory -->
     <div id="tabContentDirectory" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -465,7 +450,6 @@
         </div>
 
         <div class="catalog-grid" id="deptVenuesGrid">
-          <!-- Dynamically populated -->
         </div>
       </div>
     </div>
@@ -544,7 +528,7 @@
 
       document.getElementById('navHODName').innerText = currentHODInfo.name;
       document.getElementById('navHODEmail').innerText = currentHODInfo.email;
-      document.getElementById('headerTitle').innerText = `Head of Department — ${currentHODInfo.dept}`;
+      document.getElementById('headerTitle').innerText = `Head of Department - ${currentHODInfo.dept}`;
       document.getElementById('headerSubtitle').innerText = currentHODInfo.isCentralHostAVOnly
         ? `Host Department AV Support for ${currentHODInfo.deptVenues.join(' & ')}`
         : `Academic Sign-Off & Dept AV Coordination for ${currentHODInfo.deptVenues.join(' & ')}`;
@@ -595,7 +579,6 @@
       document.getElementById('tabHistoryBadge').innerText = myAllVenueRequests.length;
       document.getElementById('venuesBadgeCount').innerText = `${myVenues.length} Facilities`;
 
-      // 1. Render Pending Tab
       const tbody = document.getElementById('deptRequestsTbody');
       if (currentHODInfo.isCentralHostAVOnly) {
         tbody.innerHTML = `
@@ -652,7 +635,6 @@
         }).join('');
       }
 
-      // 2. Render Department AV Support Queue (FR8!)
       const avContainer = document.getElementById('deptAVContainer');
       if (confirmedReqs.length === 0) {
         avContainer.innerHTML = `
@@ -703,7 +685,6 @@
         }).join('');
       }
 
-      // 3. Render History Tab
       const historyTbody = document.getElementById('historyTbody');
       document.getElementById('historyBadgeCount').innerText = `${myAllVenueRequests.length} Records`;
 
@@ -734,7 +715,6 @@
         }).join('');
       }
 
-      // 4. Render Directory Tab
       const grid = document.getElementById('deptVenuesGrid');
       const myVenueObjects = venues.filter(v => myVenues.includes(v.name || v.Facility_Name));
       grid.innerHTML = myVenueObjects.map(v => `
@@ -756,10 +736,9 @@
       `).join('');
     }
 
-    // [TC-E3-04] E3 Departmental HOD Approval Test (FR6, FR7): Approves Dept seminar hall & forwards AV to Dept AV Support (FR8)
     async function approveDeptRequest(reqId) {
       const target = requests.find(r => (r.id || r.Request_ID) === reqId);
-      if (!confirm(`Grant academic approval for ${reqId} (Submitted: ${target?.submittedAt || '—'})?\n\nThis confirms the slot, notifies the requester, and forwards AV setup to ${currentHODInfo.dept} AV Support.`)) return;
+      if (!confirm(`Grant academic approval for ${reqId} (Submitted: ${target?.submittedAt || '-'})?\n\nThis confirms the slot, notifies the requester, and forwards AV setup to ${currentHODInfo.dept} AV Support.`)) return;
 
       const res = await apiSubmitDecision(reqId, "hod_approve", {
         actorName: currentHODInfo.name,
@@ -772,7 +751,6 @@
       refreshHODContext();
     }
 
-    // [TC-E3-05] E3 HOD Rejection & FR10 Notification Test: Rejects request with academic justification and notifies requester
     async function rejectDeptRequest(reqId) {
       const reason = prompt("Enter the academic justification for rejecting this request:", "Scheduled academic lecture / internal department assessment.");
       if (reason === null) return;
@@ -786,11 +764,11 @@
         alert(`Error: ${res.error}`);
         return;
       }
-      alert(`Request ${reqId} rejected and requester notified (FR10).`);
+      alert(`Request ${reqId} rejected and requester notified.`);
       refreshHODContext();
     }
 
-    // [TC-E3-04] E3 FR8 Departmental AV Support Clearance Test: Clears non-Auditorium hall AV readiness without routing to InfoCell
+    // Marks department hall AV setup as ready
     async function clearDeptAVSupport(reqId) {
       if (!confirm(`Confirm ${currentHODInfo.dept} AV Equipment & Technician Dispatch for ${reqId}?`)) return;
       const res = await apiSubmitDecision(reqId, "dept_av_clear", {
@@ -801,7 +779,7 @@
         alert(`Error: ${res.error}`);
         return;
       }
-      alert(`Department AV Support confirmed for ${reqId}! Requester notified (FR10).`);
+      alert(`Department AV Support confirmed for ${reqId}. Requester notified.`);
       refreshHODContext();
     }
   </script>

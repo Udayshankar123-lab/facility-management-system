@@ -285,10 +285,8 @@
 </head>
 <body>
 
-  <!-- IN-PAGE TOAST NOTIFICATION CONTAINER (ZERO BROWSER POPUPS) -->
   <div id="toastContainer" style="position:fixed; top:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
 
-  <!-- TOP NAVBAR -->
   <nav class="navbar">
     <div class="nav-brand">
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
@@ -313,7 +311,6 @@
 
   <div class="dashboard-container">
 
-    <!-- HERO HEADER -->
     <div class="dashboard-header">
       <div class="header-info">
         <h1>Head of Construction &amp; Maintenance (C&amp;M Head) Portal</h1>
@@ -325,7 +322,6 @@
       </div>
     </div>
 
-    <!-- METRICS GRID -->
     <div class="metrics-grid">
       <div class="metric-card">
         <div>
@@ -353,7 +349,6 @@
       </div>
     </div>
 
-    <!-- TAB SWITCHER -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabQueue" class="role-tab active" onclick="switchTab('queue')">
@@ -372,9 +367,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 1: CENTRALISED SANCTION QUEUE                              -->
-    <!-- ============================================================== -->
+    <!-- Tab 1: sanction queue -->
     <div id="viewQueue">
       <div class="panel">
         <div class="panel-header">
@@ -406,9 +399,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 2: CENTRALISED VENUES DIRECTORY                           -->
-    <!-- ============================================================== -->
+    <!-- Tab 2: venues directory -->
     <div id="viewDirectory" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -422,14 +413,11 @@
         </div>
 
         <div class="catalog-grid" id="centralVenuesGrid">
-          <!-- Dynamically populated -->
         </div>
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 3: SANCTION ORDERS & HISTORY                              -->
-    <!-- ============================================================== -->
+    <!-- Tab 3: history -->
     <div id="viewHistory" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -463,7 +451,6 @@
 
   </div>
 
-  <!-- SANCTION ORDER MODAL -->
   <div id="sanctionModal" class="modal-overlay">
     <div class="sanction-slip">
       <div class="slip-header">
@@ -743,7 +730,6 @@
       }, 4000);
     }
 
-    // [TC-E3-03] E3 Decoupled C&M Head Sanction Test (FR5): Grants final sanction on Centralised venues & dispatches FR8/FR9 AV route
     async function sanctionRequest(reqId) {
       const target = requests.find(r => (r.id || r.Request_ID) === reqId);
       const isAud = target && ((target.Facility_ID || target.facilityId) === 'FAC_01' || target.facilityName === 'KLE Tech Auditorium');
@@ -751,7 +737,7 @@
         ? "notify InfoCell Coordinator (KLE Tech Auditorium AV)"
         : "notify the host Department AV team";
 
-      if (!confirm(`GRANT OFFICIAL SANCTION for ${reqId} (Submitted: ${target?.submittedAt || '—'})?\n\nThis will issue a Sanction Order, notify the requester (FR10), and ${avMsg}.`)) {
+      if (!confirm(`Grant official sanction for ${reqId} (Submitted: ${target?.submittedAt || '-'})?\n\nThis will issue a Sanction Order, notify the requester, and ${avMsg}.`)) {
         return;
       }
 
@@ -769,7 +755,6 @@
       openSanctionModal(reqId);
     }
 
-    // [TC-E3-05] E3 C&M Head Rejection & FR10 Notification Test: Rejects request and sends FR10 alert to requester
     async function rejectRequest(reqId) {
       const reason = prompt("Enter the reason for rejecting this centralized venue requisition:", "Facility reserved for scheduled university central event / campus maintenance.");
       if (reason === null) return;
@@ -783,7 +768,7 @@
         showToast(`Error: ${res.error}`, "error");
         return;
       }
-      showToast(`Request ${reqId} rejected and requester notified (FR10).`, "info");
+      showToast(`Request ${reqId} rejected and requester notified.`, "info");
       renderPage();
     }
 
@@ -805,7 +790,7 @@
         .replace(/Civil\s*HOD\s*\(C&M\s*Head\)/gi, 'C&M Head (Er. B. R. Patil)');
       document.getElementById('slipRemarks').innerText = cleanRemarks;
 
-      // Dynamic FR8 vs FR9 Technical Clearance Seal
+      // Set AV clearance label based on venue type
       const isAud = (req.Facility_ID || req.facilityId) === 'FAC_01' || req.facilityName === 'KLE Tech Auditorium';
       const sealEls = document.querySelectorAll('#sanctionModal .seal-box');
       if (sealEls.length >= 2) {

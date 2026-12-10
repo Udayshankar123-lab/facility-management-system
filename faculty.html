@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/pages/Dashboard.css">
   <style>
-    /* ── ALIGNED WITH CAMPUS DASHBOARD THEME (KLE CRIMSON & GOLD ACCENT) ── */
+    /* Shared faculty dashboard styles */
     :root {
       --kle-crimson: #8B1528;
       --kle-dark-crimson: #450301;
@@ -17,12 +17,12 @@
       --kle-gold-hover: #ffb703;
     }
 
-    /* TOP NAVBAR BRANDING */
+    /* Navbar */
     .brand-text h2 {
       color: var(--kle-crimson) !important;
     }
 
-    /* TAB SWITCHER PILLS (MATCHING DASHBOARD THEME) */
+    /* Tabs */
     .role-switcher-pill {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
@@ -52,7 +52,7 @@
       box-shadow: 0 2px 8px rgba(139, 21, 40, 0.35) !important;
     }
 
-    /* HERO HEADER BANNER (CRIMSON & GOLD ACCENT) */
+    /* Header */
     .dashboard-header {
       background: linear-gradient(135deg, #8B1528 0%, #450301 100%) !important;
       border-radius: 20px;
@@ -102,7 +102,7 @@
       box-shadow: 0 6px 20px rgba(252, 163, 17, 0.5);
     }
 
-    /* CATALOG CARDS */
+    /* Catalog */
     .catalog-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -180,7 +180,7 @@
       box-shadow: 0 4px 12px rgba(139, 21, 40, 0.25);
     }
 
-    /* REAL-TIME AVAILABILITY RECOMMENDATION CARDS */
+    /* Availability cards */
     .rec-card {
       border: 2px solid var(--border-color);
       border-radius: 14px;
@@ -245,7 +245,7 @@
       box-shadow: 0 6px 20px rgba(139, 21, 40, 0.45);
     }
 
-    /* OFFICIAL SANCTION ORDER MODAL */
+    /* Sanction slip modal */
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -356,7 +356,6 @@
 </head>
 <body>
 
-  <!-- TOP NAVBAR (MATCHING LOGIN BRANDING & OTHER PORTALS) -->
   <nav class="navbar">
     <div class="nav-brand">
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
@@ -373,10 +372,8 @@
     </div>
   </nav>
 
-  <!-- DASHBOARD CONTAINER -->
   <div class="dashboard-container">
     
-    <!-- HERO HEADER BANNER (CRIMSON & GOLD ACCENT GRADIENT) -->
     <div class="dashboard-header">
       <div class="header-info">
         <h1>Authorized Faculty Portal</h1>
@@ -387,7 +384,6 @@
       </button>
     </div>
 
-    <!-- STATS METRICS GRID (MATCHING ALL PORTALS) -->
     <div class="metrics-grid">
       <div class="metric-card">
         <div>
@@ -415,7 +411,6 @@
       </div>
     </div>
 
-    <!-- TAB SWITCHER NAVIGATION -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
@@ -434,9 +429,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 1: CAMPUS FACILITIES CATALOG                               -->
-    <!-- ============================================================== -->
+    <!-- Tab 1: catalog -->
     <div id="viewCatalog">
       <div class="panel">
         <div class="panel-header">
@@ -450,16 +443,12 @@
         </div>
 
         <div class="catalog-grid" id="catalogVenuesGrid">
-          <!-- Dynamically populated -->
         </div>
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 2: REQUISITION HISTORY & METRICS                           -->
-    <!-- ============================================================== -->
+    <!-- Tab 2: history -->
     <div id="viewHistory" style="display:none;">
-      <!-- REQUESTS TABLE -->
       <div class="panel">
         <div class="panel-header">
           <h3>My Submitted Academic Requisitions &amp; Sanctions</h3>
@@ -485,9 +474,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 3: REQUEST FACILITY (REAL-TIME AVAILABILITY & DSA MATCHING) -->
-    <!-- ============================================================== -->
+    <!-- Tab 3: request facility -->
     <div id="viewRequest" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -498,7 +485,6 @@
         </div>
 
         <div class="request-grid-layout" style="display:grid; grid-template-columns: 1fr 1.35fr; gap:24px; padding:10px 0;">
-          <!-- LEFT COLUMN: INPUT PARAMETERS -->
           <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:16px; padding:24px;">
             <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-top:0; margin-bottom:16px;">
               1. Academic Event &amp; Curriculum Requirements
@@ -565,7 +551,6 @@
             <div id="timeValidationAlert" style="display:none; padding:12px 16px; border-radius:10px; font-size:0.86rem; font-weight:700; margin-top:12px; background:#fef2f2; color:#991b1b; border:1px solid #fecaca;"></div>
           </div>
 
-          <!-- RIGHT COLUMN: REAL-TIME EVALUATION RESULTS -->
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin:0;">
@@ -577,12 +562,9 @@
               Evaluating facilities for specified date &amp; time window...
             </p>
 
-            <!-- AVAILABILITY RECOMMENDATION CARDS -->
             <div id="evaluationResultsContainer" style="max-height: 480px; overflow-y:auto; padding-right:4px;">
-              <!-- Rendered via JS -->
             </div>
 
-            <!-- SUBMIT BUTTON -->
             <div style="margin-top:16px;">
               <button id="btnSubmitRequisition" class="btn-submit-booking" onclick="submitFacultyRequisition()" disabled>
                 Select an Available Venue Above
@@ -595,7 +577,6 @@
 
   </div>
 
-  <!-- SANCTION ORDER MODAL -->
   <div id="sanctionModal" class="modal-overlay">
     <div class="sanction-slip">
       <div class="slip-header">
@@ -710,7 +691,7 @@
       mountDbStatusPill('.nav-actions');
       await pullBootstrapFromServer();
 
-      // Populate all 11 academic departments for FR2 faculty/staff requisitions
+      // Populate academic departments
       const deptSel = document.getElementById('formFacultyDept');
       const acDepts = getAcademicDepartments();
       deptSel.innerHTML = acDepts.map(d =>
@@ -763,7 +744,6 @@
       }
     }
 
-    // 1. Render Catalog
     function renderCatalog() {
       const grid = document.getElementById('catalogVenuesGrid');
       grid.innerHTML = venues.map(v => {
@@ -797,9 +777,7 @@
       switchTab('request');
     }
 
-    // 2. Render History
     function renderHistory() {
-      // Filter faculty requests
       const myReqs = requests.filter(r =>
         r.isFaculty || r.requesterRole === 'faculty' ||
         (facultyUser && r.User_ID === facultyUser.userId) ||
@@ -807,7 +785,6 @@
         (r.requesterName || '').includes('Faculty')
       );
       
-      // Update KPIs
       const confirmed = myReqs.filter(r => r.status === 'Confirmed' || r.status === 'AV Notified').length;
       const pending = myReqs.filter(r => r.status === 'Under Review' || r.status === 'Pending C&M Head').length;
       const avCount = myReqs.filter(r => r.status === 'AV Notified').length;
@@ -883,7 +860,6 @@
       }).join('');
     }
 
-    // 3. Real-Time Availability & DSA Matching Engine
     function evaluateFacilityAvailability() {
       const dateVal = document.getElementById('formDate').value;
       const startVal = document.getElementById('formStartTime').value;
@@ -917,14 +893,12 @@
       document.getElementById('analysisMetaText').innerText = 
         `Evaluating ${venues.length} facilities for ${dateVal} | ${minutesToDisplayTime(sMin)} – ${minutesToDisplayTime(eMin)} (${attendeesVal} attendees needed)`;
 
-      // DSA Interval Check on all facilities
       const evaluated = venues.map(facility => {
         const facId = facility.id || facility.Facility_ID;
         const facName = facility.name || facility.Facility_Name;
         const cap = facility.capacity || facility.Capacity;
         const capMatch = (cap >= attendeesVal);
 
-        // Find active conflicting requests on that date
         const conflicts = requests.filter(r => {
           const rFacId = r.Facility_ID || r.facilityId;
           const rFacName = r.facilityName;
@@ -961,7 +935,6 @@
         };
       });
 
-      // Sort: Available first, then by capacity proximity
       evaluated.sort((a, b) => {
         if (a.isAvailable && !b.isAvailable) return -1;
         if (!a.isAvailable && b.isAvailable) return 1;
@@ -1009,12 +982,10 @@
         }
       }).join('');
 
-      // Auto-select first available if none selected or previously selected is in conflict
       const availableItems = evaluated.filter(e => e.isAvailable);
       if (availableItems.length > 0) {
         if (!selectedFacilityId || !availableItems.some(a => (a.facility.id || a.facility.Facility_ID) === selectedFacilityId)) {
           selectedFacilityId = availableItems[0].facility.id || availableItems[0].facility.Facility_ID;
-          // Re-render highlight
           selectFacilityCard(selectedFacilityId, false);
         }
         const selFac = venues.find(v => (v.id || v.Facility_ID) === selectedFacilityId);
@@ -1030,7 +1001,6 @@
     function selectFacilityCard(facId, updateBtn = true) {
       selectedFacilityId = facId;
       document.querySelectorAll('.rec-card').forEach(c => c.classList.remove('rec-card-selected'));
-      // Find element and add class
       const selFac = venues.find(v => (v.id || v.Facility_ID) === facId);
       if (updateBtn && selFac) {
         const submitBtn = document.getElementById('btnSubmitRequisition');
@@ -1097,7 +1067,6 @@
       renderAll();
     }
 
-    // [TC-E1-05] E1/E3 Faculty Sanction Slip Test: Generates printable order showing InfoCell (FR9 Auditorium) or Dept AV (FR8 Halls) seal
     function openSanctionModal(reqId) {
       const req = requests.find(r => (r.id || r.Request_ID) === reqId);
       if (!req) return;

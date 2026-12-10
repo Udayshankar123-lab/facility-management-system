@@ -6,13 +6,11 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
   const [rejectModalReq, setRejectModalReq] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
 
-  // Filter centralised requests
   const centralRequests = requests.filter((r) => r.facilityType === "Centralised");
   const pendingFM = centralRequests.filter((r) => r.status === "Under Review");
   const forwardedCM = centralRequests.filter((r) => r.status === "Pending C&M Head");
   const confirmedCentral = centralRequests.filter((r) => r.status === "Confirmed");
 
-  // Handler: Approve & Forward to C&M Head
   const handleApproveAndForward = (req) => {
     if (
       window.confirm(
@@ -35,7 +33,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
     }
   };
 
-  // Handler: Reject Request with reason
   const handleRejectSubmit = (e) => {
     e.preventDefault();
     if (!rejectReason) {
@@ -63,7 +60,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
 
   return (
     <div className="dashboard-container">
-      {/* HEADER BANNER */}
       <div className="dashboard-header" style={{ background: "linear-gradient(135deg, #0d9488 0%, #115e59 100%)" }}>
         <div className="header-info">
           <h1>Facility Manager Portal</h1>
@@ -74,7 +70,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
         </div>
       </div>
 
-      {/* METRICS ROW */}
       <div className="metrics-grid">
         <div className="metric-card">
           <div>
@@ -105,7 +100,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
         </div>
       </div>
 
-      {/* PENDING APPROVAL TABLE */}
       <div className="panel">
         <div className="panel-header">
           <h3>
@@ -188,7 +182,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
         </div>
       </div>
 
-      {/* PROCESSED & ACTIVE CENTRAL BOOKINGS */}
       <div className="panel">
         <div className="panel-header">
           <h3>
@@ -247,7 +240,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
         </div>
       </div>
 
-      {/* REJECT MODAL */}
       {rejectModalReq && (
         <div className="modal-overlay">
           <div className="modal-card">
@@ -292,7 +284,6 @@ export default function FacilityManagerDashboard({ requests, setRequests, venues
         </div>
       )}
 
-      {/* DETAILS MODAL */}
       {selectedReq && (
         <div className="modal-overlay">
           <div className="modal-card">

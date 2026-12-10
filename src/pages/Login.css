@@ -1,4 +1,4 @@
-/* ── PREMIUM LOGIN STYLES ── */
+/* Login layout */
 .container {
   width: 100%;
   height: 100vh;
@@ -8,7 +8,7 @@
   font-family: 'Outfit', 'Inter', sans-serif;
 }
 
-/* LEFT SIDE - CAMPUS BVB IMAGE */
+/* Left panel */
 .left {
   position: relative;
   background-size: cover;
@@ -101,7 +101,7 @@
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
-/* RIGHT SIDE - RICH RED CRIMSON PANEL */
+/* Right panel */
 .right {
   background: linear-gradient(135deg, #a80f0a 0%, #450301 100%);
   display: flex;
@@ -240,7 +240,7 @@ button[type="submit"]:disabled {
   border-radius: 8px;
 }
 
-/* RESPONSIVE LAYOUTS */
+/* Mobile layout */
 @media (max-width: 1024px) {
   .container {
     grid-template-columns: 1.1fr 0.9fr;

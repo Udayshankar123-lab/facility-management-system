@@ -18,8 +18,6 @@ export default function Login() {
 
     setLoading(true);
     try {
-      // Replace with your facility management backend auth endpoint
-      // const res = await API.post("/auth/login", { email, password });
       setTimeout(() => {
         setLoading(false);
         if (password === "Admin@1234" || password === "KLE@faculty123") {
@@ -39,11 +37,9 @@ export default function Login() {
 
   return (
     <div className="container">
-      {/* LEFT PANEL */}
       <div className="left" style={{ backgroundImage: `url(${campusImg})` }}>
         <div className="overlay"></div>
 
-        {/* Logo top left */}
         <div className="logo-box">
           <img src={kleLogo} alt="KLE Technological University" />
         </div>
@@ -63,7 +59,6 @@ export default function Login() {
         </div>
       </div>
 
-      {/* RIGHT PANEL */}
       <div className="right">
         <div className="login-box">
           <div className="login-header">

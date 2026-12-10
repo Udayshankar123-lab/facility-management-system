@@ -5,7 +5,6 @@ import FacilityManagerDashboard from "./pages/FacilityManagerDashboard";
 import HodDashboard from "./pages/HodDashboard";
 import "./pages/Dashboard.css";
 
-// Official Campus Facilities Catalog
 const OFFICIAL_VENUES = [
   { id: "V1", name: "KLE Tech Auditorium", type: "Centralised", capacity: 485, department: "Central Campus" },
   { id: "V2", name: "BT Seminar Hall", type: "Departmental", capacity: 100, department: "Biotechnology" },

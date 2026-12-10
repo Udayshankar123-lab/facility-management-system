@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""
-KLE Technological University - Campus Facility Scheduling & Coordination System
-Centralized Multi-Laptop Server backed by Supabase Cloud PostgreSQL & Realtime
-Supports FR1-FR13, All 11 Academic Departments, FR8/FR9 AV Split, Requester Notifications & Live Sync.
-"""
+"""Backend server and Supabase REST proxy for the campus facility booking system."""
 import http.server
 import socketserver
 import json
@@ -390,7 +386,7 @@ class SupabaseDatabase:
                     clashing_req = ex
                     if not can_override:
                         return {
-                            "error": f"Double-Booking Prevented (FR13): '{fac['facility_name']}' already has '{ex.get('event_name')}' booked for {ex.get('time_display') or ex['start_time'] + ' - ' + ex['end_time']} on {b_date}.",
+                            "error": f"Slot conflict: '{fac['facility_name']}' is already booked for '{ex.get('event_name')}' ({ex.get('time_display') or ex['start_time'] + ' - ' + ex['end_time']}) on {b_date}.",
                             "code": 409,
                             "conflict": normalize_booking(ex)
                         }
@@ -490,7 +486,7 @@ class SupabaseDatabase:
                     if ex["request_id"] != req_id and ex["status"] in ("Confirmed", "AV Notified"):
                         if intervals_overlap(b["start_time"], b["end_time"], ex["start_time"], ex["end_time"]):
                             return {
-                                "error": f"Conflict Guard (FR13): Cannot approve because '{ex.get('event_name')}' ({ex.get('time_display')}) is already Confirmed for {b['facility_name']} on {b['booking_date']}.",
+                                "error": f"Slot conflict: Cannot approve because '{ex.get('event_name')}' ({ex.get('time_display')}) is already confirmed for {b['facility_name']} on {b['booking_date']}.",
                                 "code": 409
                             }
 
@@ -532,7 +528,7 @@ class SupabaseDatabase:
                     "av_support_authority": av_authority,
                     "av_status": av_status,
                     "forwarded_to": av_authority,
-                    "current_stage": f"Sanctioned — Forwarded to {av_authority} for AV Support",
+                    "current_stage": f"Sanctioned - Forwarded to {av_authority} for AV Support",
                     "remarks": f"Sanctioned by C&M Head ({ts_disp}). Forwarded to {av_authority}."
                 }
                 approval_decision = "Approved"
@@ -561,7 +557,7 @@ class SupabaseDatabase:
                     "av_support_authority": av_authority,
                     "av_status": "Pending Dept AV Support",
                     "forwarded_to": f"{dept_name} AV Support",
-                    "current_stage": f"Approved by {dept_code} HOD — Forwarded to {dept_code} Dept AV Support",
+                    "current_stage": f"Approved by {dept_code} HOD - Forwarded to {dept_code} Dept AV Support",
                     "remarks": f"Academic approval granted by {actor_name} ({ts_disp}); forwarded to {dept_name} for AV support."
                 }
                 approval_decision = "Approved"
@@ -822,15 +818,9 @@ if __name__ == "__main__":
 
     local_ip = get_local_ip()
 
-    print("=" * 72)
-    print("  KLE TECHNOLOGICAL UNIVERSITY - CAMPUS FACILITY SCHEDULING SYSTEM")
-    print("  MULTI-LAPTOP LIVE SYNC SERVER (BACKED BY SUPABASE CLOUD DATABASE)")
-    print("=" * 72)
-    print("  • Database Engine   : SUPABASE POSTGRESQL + REALTIME WEBSOCKETS")
-    print(f"  • Project URL       : {DB.url}")
-    print(f"  • Host App URL      : http://localhost:{PORT}")
-    print(f"  • LAN Multi-Laptop  : http://{local_ip}:{PORT}")
-    print("=" * 72)
+    print(f"Facility Booking Server running on http://localhost:{PORT}")
+    print(f"LAN access: http://{local_ip}:{PORT}")
+    print(f"Supabase URL: {DB.url}")
 
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     with socketserver.ThreadingTCPServer(("", PORT), FMSHandler) as httpd:

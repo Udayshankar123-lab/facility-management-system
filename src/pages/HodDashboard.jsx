@@ -6,13 +6,11 @@ export default function HodDashboard({ requests, setRequests, venues }) {
   const [rejectModalReq, setRejectModalReq] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
 
-  // Filter departmental requests (e.g., CSE)
   const deptRequests = requests.filter((r) => r.facilityType === "Departmental");
   const pendingHOD = deptRequests.filter((r) => r.status === "Under Review");
   const confirmedDept = deptRequests.filter((r) => r.status === "Confirmed");
   const rejectedDept = deptRequests.filter((r) => r.status === "Rejected");
 
-  // Handler: Single-tier HOD Academic Approval
   const handleApprove = (req) => {
     if (
       window.confirm(
@@ -35,7 +33,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
     }
   };
 
-  // Handler: HOD Rejection
   const handleRejectSubmit = (e) => {
     e.preventDefault();
     if (!rejectReason) {
@@ -63,18 +60,16 @@ export default function HodDashboard({ requests, setRequests, venues }) {
 
   return (
     <div className="dashboard-container">
-      {/* HEADER BANNER */}
       <div className="dashboard-header" style={{ background: "linear-gradient(135deg, #be123c 0%, #881337 100%)" }}>
         <div className="header-info">
           <h1>Head of Department Portal</h1>
-          <p>Department of Computer Science & Engineering — Academic & Department Venue Governance</p>
+          <p>Department of Computer Science & Engineering - Academic & Department Venue Management</p>
         </div>
         <div style={{ zIndex: 2, background: "rgba(255,255,255,0.15)", padding: "10px 18px", borderRadius: "12px" }}>
           <b>Scope:</b> CSE Labs & Department Seminar Halls
         </div>
       </div>
 
-      {/* METRICS ROW */}
       <div className="metrics-grid">
         <div className="metric-card">
           <div>
@@ -105,7 +100,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
         </div>
       </div>
 
-      {/* PENDING APPROVAL TABLE */}
       <div className="panel">
         <div className="panel-header">
           <h3>
@@ -186,7 +180,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
         </div>
       </div>
 
-      {/* DEPARTMENT FACILITIES MASTER STATUS */}
       <div className="panel">
         <div className="panel-header">
           <h3>
@@ -215,7 +208,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
         </div>
       </div>
 
-      {/* REJECT MODAL */}
       {rejectModalReq && (
         <div className="modal-overlay">
           <div className="modal-card">
@@ -260,7 +252,6 @@ export default function HodDashboard({ requests, setRequests, venues }) {
         </div>
       )}
 
-      {/* DETAILS MODAL */}
       {selectedReq && (
         <div className="modal-overlay">
           <div className="modal-card">

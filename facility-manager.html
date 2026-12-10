@@ -243,7 +243,6 @@
 </head>
 <body>
 
-  <!-- TOP NAVBAR -->
   <nav class="navbar">
     <div class="nav-brand">
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
@@ -259,13 +258,10 @@
     </div>
   </nav>
 
-  <!-- IN-PAGE TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" style="position:fixed; top:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
 
-  <!-- DASHBOARD CONTAINER -->
   <div class="dashboard-container">
 
-    <!-- HERO HEADER BANNER -->
     <div class="dashboard-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
       <div class="header-info">
         <h1>Facility Manager Portal</h1>
@@ -277,7 +273,6 @@
       </div>
     </div>
 
-    <!-- TAB SWITCHER NAVIGATION -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabPending" class="role-tab active" onclick="switchTab('pending')">
@@ -292,11 +287,8 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 1: PENDING REVIEWS & OPERATIONAL VERIFICATION             -->
-    <!-- ============================================================== -->
+    <!-- Tab 1: pending reviews -->
     <div id="viewPending">
-      <!-- METRICS -->
       <div class="metrics-grid">
         <div class="metric-card">
           <div>
@@ -324,7 +316,6 @@
         </div>
       </div>
 
-      <!-- PENDING REQUESTS TABLE -->
       <div class="panel">
         <div class="panel-header">
           <div>
@@ -354,9 +345,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 2: DIRECT BOOKING TO C&M HEAD (REAL-TIME AVAILABILITY)    -->
-    <!-- ============================================================== -->
+    <!-- Tab 2: direct booking -->
     <div id="viewDirect" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -370,7 +359,6 @@
         </div>
 
         <div class="request-grid-layout" style="display:grid; grid-template-columns: 1fr 1.35fr; gap:24px; padding:10px 0;">
-          <!-- LEFT COLUMN: INPUT PARAMETERS -->
           <div style="background:#f8fafc; border:1px solid var(--border-color,#e2e8f0); border-radius:16px; padding:24px;">
             <h4 style="font-size:1rem; font-weight:800; color:var(--text-main,#0f172a); margin-top:0; margin-bottom:16px;">
               1. Event Timing &amp; Capacity Requirements
@@ -426,7 +414,6 @@
             <div id="fmTimeValidationAlert" style="display:none; padding:12px 16px; border-radius:10px; font-size:0.86rem; font-weight:700; margin-top:12px; background:#fef2f2; color:#991b1b; border:1px solid #fecaca;"></div>
           </div>
 
-          <!-- RIGHT COLUMN: REAL-TIME EVALUATION RESULTS -->
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <h4 style="font-size:1rem; font-weight:800; color:var(--text-main,#0f172a); margin:0;">
@@ -439,10 +426,8 @@
               Checking availability for selected date and custom time window...
             </div>
 
-            <!-- RESULTS LIST -->
             <div id="fmAvailabilityResultsContainer"></div>
 
-            <!-- SUBMIT BUTTON SECTION -->
             <div id="fmSubmissionContainer" style="margin-top:20px; padding:18px 22px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; box-shadow:var(--shadow-md); display:none;">
               <div id="fmOverrideNotice" style="display:none; background:#fdf4ff; border:1.5px solid #c084fc; border-radius:10px; padding:12px 16px; margin-bottom:14px; font-size:0.86rem; color:#581c87; font-weight:700;"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -460,11 +445,8 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 3: FORWARDED & CONFIRMED HISTORY                          -->
-    <!-- ============================================================== -->
+    <!-- Tab 3: history -->
     <div id="viewHistory" style="display:none;">
-      <!-- HISTORY TABLE -->
       <div class="panel">
         <div class="panel-header">
           <div>
@@ -493,7 +475,6 @@
 
   </div>
 
-  <!-- DETAILS MODAL -->
   <div id="modalDetails" class="modal-overlay" style="display:none;">
     <div class="modal-card">
       <div class="modal-header">
@@ -718,7 +699,6 @@
 
       let html = '';
 
-      // 1. Available Venues Section
       if (availableVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#059669; margin-top:14px; margin-bottom:10px;">
  Available Facilities (${availableVenues.length} Ready for Selection)
@@ -762,7 +742,6 @@
         `;
       }
 
-      // 2. Busy Facilities Section
       if (busyVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#dc2626; margin-top:16px; margin-bottom:10px;">
  Busy / Reserved Facilities (${busyVenues.length})
@@ -806,7 +785,6 @@
         });
       }
 
-      // 3. Ineligible Capacity Facilities
       if (ineligibleVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#64748b; margin-top:16px; margin-bottom:10px;">
  Insufficient Capacity (${ineligibleVenues.length} Facilities)
@@ -996,7 +974,6 @@
       const centralRequests = requests.filter(r => r.facilityType === 'Centralised' || r.isFMDirect || r.requesterRole === 'fm');
       const pendingFM = centralRequests.filter(r => r.status === 'Under Review');
 
-      // Pending table
       const tbody = document.getElementById('fmPendingTbody');
       if (pendingFM.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
@@ -1051,7 +1028,6 @@
         }).join('');
       }
 
-      // History table
       const histTbody = document.getElementById('fmHistoryTbody');
       const processed = centralRequests.filter(r => r.status !== 'Under Review');
       if (processed.length === 0) {
@@ -1104,7 +1080,6 @@
       return 'badge-pending';
     }
 
-    // [TC-E3-03] E3 Centralised Tier-1 FM Review Test (FR3 -> FR4): Forwards venue request to C&M Head with timestamp
     async function handleApprove(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
@@ -1146,7 +1121,6 @@
       }
     }
 
-    // [TC-E3-05] E3 FM Rejection & FR10 Notification Test: Rejects request with reason and notifies requester automatically
     async function handleReject(id) {
       const reason = prompt("Enter mandatory reason for rejection:", "Auditorium is reserved for University Annual Convocation rehearsal.");
       if (reason && reason.trim()) {
@@ -1159,7 +1133,7 @@
           showToast(`Error: ${res.error}`, "error");
           return;
         }
-        showToast(`Request ${id} rejected and requester notified (FR10).`, "info");
+        showToast(`Request ${id} rejected and requester notified.`, "info");
         renderPage();
       }
     }
@@ -1168,7 +1142,7 @@
       const r = requests.find(x => x.id === id);
       if (!r) return;
       const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-      document.getElementById('detTitle').innerText = `Request Details — ${r.id}`;
+      document.getElementById('detTitle').innerText = `Request Details - ${r.id}`;
       document.getElementById('detBody').innerHTML = `
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>

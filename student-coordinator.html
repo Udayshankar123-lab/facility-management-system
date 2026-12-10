@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/pages/Dashboard.css">
   <style>
-    /* ── ALIGNED WITH MAIN LOGIN PAGE THEME (KLE CRIMSON & GOLD ACCENT) ── */
+    /* Navbar & tabs */
     :root {
       --kle-crimson: #a80f0a;
       --kle-dark-crimson: #450301;
@@ -52,7 +52,7 @@
       box-shadow: 0 2px 8px rgba(168, 15, 10, 0.35) !important;
     }
 
-    /* HERO HEADER BANNER (MATCHING LOGIN RIGHT PANEL GRADIENT) */
+    /* Hero header */
     .dashboard-header {
       background: linear-gradient(135deg, #a80f0a 0%, #450301 100%) !important;
       border-radius: 20px;
@@ -101,7 +101,7 @@
       box-shadow: 0 6px 20px rgba(252, 163, 17, 0.5);
     }
 
-    /* CATALOG CARDS (CLEAN: ZERO SLOTS SHOWN) */
+    /* Catalog cards */
     .catalog-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -179,7 +179,7 @@
       box-shadow: 0 4px 12px rgba(168, 15, 10, 0.25);
     }
 
-    /* REAL-TIME AVAILABILITY RECOMMENDATION CARDS */
+    /* Availability cards */
     .rec-card {
       border: 2px solid var(--border-color);
       border-radius: 14px;
@@ -222,13 +222,13 @@
       font-weight: 700;
     }
 
-    /* FORM FOCUS HIGHLIGHT (MATCHING LOGIN CRIMSON OUTLINE) */
+    /* Input focus */
     .form-control:focus {
       border-color: var(--kle-crimson) !important;
       box-shadow: 0 0 0 3px rgba(168, 15, 10, 0.15) !important;
     }
 
-    /* SUBMIT BUTTON (MATCHING RICH CRIMSON & GOLD ACCENT) */
+    /* Submit button */
     .btn-submit-booking {
       background: linear-gradient(135deg, #a80f0a 0%, #450301 100%);
       color: #ffffff;
@@ -256,10 +256,8 @@
 </head>
 <body>
 
-  <!-- IN-PAGE TOAST NOTIFICATION CONTAINER (ZERO BROWSER POPUPS) -->
   <div id="toastContainer" style="position:fixed; top:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
 
-  <!-- TOP NAVBAR (MATCHING LOGIN BRANDING) -->
   <nav class="navbar">
     <div class="nav-brand">
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
@@ -276,9 +274,7 @@
     </div>
   </nav>
 
-  <!-- DASHBOARD CONTAINER -->
   <div class="dashboard-container">
-    <!-- HERO HEADER BANNER (CRIMSON & GOLD ACCENT GRADIENT) -->
     <div class="dashboard-header">
       <div class="header-info">
         <h1>Campus Facility Requester Portal</h1>
@@ -288,7 +284,6 @@
       </button>
     </div>
 
-    <!-- OVERBOOKED BY PLACEMENT CELL REJECTION NOTIFICATION BANNER -->
     <div id="overbookedAlertBanner" style="display:none; margin-bottom:24px; background:#fff1f2; border:1.5px solid #f43f5e; border-radius:14px; padding:18px 24px; box-shadow:0 4px 14px rgba(225,29,72,0.12);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
         <div style="display:flex; align-items:flex-start; gap:14px;">
@@ -305,7 +300,6 @@
       </div>
     </div>
 
-    <!-- TAB SWITCHER NAVIGATION -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
       <div class="role-switcher-pill">
         <button id="btnTabCatalog" class="role-tab active" onclick="switchTab('catalog')">
@@ -320,9 +314,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 1: CAMPUS FACILITIES CATALOG (CLEAN: ZERO SLOTS SHOWN)      -->
-    <!-- ============================================================== -->
+    <!-- Tab 1: catalog -->
     <div id="viewCatalog">
       <div class="panel">
         <div class="panel-header">
@@ -336,16 +328,12 @@
         </div>
 
         <div class="catalog-grid" id="catalogVenuesGrid">
-          <!-- Dynamically populated without any slot-availability badges -->
         </div>
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 2: BOOKING HISTORY & METRICS                               -->
-    <!-- ============================================================== -->
+    <!-- Tab 2: booking history -->
     <div id="viewHistory" style="display:none;">
-      <!-- STATS METRICS GRID (MATCHING DASHBOARD.CSS) -->
       <div class="metrics-grid">
         <div class="metric-card">
           <div>
@@ -373,7 +361,6 @@
         </div>
       </div>
 
-      <!-- REQUESTS TABLE -->
       <div class="panel">
         <div class="panel-header">
           <h3>Submitted Booking History &amp; Live Approval Status</h3>
@@ -399,9 +386,7 @@
       </div>
     </div>
 
-    <!-- ============================================================== -->
-    <!-- TAB 3: REQUEST FACILITY (TIME-BASED REAL-TIME AVAILABILITY)    -->
-    <!-- ============================================================== -->
+    <!-- Tab 3: request facility -->
     <div id="viewRequest" style="display:none;">
       <div class="panel">
         <div class="panel-header">
@@ -412,7 +397,6 @@
         </div>
 
         <div class="request-grid-layout" style="display:grid; grid-template-columns: 1fr 1.35fr; gap:24px; padding:10px 0;">
-          <!-- LEFT COLUMN: INPUT PARAMETERS -->
           <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:16px; padding:24px;">
             <div id="placementDeptNotice" style="display:none; background:#fdf4ff; border:1.5px solid #c084fc; border-radius:10px; padding:12px 16px; margin-bottom:16px; color:#581c87; font-size:0.86rem; font-weight:700;">
  <strong>Placement Cell High-Priority Mode Active:</strong> You are granted institutional priority. If a desired facility is currently reserved by another department, you can proceed with a Priority Overbooking requisition. The Facility Manager will reallocate the venue for your placement drive.
@@ -472,7 +456,6 @@
             <div id="timeValidationAlert" style="display:none; padding:12px 16px; border-radius:10px; font-size:0.86rem; font-weight:700; margin-top:12px; background:#fef2f2; color:#991b1b; border:1px solid #fecaca;"></div>
           </div>
 
-          <!-- RIGHT COLUMN: REAL-TIME EVALUATION RESULTS -->
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin:0;">
@@ -485,10 +468,8 @@
               Checking availability for selected date and custom time window...
             </div>
 
-            <!-- RESULTS LIST -->
             <div id="availabilityResultsContainer"></div>
 
-            <!-- SUBMIT BUTTON SECTION -->
             <div id="submissionContainer" style="margin-top:20px; padding:18px 22px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; box-shadow:var(--shadow-md); display:none;">
               <div id="placementOverrideNotice" style="display:none; background:#fdf4ff; border:1.5px solid #c084fc; border-radius:10px; padding:12px 16px; margin-bottom:14px; font-size:0.86rem; color:#581c87; font-weight:700;"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -507,7 +488,6 @@
     </div>
   </div>
 
-  <!-- DETAILS MODAL -->
   <div id="modalDetails" class="modal-overlay" style="display:none;">
     <div class="modal-card">
       <div class="modal-header">
@@ -633,7 +613,6 @@
       evaluateFacilityAvailability();
     }
 
-    // ================= TAB SWITCHER =================
     function switchTab(tabName) {
       document.getElementById('viewCatalog').style.display = tabName === 'catalog' ? 'block' : 'none';
       document.getElementById('viewHistory').style.display = tabName === 'history' ? 'block' : 'none';
@@ -653,7 +632,6 @@
       }
     }
 
-    // ================= TAB 1: RENDER CLEAN FACILITIES CATALOG =================
     function renderCatalog() {
       const container = document.getElementById('catalogVenuesGrid');
       container.innerHTML = venues.map(v => {
@@ -704,7 +682,6 @@
       evaluateFacilityAvailability(venueName);
     }
 
-    // ================= TAB 2: RENDER BOOKING HISTORY =================
     function renderHistory() {
       document.getElementById('tabHistoryCount').innerText = requests.length;
       document.getElementById('scTotalCount').innerText = requests.length;
@@ -781,8 +758,7 @@
       `;}).join('');
     }
 
-    // ================= TAB 3: DYNAMIC REAL-TIME AVAILABILITY & READY-TO-USE TIME =================
-    // [TC-E2-04 & TC-E2-05] E2 DSA Availability & Time Guard Test (FR12): Validates Start < End and scans 8 venues for clashes & Ready-To-Use time
+    // Evaluate facility availability and next free slots for the chosen window
     function evaluateFacilityAvailability(preferredVenueName = null) {
       if (!venues || venues.length === 0) {
         venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
@@ -798,7 +774,6 @@
       const container = document.getElementById('availabilityResultsContainer');
       const submitBox = document.getElementById('submissionContainer');
 
-      // Validation
       if (!startTime || !endTime) {
         alertBox.style.display = 'block';
         alertBox.innerText = 'Please enter both Start Time and End Time.';
@@ -833,7 +808,6 @@
       document.getElementById('analysisMetaText').innerHTML = 
         `Evaluating ${venues.length} facilities for <b>${date}</b> | <b>${sDisplay} – ${eDisplay}</b> (${attendees} attendees)`;
 
-      // Categorize facilities into Available, Busy, and Capacity Ineligible
       const availableVenues = [];
       const busyVenues = [];
       const ineligibleVenues = [];
@@ -843,7 +817,6 @@
         const vName = v.Facility_Name || v.name;
         const vId = v.Facility_ID || v.id;
 
-        // Check capacity
         if (vCap < attendees) {
           ineligibleVenues.push({
             venue: v,
@@ -852,7 +825,7 @@
           return;
         }
 
-        // Check time-overlap with all non-rejected bookings on this date (by Facility_ID or Facility_Name)
+        // Check overlaps against active bookings for this date
         const venueBookings = requests.filter(r => {
           const rFacId = r.Facility_ID || r.facilityId;
           const rFacName = r.Facility_Name || r.facilityName;
@@ -896,15 +869,12 @@
         }
       });
 
-      // Check whether current user / organizing department is Placement Cell
       const deptSel = document.getElementById('formRequesterDept');
       const isPlacement = (deptSel && deptSel.value === 'DEPT_PLACEMENT') || 
                           (scUser && (scUser.deptId === 'DEPT_PLACEMENT' || ((scUser.email || '').toLowerCase().includes('placement'))));
 
-      // Render HTML results
       let html = '';
 
-      // 1. Available Venues Section
       if (availableVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#059669; margin-top:14px; margin-bottom:10px;">
  Available Facilities (${availableVenues.length} Ready for Selection)
@@ -948,7 +918,6 @@
         `;
       }
 
-      // 2. Busy Facilities Section (With Placement Overbooking if Placement Cell)
       if (busyVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#dc2626; margin-top:16px; margin-bottom:10px;">
  Busy / Reserved Facilities (${busyVenues.length})
@@ -1014,7 +983,6 @@
         });
       }
 
-      // 3. Ineligible Capacity Facilities
       if (ineligibleVenues.length > 0) {
         html += `<div style="font-size:0.95rem; font-weight:800; color:#64748b; margin-top:16px; margin-bottom:10px;">
  Insufficient Capacity (${ineligibleVenues.length} Facilities)
@@ -1041,7 +1009,6 @@
 
       container.innerHTML = html;
 
-      // Auto-select preferred venue if provided
       if (preferredVenueName) {
         const matchAvail = availableVenues.find(v => (v.Facility_Name || v.name) === preferredVenueName);
         if (matchAvail) {
@@ -1054,7 +1021,6 @@
         }
       }
 
-      // Update submit container visibility
       const overrideNotice = document.getElementById('placementOverrideNotice');
       const submitBtn = document.getElementById('btnSubmitBooking');
 
@@ -1133,7 +1099,6 @@
       }, 4000);
     }
 
-    // [TC-E1-04 & TC-E4-01] E1/E4 SC Booking Intake & Atomic Submit Lock Test (FR2, 11 Depts, FR13): Sends club + dept to Supabase/API
     async function handleSubmitBooking() {
       if (!selectedFacilityForBooking) {
         showToast("Please select one of the available facilities first.", "error");

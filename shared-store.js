@@ -1,80 +1,64 @@
-// ==============================================================================
-// KLE TECHNOLOGICAL UNIVERSITY - CAMPUS FACILITY SCHEDULING & COORDINATION
-// SHARED DATA ENGINE, SUPABASE API CLIENT, DSA INTERVAL ENGINE & NOTIFICATION HUB
-// Aligned with Supabase Cloud PostgreSQL 6-Entity Relational Schema (FR1-FR13)
-// ==============================================================================
+// Shared client API helpers, local cache, and time overlap checks
 
 const STORAGE_PREFIX = "fms_v8_";
 
-// ==========================================
-// 1. ROLE ENTITY
-// ==========================================
 const OFFICIAL_ROLES = [
-  { Role_ID: "R_SC",      Role_Name: "Student Coordinator" },
+  { Role_ID: "R_SC", Role_Name: "Student Coordinator" },
   { Role_ID: "R_FACULTY", Role_Name: "Authorized Faculty / Staff" },
-  { Role_ID: "R_FM",      Role_Name: "Facility Manager" },
-  { Role_ID: "R_HOD",     Role_Name: "Head of Department" },
-  { Role_ID: "R_CM",      Role_Name: "Head of Construction & Maintenance (C&M Head)" },
-  { Role_ID: "R_AV",      Role_Name: "InfoCell Coordinator (Auditorium AV)" }
+  { Role_ID: "R_FM", Role_Name: "Facility Manager" },
+  { Role_ID: "R_HOD", Role_Name: "Head of Department" },
+  { Role_ID: "R_CM", Role_Name: "Head of Construction & Maintenance (C&M Head)" },
+  { Role_ID: "R_AV", Role_Name: "InfoCell Coordinator (Auditorium AV)" }
 ];
 
-// ==========================================
-// 2. DEPARTMENT ENTITY (All 11 Academic Departments + Central Admin Units)
-// ==========================================
 const OFFICIAL_DEPARTMENTS = [
-  { Department_ID: "DEPT_CSE",     Department_Name: "Computer Science & Engineering",                shortCode: "CSE",      ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
-  { Department_ID: "DEPT_CSAI",    Department_Name: "Computer Science & Engineering (AI)",           shortCode: "CS(AI)",   ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
-  { Department_ID: "DEPT_EC",      Department_Name: "Electronics & Communication Engineering",       shortCode: "EC",       ownsFacility: true,  isAcademic: true,  approvalMode: "HOD" },
-  { Department_ID: "DEPT_EEE",     Department_Name: "Electrical & Electronics Engineering",          shortCode: "EEE",      ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
-  { Department_ID: "DEPT_EC_VLSI", Department_Name: "Electronics & Communication (VLSI)",            shortCode: "EC(VLSI)", ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
-  { Department_ID: "DEPT_ME",      Department_Name: "Mechanical Engineering",                        shortCode: "MECH",     ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
-  { Department_ID: "DEPT_CV",      Department_Name: "Civil Engineering",                             shortCode: "CIVIL",    ownsFacility: true,  isAcademic: true,  approvalMode: "HOD" },
-  { Department_ID: "DEPT_AR",      Department_Name: "Automation and Robotics",                       shortCode: "A&R",      ownsFacility: false, isAcademic: true,  approvalMode: "NONE" },
-  { Department_ID: "DEPT_ARCH",    Department_Name: "Architecture",                                  shortCode: "ARCH",     ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
-  { Department_ID: "DEPT_BT",      Department_Name: "Biotechnology",                                 shortCode: "BT",       ownsFacility: true,  isAcademic: true,  approvalMode: "HOD" },
-  { Department_ID: "DEPT_SMSR",    Department_Name: "School of Management Studies & Research (SMSR)", shortCode: "SMSR",    ownsFacility: false, isAcademic: true,  approvalMode: "CENTRALISED_AV_HOST" },
-  { Department_ID: "DEPT_CM",      Department_Name: "C&M Cell",                                       shortCode: "C&M",      ownsFacility: true,  isAcademic: false, approvalMode: "CM_SANCTION" },
-  { Department_ID: "DEPT_ITCELL",  Department_Name: "InfoCell & Audio-Visual Support",               shortCode: "INFOCELL", ownsFacility: false, isAcademic: false, approvalMode: "AUDITORIUM_AV" },
-  { Department_ID: "DEPT_PLACEMENT",Department_Name: "Placement Cell",                                shortCode: "PLACEMENT",ownsFacility: false, isAcademic: true,  approvalMode: "NONE", isPriorityDept: true },
-  { Department_ID: "DEPT_OTHER",   Department_Name: "Other",                                          shortCode: "OTHER",    ownsFacility: false, isAcademic: true,  approvalMode: "NONE" }
+  { Department_ID: "DEPT_CSE", Department_Name: "Computer Science & Engineering", shortCode: "CSE", ownsFacility: false, isAcademic: true, approvalMode: "NONE" },
+  { Department_ID: "DEPT_CSAI", Department_Name: "Computer Science & Engineering (AI)", shortCode: "CS(AI)", ownsFacility: false, isAcademic: true, approvalMode: "NONE" },
+  { Department_ID: "DEPT_EC", Department_Name: "Electronics & Communication Engineering", shortCode: "EC", ownsFacility: true, isAcademic: true, approvalMode: "HOD" },
+  { Department_ID: "DEPT_EEE", Department_Name: "Electrical & Electronics Engineering", shortCode: "EEE", ownsFacility: false, isAcademic: true, approvalMode: "NONE" },
+  { Department_ID: "DEPT_EC_VLSI", Department_Name: "Electronics & Communication (VLSI)", shortCode: "EC(VLSI)", ownsFacility: false, isAcademic: true, approvalMode: "NONE" },
+  { Department_ID: "DEPT_ME", Department_Name: "Mechanical Engineering", shortCode: "MECH", ownsFacility: false, isAcademic: true, approvalMode: "CENTRALISED_AV_HOST" },
+  { Department_ID: "DEPT_CV", Department_Name: "Civil Engineering", shortCode: "CIVIL", ownsFacility: true, isAcademic: true, approvalMode: "HOD" },
+  { Department_ID: "DEPT_AR", Department_Name: "Automation and Robotics", shortCode: "A&R", ownsFacility: false, isAcademic: true, approvalMode: "NONE" },
+  { Department_ID: "DEPT_ARCH", Department_Name: "Architecture", shortCode: "ARCH", ownsFacility: false, isAcademic: true, approvalMode: "CENTRALISED_AV_HOST" },
+  { Department_ID: "DEPT_BT", Department_Name: "Biotechnology", shortCode: "BT", ownsFacility: true, isAcademic: true, approvalMode: "HOD" },
+  { Department_ID: "DEPT_SMSR", Department_Name: "School of Management Studies & Research (SMSR)", shortCode: "SMSR", ownsFacility: false, isAcademic: true, approvalMode: "CENTRALISED_AV_HOST" },
+  { Department_ID: "DEPT_CM", Department_Name: "C&M Cell", shortCode: "C&M", ownsFacility: true, isAcademic: false, approvalMode: "CM_SANCTION" },
+  { Department_ID: "DEPT_ITCELL", Department_Name: "InfoCell & Audio-Visual Support", shortCode: "INFOCELL", ownsFacility: false, isAcademic: false, approvalMode: "AUDITORIUM_AV" },
+  { Department_ID: "DEPT_PLACEMENT", Department_Name: "Placement Cell", shortCode: "PLACEMENT", ownsFacility: false, isAcademic: true, approvalMode: "NONE", isPriorityDept: true },
+  { Department_ID: "DEPT_OTHER", Department_Name: "Other / Outside Department", shortCode: "OTHER", ownsFacility: false, isAcademic: true, approvalMode: "NONE" }
 ];
 
-// ==========================================
-// 3. USER ENTITY (Offline Fallback Mirror of Supabase Users Table)
-// ==========================================
+// Fallback user directory when offline
 const OFFICIAL_USERS = [
-  // --- 11 DEPARTMENT STUDENT COORDINATORS (ROLE: R_USER) ---
-  { User_ID: "USR_SC_01", Name: "Anand Meti (SC - CSE)",              Email: "sc@kletech.ac.in",        Password: "SC@kletech2026", Department_ID: "DEPT_CSE",     Role_ID: "R_USER" },
-  { User_ID: "USR_SC_02", Name: "Uday Kulkarni (SC - CS AI)",         Email: "sc.csai@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_CSAI",    Role_ID: "R_USER" },
-  { User_ID: "USR_SC_03", Name: "Gireesh (SC - EC)",                  Email: "sc.ec@kletech.ac.in",     Password: "SC@kletech2026", Department_ID: "DEPT_EC",      Role_ID: "R_USER" },
-  { User_ID: "USR_SC_04", Name: "Shweta Dolli (SC - EEE)",            Email: "sc.eee@kletech.ac.in",    Password: "SC@kletech2026", Department_ID: "DEPT_EEE",     Role_ID: "R_USER" },
-  { User_ID: "USR_SC_05", Name: "Vishwanath (SC - VLSI)",             Email: "sc.vlsi@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_USER" },
-  { User_ID: "USR_SC_06", Name: "Dr. Gururaj Fatehpur (SC - Mech)",   Email: "sc.mech@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_ME",      Role_ID: "R_USER" },
-  { User_ID: "USR_SC_07", Name: "Mr. Girish Karikatti (SC - A&R)",    Email: "sc.ar@kletech.ac.in",     Password: "SC@kletech2026", Department_ID: "DEPT_AR",      Role_ID: "R_USER" },
-  { User_ID: "USR_SC_08", Name: "Vinayak (SC - Civil)",               Email: "sc.civil@kletech.ac.in",  Password: "SC@kletech2026", Department_ID: "DEPT_CV",      Role_ID: "R_USER" },
-  { User_ID: "USR_SC_09", Name: "Ar. Kalpesh Kumar Patil (SC - Arch)",Email: "sc.arch@kletech.ac.in",  Password: "SC@kletech2026", Department_ID: "DEPT_ARCH",    Role_ID: "R_USER" },
-  { User_ID: "USR_SC_10", Name: "Dr. Deepak Yarguppi (SC - BT)",      Email: "sc.bt@kletech.ac.in",     Password: "SC@kletech2026", Department_ID: "DEPT_BT",      Role_ID: "R_USER" },
-  { User_ID: "USR_SC_11", Name: "Dr. Manjunath BR (SC - SMSR)",       Email: "sc.smsr@kletech.ac.in",   Password: "SC@kletech2026", Department_ID: "DEPT_SMSR",    Role_ID: "R_USER" },
+  { User_ID: "USR_SC_01", Name: "Anand Meti (SC - CSE)", Email: "sc@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_02", Name: "Uday Kulkarni (SC - CS AI)", Email: "sc.csai@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_CSAI", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_03", Name: "Gireesh (SC - EC)", Email: "sc.ec@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_04", Name: "Shweta Dolli (SC - EEE)", Email: "sc.eee@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_EEE", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_05", Name: "Vishwanath (SC - VLSI)", Email: "sc.vlsi@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_06", Name: "Dr. Gururaj Fatehpur (SC - Mech)", Email: "sc.mech@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_ME", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_07", Name: "Mr. Girish Karikatti (SC - A&R)", Email: "sc.ar@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_08", Name: "Vinayak (SC - Civil)", Email: "sc.civil@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_CV", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_09", Name: "Ar. Kalpesh Kumar Patil (SC - Arch)", Email: "sc.arch@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_ARCH", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_10", Name: "Dr. Deepak Yarguppi (SC - BT)", Email: "sc.bt@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_BT", Role_ID: "R_USER" },
+  { User_ID: "USR_SC_11", Name: "Dr. Manjunath BR (SC - SMSR)", Email: "sc.smsr@kletech.ac.in", Password: "SC@kletech2026", Department_ID: "DEPT_SMSR", Role_ID: "R_USER" },
 
-  // --- 11 DEPARTMENT HEADS OF DEPARTMENT (ROLE: R_HOD) ---
-  { User_ID: "USR_HOD_01", Name: "Dr. Vijay Lakshmi M (HOD CSE)",      Email: "hod.cse@kletech.ac.in",   Password: "HOD@kletech2026", Department_ID: "DEPT_CSE",     Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
-  { User_ID: "USR_HOD_02", Name: "Dr. Narayan DG (HOD CSAI)",          Email: "hod.csai@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_CSAI",    Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
-  { User_ID: "USR_HOD_03", Name: "Dr. Suneeta V Budihal (HOD EC)",     Email: "hod.ec@kletech.ac.in",    Password: "HOD@kletech2026", Department_ID: "DEPT_EC",      Role_ID: "R_HOD", deptVenue: "New E&C Seminar Hall", deptVenues: ["New E&C Seminar Hall"] },
-  { User_ID: "USR_HOD_04", Name: "Dr. Saroja Siddamal (HOD EEE)",       Email: "hod.eee@kletech.ac.in",   Password: "HOD@kletech2026", Department_ID: "DEPT_EEE",     Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
-  { User_ID: "USR_HOD_05", Name: "Dr. Sujata Kotbagi (HOD VLSI)",       Email: "hod.vlsi@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
-  { User_ID: "USR_HOD_06", Name: "Dr. G U Raju (HOD Mechanical)",       Email: "hod.mech@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_ME",      Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "Mechanical Seminar Hall", deptVenues: ["Mechanical Seminar Hall"] },
-  { User_ID: "USR_HOD_07", Name: "Dr. Vinay Kulkarni (HOD A&R)",        Email: "hod.ar@kletech.ac.in",    Password: "HOD@kletech2026", Department_ID: "DEPT_AR",      Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
-  { User_ID: "USR_HOD_08", Name: "Dr. Gurunath Kampli (HOD Civil)",     Email: "hod.civil@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CV",      Role_ID: "R_HOD", deptVenue: "Civil Seminar Hall", deptVenues: ["Civil Seminar Hall"] },
-  { User_ID: "USR_HOD_09", Name: "Dr. Vinaya R. Hiremat (HOD Arch)",    Email: "hod.arch@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_ARCH",    Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "Architecture Seminar Hall", deptVenues: ["Architecture Seminar Hall"] },
-  { User_ID: "USR_HOD_10", Name: "Dr. Basavraj Hungund (HOD BT)",       Email: "hod.bt@kletech.ac.in",    Password: "HOD@kletech2026", Department_ID: "DEPT_BT",      Role_ID: "R_HOD", deptVenue: "BT Seminar Hall", deptVenues: ["BT Seminar Hall"] },
-  { User_ID: "USR_HOD_11", Name: "Dr. Malingesh R Sollapur (HOD SMSR)", Email: "hod.smsr@kletech.ac.in",  Password: "HOD@kletech2026", Department_ID: "DEPT_SMSR",    Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "SMSR Seminar Hall", deptVenues: ["SMSR Seminar Hall"] },
+  { User_ID: "USR_HOD_01", Name: "Dr. Vijay Lakshmi M (HOD CSE)", Email: "hod.cse@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_02", Name: "Dr. Narayan DG (HOD CSAI)", Email: "hod.csai@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CSAI", Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_03", Name: "Dr. Suneeta V Budihal (HOD EC)", Email: "hod.ec@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_HOD", deptVenue: "New E&C Seminar Hall", deptVenues: ["New E&C Seminar Hall"] },
+  { User_ID: "USR_HOD_04", Name: "Dr. Saroja Siddamal (HOD EEE)", Email: "hod.eee@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_EEE", Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_05", Name: "Dr. Sujata Kotbagi (HOD VLSI)", Email: "hod.vlsi@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_EC_VLSI", Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_06", Name: "Dr. G U Raju (HOD Mechanical)", Email: "hod.mech@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_ME", Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "Mechanical Seminar Hall", deptVenues: ["Mechanical Seminar Hall"] },
+  { User_ID: "USR_HOD_07", Name: "Dr. Vinay Kulkarni (HOD A&R)", Email: "hod.ar@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_AR", Role_ID: "R_HOD", deptVenue: null, deptVenues: [] },
+  { User_ID: "USR_HOD_08", Name: "Dr. Gurunath Kampli (HOD Civil)", Email: "hod.civil@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_CV", Role_ID: "R_HOD", deptVenue: "Civil Seminar Hall", deptVenues: ["Civil Seminar Hall"] },
+  { User_ID: "USR_HOD_09", Name: "Dr. Vinaya R. Hiremat (HOD Arch)", Email: "hod.arch@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_ARCH", Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "Architecture Seminar Hall", deptVenues: ["Architecture Seminar Hall"] },
+  { User_ID: "USR_HOD_10", Name: "Dr. Basavraj Hungund (HOD BT)", Email: "hod.bt@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_BT", Role_ID: "R_HOD", deptVenue: "BT Seminar Hall", deptVenues: ["BT Seminar Hall"] },
+  { User_ID: "USR_HOD_11", Name: "Dr. Malingesh R Sollapur (HOD SMSR)", Email: "hod.smsr@kletech.ac.in", Password: "HOD@kletech2026", Department_ID: "DEPT_SMSR", Role_ID: "R_HOD", isCentralHostAVOnly: true, deptVenue: "SMSR Seminar Hall", deptVenues: ["SMSR Seminar Hall"] },
 
-  // --- CENTRAL CAMPUS ADMINISTRATORS (FACILITY MANAGER & HEADS) ---
-  { User_ID: "USR_FM_01",  Name: "Shashidhar Patil (Facility Manager)", Email: "facility.manager@kletech.ac.in", Password: "FM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_FM" },
-  { User_ID: "USR_CM_01",  Name: "Er. B. R. Patil (Head, Construction & Maintenance)", Email: "cm.head@kletech.ac.in", Password: "CM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_HOD", isCMHead: true },
-  { User_ID: "USR_AV_01",  Name: "Prof. Raghavendra Rao (InfoCell Coordinator)", Email: "infocell@kletech.ac.in", Password: "AV@kletech2026", Department_ID: "DEPT_ITCELL", Role_ID: "R_HOD" },
+  { User_ID: "USR_FM_01", Name: "Shashidhar Patil (Facility Manager)", Email: "facility.manager@kletech.ac.in", Password: "FM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_FM" },
+  { User_ID: "USR_CM_01", Name: "Er. B. R. Patil (Head, Construction & Maintenance)", Email: "cm.head@kletech.ac.in", Password: "CM@kletech2026", Department_ID: "DEPT_CM", Role_ID: "R_HOD", isCMHead: true },
+  { User_ID: "USR_AV_01", Name: "Prof. Raghavendra Rao (InfoCell Coordinator)", Email: "infocell@kletech.ac.in", Password: "AV@kletech2026", Department_ID: "DEPT_ITCELL", Role_ID: "R_HOD" },
 
-  // --- FACULTY & STAFF (ROLE: R_USER) ---
   { User_ID: "USR_FAC_01", Name: "Prof. Anitha Naragund (Faculty CSE)", Email: "faculty@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_CSE", Role_ID: "R_USER", designation: "Associate Professor, CSE" },
   { User_ID: "USR_FAC_02", Name: "Dr. Chetan Balaji (Faculty E&C)", Email: "chetan.b@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EC", Role_ID: "R_USER", designation: "Professor, E&C" },
   { User_ID: "USR_FAC_03", Name: "Dr. Nalini Iyer (Faculty EEE)", Email: "nalini.eee@kletech.ac.in", Password: "FAC@kletech2026", Department_ID: "DEPT_EEE", Role_ID: "R_USER", designation: "Professor, EEE" },
@@ -83,12 +67,9 @@ const OFFICIAL_USERS = [
   { User_ID: "USR_PLACEMENT_01", Name: "Prof. C. D. Kerure (Placement Officer)", Email: "placement@kletech.ac.in", Password: "PLACE@kletech2026", Department_ID: "DEPT_PLACEMENT", Role_ID: "R_USER", designation: "Head of Training & Placements" }
 ];
 
-// ==========================================
-// 4. FACILITY ENTITY (7 Venues: 4 Centralised + 3 Departmental)
-// ==========================================
 const OFFICIAL_FACILITIES = [
   { Facility_ID: "FAC_01", Facility_Name: "KLE Tech Auditorium", Capacity: 485, Category: "Auditorium", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_CM", Infocell_ID: "USR_AV_01", avSupportType: "InfoCell Coordinator", id: "FAC_01", name: "KLE Tech Auditorium", type: "Centralised", capacity: 485, department: "C&M Cell", deptShortCode: "C&M" },
-  { Facility_ID: "FAC_03", Facility_Name: "Architecture Seminar Hall", Capacity: 167, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ARCH", Infocell_ID: "USR_HOD_09", avSupportType: "Architecture Department AV", id: "FAC_03", name: "Architecture Seminar Hall", type: "Centralised", capacity: 167, department: "C&M Cell", deptShortCode: "C&M" },
+  { Facility_ID: "FAC_03", Facility_Name: "Architecture Seminar Hall", Capacity: 170, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ARCH", Infocell_ID: "USR_HOD_09", avSupportType: "Architecture Department AV", id: "FAC_03", name: "Architecture Seminar Hall", type: "Centralised", capacity: 170, department: "C&M Cell", deptShortCode: "C&M" },
   { Facility_ID: "FAC_04", Facility_Name: "SMSR Seminar Hall", Capacity: 150, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_SMSR", Infocell_ID: "USR_HOD_11", avSupportType: "SMSR Department AV", id: "FAC_04", name: "SMSR Seminar Hall", type: "Centralised", capacity: 150, department: "C&M Cell", deptShortCode: "C&M" },
   { Facility_ID: "FAC_05", Facility_Name: "Mechanical Seminar Hall", Capacity: 120, Category: "Seminar Hall", Is_Centralized: true, Manager_ID: "USR_FM_01", Department_ID: "DEPT_ME", Infocell_ID: "USR_HOD_06", avSupportType: "Mechanical Department AV", id: "FAC_05", name: "Mechanical Seminar Hall", type: "Centralised", capacity: 120, department: "C&M Cell", deptShortCode: "C&M" },
   { Facility_ID: "FAC_07", Facility_Name: "Civil Seminar Hall", Capacity: 80, Category: "Seminar Hall", Is_Centralized: false, Manager_ID: "USR_HOD_08", Department_ID: "DEPT_CV", Infocell_ID: "USR_HOD_08", avSupportType: "Civil Engineering Department AV", id: "FAC_07", name: "Civil Seminar Hall", type: "Departmental", capacity: 80, department: "Civil Engineering", deptShortCode: "CIVIL" },
@@ -97,9 +78,6 @@ const OFFICIAL_FACILITIES = [
 ];
 const OFFICIAL_VENUES = OFFICIAL_FACILITIES;
 
-// ==========================================
-// 5. SEED REQUESTS (Fallback when server is unreachable)
-// ==========================================
 const OFFICIAL_BOOKING_REQUESTS = [
   {
     Request_ID: "REQ-001", id: "REQ-001",
@@ -155,9 +133,6 @@ const OFFICIAL_SEED_REQUESTS = OFFICIAL_BOOKING_REQUESTS;
 const OFFICIAL_APPROVALS = [];
 const OFFICIAL_NOTIFICATIONS = [];
 
-// ==========================================
-// 6. STORAGE READ/WRITE & LIVE SYNC HELPERS
-// ==========================================
 function getStoredRoles() {
   const s = localStorage.getItem(STORAGE_PREFIX + "roles");
   return s ? JSON.parse(s) : OFFICIAL_ROLES;
@@ -243,9 +218,6 @@ function saveStoredNotifications(notifs) {
   localStorage.setItem(STORAGE_PREFIX + "notifications", JSON.stringify(notifs));
 }
 
-// ==========================================
-// 7. SUPABASE CLOUD DATABASE & REST API ENGINE
-// ==========================================
 let SERVER_DB_STATUS = { db: "initializing", connected: false, hostIp: "" };
 let _supabaseClient = null;
 let _supabaseRealtimeReady = false;
@@ -320,7 +292,6 @@ async function syncFromSupabase() {
   const client = getSupabaseClient();
   if (!client) return false;
   try {
-    // 1. Sync Departments
     let deptList = getStoredDepartments();
     const { data: depts, error: dErr } = await client.from('department').select('*');
     if (!dErr && depts && depts.length > 0) {
@@ -348,7 +319,7 @@ async function syncFromSupabase() {
       localStorage.setItem(STORAGE_PREFIX + "departments", JSON.stringify(deptList));
     }
 
-    // 2. Sync Facilities (ensures live DB edits like capacity changes immediately reflect in UI)
+    // Pull facilities so DB capacity or name edits reflect in UI
     const { data: facs, error: fErr } = await client.from('facility').select('*');
     if (!fErr && facs && facs.length > 0) {
       const orderFacIds = OFFICIAL_FACILITIES.map(x => x.Facility_ID);
@@ -389,7 +360,6 @@ async function syncFromSupabase() {
       localStorage.setItem(STORAGE_PREFIX + "facilities", JSON.stringify(formattedFacs));
     }
 
-    // 3. Sync Users
     const { data: dbUsers, error: uErr } = await client.from('users').select('*');
     if (!uErr && dbUsers && dbUsers.length > 0) {
       const formattedUsers = dbUsers.map(u => {
@@ -408,7 +378,6 @@ async function syncFromSupabase() {
       localStorage.setItem(STORAGE_PREFIX + "users", JSON.stringify(formattedUsers));
     }
 
-    // 4. Sync Booking Requests
     const { data: reqs, error: rErr } = await client
       .from('booking_request')
       .select('*')
@@ -491,7 +460,6 @@ function isHttpServerMode() {
   return typeof window !== "undefined" && window.location && window.location.protocol.startsWith("http");
 }
 
-// Multi-Laptop Live Sync: Supabase Realtime + Server/File fallback
 async function pullBootstrapFromServer() {
   if (isSupabaseConfigured()) {
     const ok = await syncFromSupabase();
@@ -649,7 +617,7 @@ async function apiCreateBookingRequest(payload) {
     } catch (e) {}
   }
 
-  // Sync latest requests from Supabase before computing next sequential ID and checking clashes
+  // Fetch latest IDs from Supabase before generating next sequential ID
   const sbPre = getSupabaseClient();
   let idSourceList = getStoredRequests();
   if (sbPre) {
@@ -661,7 +629,6 @@ async function apiCreateBookingRequest(payload) {
     } catch (e) {}
   }
 
-  // Fallback atomic local creation + FR13 conflict guard
   const requests = getStoredRequests();
   const facId = payload.facilityId || payload.Facility_ID;
   const fac = getStoredFacilities().find(f => (f.Facility_ID || f.id) === facId);
@@ -678,7 +645,7 @@ async function apiCreateBookingRequest(payload) {
     return matchesFac && rDate === payload.date && !["Rejected", "Cancelled"].includes(r.status) && checkIntervalOverlap(payload.startTime, payload.endTime, r.startTime || r.Start_Time, r.endTime || r.End_Time);
   });
   if (clash && !canOverride) {
-    return { ok: false, status: 409, error: `Double-Booking Prevented (FR13): '${fac.Facility_Name}' is already booked for '${clash.eventName}' (${clash.timeDisplay}).` };
+    return { ok: false, status: 409, error: `Slot conflict: '${fac.Facility_Name}' is already booked for '${clash.eventName}' (${clash.timeDisplay}).` };
   }
 
   const isOverride = Boolean(clash && canOverride);
@@ -856,7 +823,7 @@ async function apiSubmitDecision(reqId, action, opts = {}) {
     const isAud = (r.Facility_ID || r.facilityId) === "FAC_01";
     r.avSupportAuthority = isAud ? "InfoCell Coordinator" : `${r.facilityDeptId || "Department"} AV Support`;
     r.avStatus = isAud ? "Pending InfoCell AV" : "Pending Dept AV Support";
-    r.currentStage = `Approved — Forwarded to ${r.avSupportAuthority} for AV Support`;
+    r.currentStage = `Approved - Forwarded to ${r.avSupportAuthority} for AV Support`;
     r.remarks = `Approved by ${r.sanctionedBy} (${ts}); routed to ${r.avSupportAuthority}.`;
     notifs.unshift({
       notificationId: `NOTIF_${Date.now()}`, requestId: reqId, targetRole: r.requesterRole || (r.isFaculty ? "faculty" : "sc"),
@@ -992,10 +959,7 @@ async function apiMarkNotificationsRead(filter = {}) {
   }
 }
 
-// ==========================================
-// 8. SHARED UI COMPONENTS (RBAC GUARD, TIMESTAMPS, DB STATUS & NOTIFICATIONS)
-// ==========================================
-// [TC-E1-03] E1 Security & RBAC Test (FR1): Blocks unauthorized direct URL access and redirects to index.html
+// Redirect to login if session is missing or role does not match
 function requirePortalAuth(allowedRoles) {
   try {
     const raw = sessionStorage.getItem("fms_user");
@@ -1030,9 +994,8 @@ function formatNowTimestamp() {
   return `${day} ${mon} ${yr}, ${hh}:${mm}:${ss} ${ampm}`;
 }
 
-// [TC-E1-05] E1 Submission & Forwarding Timestamps Test: Displays exact IST Submitted, Processed/Fwd, and AV Routed timestamps
 function renderTimestampTimelineHtml(r) {
-  const sub = r.submittedAt || r.Submitted_At || "—";
+  const sub = r.submittedAt || r.Submitted_At || "-";
   const fwd = r.fmReviewedAt || r.cmSanctionedAt || r.hodReviewedAt || r.forwardedAt;
   const avAt = r.avClearedAt || r.avForwardedAt;
   return `
@@ -1048,7 +1011,6 @@ function mountDbStatusPill(containerSelector = ".nav-actions") {
   return; // Suppressed for clean production UI
 }
 
-// [TC-E3-05] E3 FR10 Requester Notification Bell & Banner Test: Displays Approval/Rejection/AV Ready alerts live
 function mountRequesterNotifications(navContainerSelector, dashboardContainerSelector, roleFilter, emailFilter) {
   const nav = document.querySelector(navContainerSelector);
   const dash = document.querySelector(dashboardContainerSelector);
@@ -1079,8 +1041,8 @@ function mountRequesterNotifications(navContainerSelector, dashboardContainerSel
     panel.innerHTML = `
       <div class="panel-header" style="margin-bottom:12px; padding-bottom:10px;">
         <div>
-          <h3 style="margin:0; font-size:1rem;">Booking Decision Notifications (FR10)</h3>
-          <p style="margin:2px 0 0 0; font-size:0.8rem; color:#64748b;">Real-time approval, rejection, and AV dispatch alerts across connected laptops</p>
+          <h3 style="margin:0; font-size:1rem;">Booking Notifications</h3>
+          <p style="margin:2px 0 0 0; font-size:0.8rem; color:#64748b;">Updates on approvals, rejections, and AV readiness</p>
         </div>
         <button type="button" id="btnMarkNotifsRead" class="btn-sm btn-details">Mark All Read</button>
       </div>
@@ -1142,11 +1104,7 @@ function refreshRequesterNotifications(roleFilter, emailFilter) {
   }).join("");
 }
 
-// ==========================================
-// 9. TIME & DSA INTERVAL ENGINE (Matches Engine E2)
-// ==========================================
-// [TC-E2-01, TC-E2-02 & TC-E2-03] E2 DSA Time Normalizer & Continuous Interval Overlap Test (FR13):
-// Converts AM/PM to 0-1440 min; strict max(sA,sB) < min(eA,eB) detects overlap while adjacent back-to-back slots return false
+// Convert time string like "02:30 PM" to minutes from midnight
 function timeStringToMinutes(timeStr) {
   if (!timeStr) return 0;
   const str = timeStr.toString().trim().toUpperCase();
@@ -1177,9 +1135,6 @@ function checkIntervalOverlap(startA, endA, startB, endB) {
   return Math.max(sA, sB) < Math.min(eA, eB);
 }
 
-// ==========================================
-// 10. HOD & C&M ROSTER HELPERS
-// ==========================================
 function getHODInfoByEmail(email) {
   const user = OFFICIAL_USERS.find(u => u.Email.toLowerCase() === (email || "").toLowerCase() && u.Role_ID === "R_HOD");
   if (!user) return null;

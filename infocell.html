@@ -222,7 +222,6 @@
 </head>
 <body>
 
-  <!-- TOP NAVBAR -->
   <nav class="navbar">
     <div class="nav-brand">
       <img src="public/kle2.jpeg" alt="KLE Tech" class="nav-logo" />
@@ -239,10 +238,8 @@
     </div>
   </nav>
 
-  <!-- DASHBOARD CONTAINER -->
   <div class="dashboard-container">
 
-    <!-- HERO HEADER BANNER -->
     <div class="dashboard-header">
       <div class="header-info">
         <h1>InfoCell Department Head Portal</h1>
@@ -251,7 +248,6 @@
       <div class="header-scope-pill">Technical &amp; AV Sign-Off</div>
     </div>
 
-    <!-- METRICS GRID -->
     <div class="metrics-grid">
       <div class="metric-card">
         <div>
@@ -279,11 +275,10 @@
       </div>
     </div>
 
-    <!-- ACTIVE CONFIRMED EVENTS: AV LOGISTICS QUEUE -->
     <div class="panel">
       <div class="panel-header">
         <div>
-          <h3>KLE Tech Auditorium — Events Requiring InfoCell AV Clearance</h3>
+          <h3>KLE Tech Auditorium - Events Requiring InfoCell AV Clearance</h3>
           <p style="font-size:0.8rem; color:#64748b; margin-top:3px;">
             InfoCell handles AV technical clearance strictly for <b>KLE Tech Auditorium</b>. Approved bookings for all other halls are routed directly to their respective departments.
           </p>
@@ -294,7 +289,6 @@
       <div id="avEventsContainer" style="padding: 6px 0;"></div>
     </div>
 
-    <!-- ALL CONFIRMED CAMPUS BOOKINGS TABLE -->
     <div class="panel">
       <div class="panel-header">
         <div>
@@ -326,7 +320,6 @@
 
   </div>
 
-  <!-- AV JOB CARD SLIP MODAL -->
   <div id="modalJobCard" class="modal-overlay" style="display:none;">
     <div class="modal-card" style="max-width: 640px;">
       <div class="modal-header">
@@ -341,7 +334,6 @@
     </div>
   </div>
 
-  <!-- DETAILS MODAL -->
   <div id="modalDetails" class="modal-overlay" style="display:none;">
     <div class="modal-card">
       <div class="modal-header">
@@ -384,7 +376,7 @@
       requests = getStoredRequests();
 
       const allConfirmed = requests.filter(r => ['Confirmed', 'AV Notified'].includes(r.status));
-      // FR9 Strict Scope: InfoCell handles KLE Tech Auditorium ONLY!
+      // InfoCell handles KLE Tech Auditorium AV only
       const auditoriumConfirmed = allConfirmed.filter(r =>
         (r.Facility_ID || r.facilityId) === 'FAC_01' || r.facilityName === 'KLE Tech Auditorium'
       );
@@ -397,7 +389,6 @@
       document.getElementById('avTotalCount').innerText = auditoriumConfirmed.length;
       document.getElementById('avBadgeCount').innerText = `${auditoriumConfirmed.length} Auditorium Events`;
 
-      // 1. Render Auditorium AV Event Cards (FR9)
       const container = document.getElementById('avEventsContainer');
       if (auditoriumConfirmed.length === 0) {
         container.innerHTML = `
@@ -443,7 +434,6 @@
                 </div>
               </div>
 
-              <!-- AV EQUIPMENT & LOGISTICS CHECKLIST -->
               <div class="av-checklist-box">
                 <div class="av-checklist-title">Auditorium Audio-Visual &amp; Stage Technical Checklist:</div>
                 <div class="av-checklist-grid">
@@ -475,7 +465,6 @@
         }).join('');
       }
 
-      // 2. Master Schedule Table (All Confirmed Campus Bookings with FR8/FR9 Routing Indicator)
       const schedTbody = document.getElementById('masterScheduleTbody');
       if (allConfirmed.length === 0) {
         schedTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">No confirmed campus events scheduled yet.</td></tr>`;
@@ -518,7 +507,6 @@
       }
     }
 
-    // [TC-E3-04] E3 FR9 Auditorium-Only InfoCell AV Clearance Test: Clears sound/projection strictly for KLE Tech Auditorium (FAC_01)
     async function grantAVClearance(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
@@ -592,7 +580,7 @@
       const r = requests.find(x => x.id === id);
       if (!r) return;
       const timeLabel = r.timeSlot || r.timeDisplay || `${r.startTime} - ${r.endTime}`;
-      document.getElementById('detTitle').innerText = `Event Details — ${r.id}`;
+      document.getElementById('detTitle').innerText = `Event Details - ${r.id}`;
       document.getElementById('detBody').innerHTML = `
         <p style="margin-bottom:8px;"><strong>Event:</strong> ${r.eventName}</p>
         <p style="margin-bottom:8px;"><strong>Facility:</strong> ${r.facilityName} (${r.facilityType})</p>
