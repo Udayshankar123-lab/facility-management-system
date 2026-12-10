@@ -1,22 +1,5 @@
 const STORAGE_PREFIX = "fms_v8_";
-
-const DEFAULT_DEPARTMENTS = [
-  { Department_ID: "DEPT_CSE", Department_Name: "Computer Science & Engineering", shortCode: "CSE", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_CSAI", Department_Name: "Computer Science & Engineering (AI)", shortCode: "CS(AI)", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_EC", Department_Name: "Electronics & Communication Engineering", shortCode: "EC", ownsFacility: true, isAcademic: true },
-  { Department_ID: "DEPT_EEE", Department_Name: "Electrical & Electronics Engineering", shortCode: "EEE", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_EC_VLSI", Department_Name: "Electronics & Communication (VLSI)", shortCode: "EC(VLSI)", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_ME", Department_Name: "Mechanical Engineering", shortCode: "MECH", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_CV", Department_Name: "Civil Engineering", shortCode: "CIVIL", ownsFacility: true, isAcademic: true },
-  { Department_ID: "DEPT_AR", Department_Name: "Automation and Robotics", shortCode: "A&R", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_ARCH", Department_Name: "Architecture", shortCode: "ARCH", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_BT", Department_Name: "Biotechnology", shortCode: "BT", ownsFacility: true, isAcademic: true },
-  { Department_ID: "DEPT_SMSR", Department_Name: "School of Management Studies & Research (SMSR)", shortCode: "SMSR", ownsFacility: false, isAcademic: true },
-  { Department_ID: "DEPT_CM", Department_Name: "C&M Cell", shortCode: "C&M", ownsFacility: true, isAcademic: false },
-  { Department_ID: "DEPT_ITCELL", Department_Name: "InfoCell & Audio-Visual Support", shortCode: "INFOCELL", ownsFacility: false, isAcademic: false },
-  { Department_ID: "DEPT_PLACEMENT", Department_Name: "Placement Cell", shortCode: "PLACEMENT", ownsFacility: false, isAcademic: true, isPriorityDept: true },
-  { Department_ID: "DEPT_OTHER", Department_Name: "Other / Outside Department", shortCode: "OTHER", ownsFacility: false, isAcademic: true }
-];
+const DEPT_ORDER = ["DEPT_CSE", "DEPT_CSAI", "DEPT_EC", "DEPT_EEE", "DEPT_EC_VLSI", "DEPT_ME", "DEPT_CV", "DEPT_AR", "DEPT_ARCH", "DEPT_BT", "DEPT_SMSR", "DEPT_CM", "DEPT_ITCELL", "DEPT_PLACEMENT", "DEPT_OTHER"];
 
 let _supabaseClient = null;
 let _realtimeJoined = false;
@@ -35,10 +18,7 @@ function writeCached(key, value) {
 }
 
 function getStoredDepartments() {
-  const list = readCached("departments", null);
-  if (list && list.length) return list;
-  writeCached("departments", DEFAULT_DEPARTMENTS);
-  return DEFAULT_DEPARTMENTS;
+  return readCached("departments", []);
 }
 
 function getAcademicDepartments() {
@@ -128,24 +108,20 @@ async function syncFromSupabase() {
 
     let deptList = getStoredDepartments();
     if (!dRes.error && dRes.data && dRes.data.length) {
-      const orderIds = DEFAULT_DEPARTMENTS.map(x => x.Department_ID);
       deptList = [...dRes.data]
         .sort((a, b) => {
-          const ia = orderIds.indexOf(a.department_id);
-          const ib = orderIds.indexOf(b.department_id);
+          const ia = DEPT_ORDER.indexOf(a.department_id);
+          const ib = DEPT_ORDER.indexOf(b.department_id);
           return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
         })
-        .map(d => {
-          const ref = DEFAULT_DEPARTMENTS.find(x => x.Department_ID === d.department_id) || {};
-          return {
-            Department_ID: d.department_id,
-            Department_Name: d.department_name,
-            shortCode: d.short_code || ref.shortCode || d.department_id,
-            ownsFacility: Boolean(d.owns_facility),
-            isAcademic: ref.isAcademic !== undefined ? ref.isAcademic : !["DEPT_CM", "DEPT_ITCELL"].includes(d.department_id),
-            isPriorityDept: d.department_id === "DEPT_PLACEMENT"
-          };
-        });
+        .map(d => ({
+          Department_ID: d.department_id,
+          Department_Name: d.department_name,
+          shortCode: d.short_code || d.department_id,
+          ownsFacility: Boolean(d.owns_facility),
+          isAcademic: !["DEPT_CM", "DEPT_ITCELL"].includes(d.department_id),
+          isPriorityDept: d.department_id === "DEPT_PLACEMENT"
+        }));
       writeCached("departments", deptList);
     }
 
@@ -877,7 +853,11 @@ function minutesToDisplayTime(totalMinutes) {
 }
 
 function checkIntervalOverlap(startA, endA, startB, endB) {
-  return Math.max(timeStringToMinutes(startA), timeStringToMinutes(startB)) < Math.min(timeStringToMinutes(endA), timeStringToMinutes(endB));
+  const sA = timeStringToMinutes(startA);
+  const eA = timeStringToMinutes(endA);
+  const sB = timeStringToMinutes(startB);
+  const eB = timeStringToMinutes(endB);
+  return sA < eB && eA > sB;
 }
 
 function getHODInfoByEmail(email) {

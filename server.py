@@ -19,29 +19,10 @@ DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF
 _LOCK = threading.Lock()
 
 
-def load_dotenv(path=".env"):
-    if not os.path.exists(path):
-        return
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            k = k.strip()
-            v = v.strip().strip('"').strip("'")
-            if k and k not in os.environ:
-                os.environ[k] = v
-
-
 def get_local_ip():
     try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("8.8.8.8", 80))
-        ip = s.getsockname()[0]
-        s.close()
-        return ip
-    except Exception:
+        return socket.gethostbyname(socket.gethostname())
+    except OSError:
         return "127.0.0.1"
 
 
@@ -54,15 +35,14 @@ def parse_minutes(time_str):
     if not time_str:
         return 0
     s = str(time_str).strip().upper()
-    is_pm = "PM" in s
-    is_am = "AM" in s
-    clean = re.sub(r"[AP]M", "", s).strip()
-    parts = clean.split(":")
-    hours = int(parts[0]) if parts and parts[0].isdigit() else 0
-    mins = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
-    if is_pm and hours < 12:
+    pm = s.endswith("PM")
+    am = s.endswith("AM")
+    hh, mm = (s.replace("AM", "").replace("PM", "").strip().split(":") + ["0"])[:2]
+    hours = int(hh) if hh.isdigit() else 0
+    mins = int(mm) if mm.isdigit() else 0
+    if pm and hours < 12:
         hours += 12
-    if is_am and hours == 12:
+    elif am and hours == 12:
         hours = 0
     return hours * 60 + mins
 
@@ -70,13 +50,15 @@ def parse_minutes(time_str):
 def minutes_to_display(total_mins):
     h = (total_mins // 60) % 24
     m = total_mins % 60
-    ampm = "PM" if h >= 12 else "AM"
+    suffix = "PM" if h >= 12 else "AM"
     h12 = h % 12 or 12
-    return f"{h12:02d}:{m:02d} {ampm}"
+    return f"{h12:02d}:{m:02d} {suffix}"
 
 
 def intervals_overlap(start_a, end_a, start_b, end_b):
-    return max(parse_minutes(start_a), parse_minutes(start_b)) < min(parse_minutes(end_a), parse_minutes(end_b))
+    sa, ea = parse_minutes(start_a), parse_minutes(end_a)
+    sb, eb = parse_minutes(start_b), parse_minutes(end_b)
+    return sa < eb and ea > sb
 
 
 def normalize_facility(fd, dept_map=None):
@@ -628,7 +610,6 @@ class FMSHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    load_dotenv()
     DB = SupabaseDatabase()
     local_ip = get_local_ip()
     print(f"Facility Booking Server running on http://localhost:{PORT}")
