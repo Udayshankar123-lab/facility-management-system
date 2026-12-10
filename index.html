@@ -391,33 +391,6 @@
   <script src="supabase-config.js"></script>
   <script src="shared-store.js"></script>
   <script>
-    const ROLE_CREDS = {
-      fm:       { email: 'facility.manager@kletech.ac.in', pwd: 'Admin@1234' },
-      cm:       { email: 'cm.head@kletech.ac.in',          pwd: 'CM@kletech2026' },
-      civil:    { email: 'hod.civil@kletech.ac.in',        pwd: 'KLE@hod123' },
-      cse:      { email: 'hod.cse@kletech.ac.in',          pwd: 'KLE@hod123' },
-      ec:       { email: 'hod.ec@kletech.ac.in',           pwd: 'KLE@hod123' },
-      bt:       { email: 'hod.bt@kletech.ac.in',           pwd: 'KLE@hod123' },
-      arch:     { email: 'hod.arch@kletech.ac.in',         pwd: 'KLE@hod123' },
-      mech:     { email: 'hod.mech@kletech.ac.in',         pwd: 'KLE@hod123' },
-      smsr:     { email: 'hod.smsr@kletech.ac.in',         pwd: 'KLE@hod123' },
-      faculty:  { email: 'faculty@kletech.ac.in',          pwd: 'KLE@faculty123' },
-      eee_fac:  { email: 'nalini.eee@kletech.ac.in',       pwd: 'KLE@faculty123' },
-      staff:    { email: 'staff@kletech.ac.in',            pwd: 'KLE@faculty123' },
-      sc:       { email: 'sc@kletech.ac.in',               pwd: 'KLE@sc123' },
-      placement:{ email: 'placement@kletech.ac.in',        pwd: 'PLACE@kletech2026' },
-      infocell: { email: 'infocell@kletech.ac.in',         pwd: 'KLE@av123' }
-    };
-
-
-    function autoFillRole(roleKey) {
-      const data = ROLE_CREDS[roleKey];
-      if (!data) return;
-      document.getElementById('email').value = data.email;
-      document.getElementById('password').value = data.pwd;
-      document.getElementById('alertBox').style.display = 'none';
-    }
-
     async function handleLogin(e) {
       e.preventDefault();
       const emailInput = document.getElementById('email').value.trim();
@@ -435,7 +408,7 @@
 
       if (!res.ok) {
         alertBox.className = "alert-msg alert-error";
-        alertBox.innerText = res.error || "Invalid credentials. Please select an autofill role or enter valid institutional details.";
+        alertBox.innerText = res.error || "Invalid email or password.";
         alertBox.style.display = 'block';
         return;
       }

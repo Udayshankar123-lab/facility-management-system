@@ -7,80 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/pages/Dashboard.css">
+  <link rel="stylesheet" href="dashboard.css">
   <style>
-    :root {
-      --kle-crimson: #a80f0a;
-      --kle-dark-crimson: #450301;
-      --kle-gold: #fca311;
-      --kle-gold-hover: #ffb703;
-    }
-
-    .brand-text h2 { color: var(--kle-crimson) !important; }
-
-    /* HERO HEADER */
-    .dashboard-header {
-      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%) !important;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.3);
-      position: relative;
-      overflow: hidden;
-      padding: 32px 36px;
-    }
-
-    .dashboard-header::after {
-      content: "";
-      position: absolute;
-      right: -50px;
-      top: -50px;
-      width: 220px;
-      height: 220px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-      border-radius: 50%;
-    }
-
-    .header-info h1 {
-      color: #ffffff !important;
-      font-size: 1.85rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-
-    .header-info p {
-      color: #fca311 !important;
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .header-scope-pill {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .user-pill {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #991b1b;
-      background: #fef2f2;
-      padding: 7px 16px;
-      border-radius: 20px;
-      border: 1px solid #fecaca;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* ACTION BUTTONS */
     .av-action-btn {
       background: linear-gradient(135deg, #fca311 0%, #e85d04 100%);
       color: #ffffff;
@@ -90,18 +18,7 @@
       border-radius: 10px;
       font-size: 0.84rem;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(232, 93, 4, 0.35);
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
-    .av-action-btn:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, #ffb703 0%, #fca311 100%);
-      color: #1a0201;
-    }
-
     .av-done-btn {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
@@ -110,13 +27,7 @@
       padding: 8px 18px;
       border-radius: 10px;
       font-size: 0.84rem;
-      cursor: default;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
     }
-
     .btn-slip {
       background: #f8fafc;
       color: #0f172a;
@@ -126,98 +37,24 @@
       font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
-      transition: all 0.2s;
     }
-    .btn-slip:hover {
-      background: #ffffff;
-      border-color: var(--kle-crimson);
-      color: var(--kle-crimson);
-    }
-
-    /* EVENT CARD */
     .av-event-card {
       background: #ffffff;
       border: 1.5px solid #e2e8f0;
       border-radius: 16px;
       padding: 22px 24px;
       margin-bottom: 20px;
-      transition: all 0.2s ease;
     }
-    .av-event-card:hover {
-      border-color: #fca5a5;
-      box-shadow: 0 8px 24px -4px rgba(168, 15, 10, 0.1);
-    }
-    .av-event-card.needs-clearance {
-      border-color: #fca311;
-      background: #fffdfa;
-    }
-
-    /* CHECKLIST GRID */
-    .av-checklist-box {
-      margin-top: 16px;
-      padding: 16px 18px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-    }
-
-    .av-checklist-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #475569;
-      margin-bottom: 12px;
-    }
-
-    .av-checklist-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 10px;
-    }
-
-    .av-check-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-    }
-    .av-check-item input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--kle-crimson);
-      cursor: pointer;
-    }
-
-    /* JOB CARD MODAL */
-    .slip-container {
-      background: #ffffff;
-      border: 2px solid #0f172a;
-      border-radius: 12px;
-      padding: 24px;
-      font-family: 'Inter', sans-serif;
-    }
-    .slip-header {
-      text-align: center;
-      border-bottom: 2px solid #a80f0a;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-    }
-    .slip-header h3 {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.3rem;
-      color: #a80f0a;
-      font-weight: 800;
-    }
-    .slip-header p {
-      font-size: 0.8rem;
-      color: #475569;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
+    .av-event-card.needs-clearance { border-color: #fca311; background: #fffdfa; }
+    .av-checklist-box { margin-top: 16px; padding: 16px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .av-checklist-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 12px; }
+    .av-checklist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .av-check-item { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #334155; cursor: pointer; }
+    .av-check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--kle-crimson); }
+    .slip-container { background: #ffffff; border: 2px solid #0f172a; border-radius: 12px; padding: 24px; font-family: 'Inter', sans-serif; }
+    .slip-container .slip-header { text-align: center; border-bottom: 2px solid #a80f0a; padding-bottom: 14px; margin-bottom: 16px; }
+    .slip-container .slip-header h3 { font-family: 'Outfit', sans-serif; font-size: 1.3rem; color: #a80f0a; font-weight: 800; }
+    .slip-container .slip-header p { font-size: 0.8rem; color: #475569; font-weight: 600; text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -234,7 +71,7 @@
       <div class="user-pill">
  <b id="navAVName">Prof. Raghavendra Rao (InfoCell Coordinator)</b> &nbsp;(<span id="navAVEmail">infocell@kletech.ac.in</span>)
       </div>
-      <button class="btn-logout" onclick="logout()">Logout</button>
+      <button class="btn-logout" onclick="portalLogout()">Logout</button>
     </div>
   </nav>
 
@@ -354,17 +191,11 @@
     let requests = [];
     let avUser = null;
 
-    function logout() {
-      sessionStorage.removeItem('fms_user');
-      window.location.href = "index.html";
-    }
-
     document.addEventListener("DOMContentLoaded", async () => {
-      avUser = requirePortalAuth(['av']);
+      avUser = requirePortalAuth(['av', 'head']);
       if (!avUser) return;
       document.getElementById('navAVName').innerText = avUser.name || 'Prof. Raghavendra Rao (InfoCell Coordinator)';
       document.getElementById('navAVEmail').innerText = avUser.email || 'infocell@kletech.ac.in';
-      mountDbStatusPill('.nav-actions');
       await pullBootstrapFromServer();
       renderPage();
     });
@@ -593,10 +424,6 @@
         <p style="margin-bottom:0;"><strong>Remarks:</strong> ${r.remarks || '—'}</p>
       `;
       document.getElementById('modalDetails').style.display = 'flex';
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
     }
   </script>
 </body>

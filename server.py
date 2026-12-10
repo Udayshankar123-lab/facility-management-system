@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backend server and Supabase REST proxy for the campus facility booking system."""
+"""HTTP server and Supabase REST proxy for the campus facility booking system."""
 import http.server
 import socketserver
 import json
@@ -8,7 +8,6 @@ import re
 import socket
 import threading
 import urllib.request
-import urllib.error
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs, quote
 
@@ -77,95 +76,75 @@ def minutes_to_display(total_mins):
 
 
 def intervals_overlap(start_a, end_a, start_b, end_b):
-    sa, ea = parse_minutes(start_a), parse_minutes(end_a)
-    sb, eb = parse_minutes(start_b), parse_minutes(end_b)
-    return max(sa, sb) < min(ea, eb)
+    return max(parse_minutes(start_a), parse_minutes(start_b)) < min(parse_minutes(end_a), parse_minutes(end_b))
 
 
 def normalize_facility(fd, dept_map=None):
-    is_c = bool(fd.get("is_centralized", fd.get("isCentralized", fd.get("Is_Centralized", False))))
-    fid = fd.get("facility_id") or fd.get("facilityId") or fd.get("Facility_ID") or fd.get("id")
-    fname = fd.get("facility_name") or fd.get("facilityName") or fd.get("Facility_Name") or fd.get("name")
+    is_c = bool(fd.get("is_centralized", fd.get("Is_Centralized", False)))
+    fid = fd.get("facility_id") or fd.get("Facility_ID") or fd.get("id")
+    fname = fd.get("facility_name") or fd.get("Facility_Name") or fd.get("name")
     cap = int(fd.get("capacity", fd.get("Capacity", 0)) or 0)
-    dept_id = fd.get("department_id") or fd.get("departmentId") or fd.get("Department_ID") or "DEPT_CM"
+    dept_id = fd.get("department_id") or fd.get("Department_ID") or "DEPT_CM"
     dept_info = (dept_map or {}).get(dept_id, {})
-    dept_name = "C&M Cell" if is_c else (dept_info.get("department_name") or fd.get("department") or dept_id)
-    dept_code = "C&M" if is_c else (dept_info.get("short_code") or fd.get("deptShortCode") or dept_id)
+    dept_name = "C&M Cell" if is_c else (dept_info.get("department_name") or dept_id)
+    dept_code = "C&M" if is_c else (dept_info.get("short_code") or dept_id)
     return {
         "Facility_ID": fid,
-        "Facility_Name": fname,
-        "Capacity": cap,
-        "Category": fd.get("category") or fd.get("Category") or "Seminar Hall",
-        "Is_Centralized": is_c,
-        "Manager_ID": fd.get("manager_id") or fd.get("managerId") or "USR_FM_01",
-        "Department_ID": dept_id,
-        "Infocell_ID": fd.get("infocell_id") or fd.get("avCoordinatorId") or "USR_AV_01",
-        "avSupportType": fd.get("avSupportType") or ("InfoCell Coordinator" if fid == "FAC_01" else f"{dept_code} Department AV"),
         "id": fid,
+        "Facility_Name": fname,
         "name": fname,
-        "type": "Centralised" if is_c else "Departmental",
+        "Capacity": cap,
         "capacity": cap,
+        "Category": fd.get("category") or "Seminar Hall",
+        "Is_Centralized": is_c,
+        "type": "Centralised" if is_c else "Departmental",
+        "Manager_ID": fd.get("manager_id") or "USR_FM_01",
+        "Department_ID": dept_id,
+        "Infocell_ID": fd.get("infocell_id") or "USR_AV_01",
         "department": dept_name,
-        "deptShortCode": dept_code
-    }
-
-
-def normalize_approval(a):
-    aid = a.get("approval_id") or a.get("approvalId") or a.get("Approval_ID")
-    rid = a.get("request_id") or a.get("requestId") or a.get("Request_ID")
-    rv_dt = a.get("review_date_time") or a.get("reviewDateTime") or a.get("Review_Date_Time") or ""
-    return {
-        "Approval_ID": aid,
-        "Request_ID": rid,
-        "Approver_ID": a.get("approver_id") or a.get("approverId") or "",
-        "Approver_Name": a.get("approver_name") or a.get("approverName") or "",
-        "Decision": a.get("decision") or a.get("Decision") or "",
-        "Remarks": a.get("remarks") or a.get("Remarks") or "",
-        "Review_Date_Time": rv_dt,
-        "Approval_Date_Time": rv_dt
+        "deptShortCode": dept_code,
+        "avSupportType": "InfoCell Coordinator" if fid == "FAC_01" else f"{dept_code} Department AV"
     }
 
 
 def normalize_booking(b):
     out = dict(b)
-    req_id = b.get("request_id") or b.get("requestId") or b.get("Request_ID") or b.get("id")
-    b_date = b.get("booking_date") or b.get("bookingDate") or b.get("Booking_Date") or b.get("date")
-    s_t = b.get("start_time") or b.get("startTime") or b.get("Start_Time")
-    e_t = b.get("end_time") or b.get("endTime") or b.get("End_Time")
+    req_id = b.get("request_id") or b.get("Request_ID") or b.get("id")
+    b_date = b.get("booking_date") or b.get("Booking_Date") or b.get("date")
+    s_t = b.get("start_time") or b.get("Start_Time") or b.get("startTime")
+    e_t = b.get("end_time") or b.get("End_Time") or b.get("endTime")
     t_disp = b.get("time_display") or b.get("timeDisplay") or f"{minutes_to_display(parse_minutes(s_t))} - {minutes_to_display(parse_minutes(e_t))}"
-    sub_at = b.get("submitted_at") or b.get("submittedAt") or b.get("Submitted_At") or ""
-    fac_id = b.get("facility_id") or b.get("facilityId") or b.get("Facility_ID")
+    sub_at = b.get("submitted_at") or b.get("submittedAt") or ""
+    fac_id = b.get("facility_id") or b.get("facilityId")
+    status = b.get("status") or "Under Review"
 
     out.update({
         "Request_ID": req_id,
         "id": req_id,
         "Booking_Date": b_date,
         "date": b_date,
-        "booking_date": b_date,
-        "bookingDate": b_date,
         "Start_Time": s_t,
         "startTime": s_t,
         "End_Time": e_t,
         "endTime": e_t,
         "timeDisplay": t_disp,
         "timeSlot": t_disp,
-        "eventName": b.get("event_name") or b.get("eventName") or b.get("purpose") or "",
-        "Purpose": b.get("purpose") or b.get("Purpose") or b.get("eventName") or "",
-        "purpose": b.get("purpose") or b.get("Purpose") or b.get("eventName") or "",
-        "status": b.get("status") or b.get("Status") or "Under Review",
-        "Status": b.get("status") or b.get("Status") or "Under Review",
+        "eventName": b.get("event_name") or b.get("purpose") or "",
+        "Purpose": b.get("purpose") or "",
+        "status": status,
+        "Status": status,
         "Submitted_At": sub_at,
         "submittedAt": sub_at,
-        "User_ID": b.get("user_id") or b.get("userId") or b.get("User_ID") or "USR_SC_01",
+        "User_ID": b.get("user_id") or "USR_SC_01",
         "Facility_ID": fac_id,
         "facilityId": fac_id,
-        "facilityName": b.get("facility_name") or b.get("facilityName") or "",
-        "facilityType": b.get("facility_type") or b.get("facilityType") or "",
-        "requesterName": b.get("requester_name") or b.get("requesterName") or "",
-        "currentStage": b.get("current_stage") or b.get("currentStage") or "",
-        "forwardedTo": b.get("forwarded_to") or b.get("forwardedTo") or "",
-        "avSupportAuthority": b.get("av_support_authority") or b.get("avSupportAuthority") or "",
-        "avStatus": b.get("av_status") or b.get("avStatus") or "Awaiting Approval",
+        "facilityName": b.get("facility_name") or "",
+        "facilityType": b.get("facility_type") or "",
+        "requesterName": b.get("requester_name") or "",
+        "currentStage": b.get("current_stage") or "",
+        "forwardedTo": b.get("forwarded_to") or "",
+        "avSupportAuthority": b.get("av_support_authority") or "",
+        "avStatus": b.get("av_status") or "Awaiting Approval",
         "remarks": b.get("remarks") or ""
     })
     return out
@@ -209,27 +188,15 @@ class SupabaseDatabase:
         return {
             "connected": self.connected,
             "supabaseConnected": self.connected,
-            "db": "supabase" if self.connected else "json-fallback",
-            "provider": "Supabase Cloud PostgreSQL + Realtime",
+            "db": "supabase" if self.connected else "offline",
             "url": self.url,
             "error": self.last_error
         }
 
-    def _load_local_snapshot(self):
-        if os.path.exists(DATA_FILE):
-            with open(DATA_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        return {"roles": [], "departments": [], "users": [], "facilities": [], "requests": [], "approvals": [], "notifications": []}
-
-    def _save_local_snapshot(self, snap):
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(snap, f, indent=2)
-
     def get_bootstrap(self):
         if not self.connected and not self.connect():
-            return self._load_local_snapshot()
+            return {"departments": [], "facilities": [], "users": [], "requests": [], "approvals": [], "notifications": []}
         try:
-            roles = self._rest("GET", "role?select=*&order=role_id.asc")
             depts = self._rest("GET", "department?select=*")
             dept_map = {d["department_id"]: d for d in depts}
             users_raw = self._rest("GET", "users?select=user_id,name,email,department_id,role_id&order=user_id.asc")
@@ -240,7 +207,6 @@ class SupabaseDatabase:
 
             return {
                 "db": "supabase",
-                "roles": [{"Role_ID": r["role_id"], "Role_Name": r["role_name"]} for r in roles],
                 "departments": [{
                     "Department_ID": d["department_id"],
                     "Department_Name": d["department_name"],
@@ -248,54 +214,35 @@ class SupabaseDatabase:
                     "ownsFacility": bool(d.get("owns_facility", False)),
                     "isAcademic": d["department_id"] not in ("DEPT_CM", "DEPT_ITCELL")
                 } for d in depts],
-                "users": users_raw,
+                "users": [{
+                    "User_ID": u["user_id"],
+                    "Name": u["name"],
+                    "Email": u["email"],
+                    "Department_ID": u["department_id"],
+                    "Role_ID": u["role_id"]
+                } for u in users_raw],
                 "facilities": [normalize_facility(f, dept_map) for f in facs_raw],
                 "requests": [normalize_booking(r) for r in reqs_raw],
-                "approvals": [normalize_approval(a) for a in apps_raw],
+                "approvals": apps_raw,
                 "notifications": notifs_raw
             }
         except Exception as e:
             self.last_error = str(e)
-            return self._load_local_snapshot()
+            return {"departments": [], "facilities": [], "users": [], "requests": [], "approvals": [], "notifications": []}
 
-    def authenticate(self, email_or_alias, password):
-        raw = (email_or_alias or "").strip().lower()
-        alias_map = {
-            "admin": "facility.manager@kletech.ac.in",
-            "admin@kletech.ac.in": "facility.manager@kletech.ac.in",
-            "cm": "cm.head@kletech.ac.in",
-            "cm@kletech.ac.in": "cm.head@kletech.ac.in",
-            "faculty": "faculty@kletech.ac.in",
-            "sc": "sc@kletech.ac.in",
-            "student": "sc@kletech.ac.in",
-            "hod": "hod.civil@kletech.ac.in",
-            "infocell": "infocell@kletech.ac.in",
-            "infocell.head@kletech.ac.in": "infocell@kletech.ac.in",
-            "anitha.n@kletech.ac.in": "faculty@kletech.ac.in",
-            "placement": "placement@kletech.ac.in",
-            "placement@kletech.ac.in": "placement@kletech.ac.in",
-        }
-        email = alias_map.get(raw, raw)
-        demo_pwds = {
-            "R_USER": ["SC@kletech2026", "FAC@kletech2026", "PLACE@kletech2026", "KLE@sc123", "KLE@faculty123", "Admin@1234"],
-            "R_FM": ["Admin@1234", "FM@kletech2026"],
-            "R_HOD": ["KLE@hod123", "HOD@kletech2026", "CM@kletech2026", "AV@kletech2026", "Admin@1234"],
-        }
-
-        if not self.connected:
-            self.connect()
-        if not self.connected:
+    def authenticate(self, email, password):
+        clean_email = (email or "").strip().lower()
+        if not self.connected and not self.connect():
             return None
 
-        rows = self._rest("GET", f"users?select=*&email=eq.{quote(email, safe='')}")
+        rows = self._rest("GET", f"users?select=*&email=eq.{quote(clean_email, safe='')}")
         if not rows:
             return None
         u = rows[0]
-        role_id = u.get("role_id", "R_USER")
-        valid_pwds = [u.get("password", "")] + demo_pwds.get(role_id, [])
-        if password not in valid_pwds:
+        if password != u.get("password"):
             return None
 
+        role_id = u.get("role_id", "R_USER")
         depts = self._rest("GET", f"department?select=*&department_id=eq.{quote(u['department_id'], safe='')}")
         dept_obj = depts[0] if depts else {}
 
@@ -305,12 +252,14 @@ class SupabaseDatabase:
             role_slug = "fm"
             route_page = "facility-manager.html"
         elif role_id == "R_HOD":
-            role_slug = "head"
-            if email == "cm.head@kletech.ac.in":
+            if clean_email == "cm.head@kletech.ac.in":
+                role_slug = "cm"
                 route_page = "cm.html"
-            elif email == "infocell@kletech.ac.in":
+            elif clean_email == "infocell@kletech.ac.in":
+                role_slug = "av"
                 route_page = "infocell.html"
             else:
+                role_slug = "hod"
                 route_page = "hod.html"
 
         return {
@@ -322,7 +271,7 @@ class SupabaseDatabase:
             "deptId": u["department_id"],
             "dept": dept_obj.get("department_name", u["department_id"]),
             "deptCode": dept_obj.get("short_code", ""),
-            "isCMHead": email == "cm.head@kletech.ac.in",
+            "isCMHead": clean_email == "cm.head@kletech.ac.in",
             "routePage": route_page
         }
 
@@ -330,7 +279,7 @@ class SupabaseDatabase:
         existing_ids = set()
         max_num = 0
         for r in existing_rows:
-            rid = str(r.get("request_id") or r.get("Request_ID") or r.get("id") or "").strip()
+            rid = str(r.get("request_id") or "").strip()
             if rid:
                 existing_ids.add(rid.upper())
             m = re.match(r"^REQ-(?:FAC-)?(\d+)$", rid, re.IGNORECASE)
@@ -348,54 +297,45 @@ class SupabaseDatabase:
     def create_booking(self, payload):
         with _LOCK:
             if not self.connected and not self.connect():
-                return {"error": "Supabase database is currently unavailable.", "code": 503}
+                return {"error": "Database unavailable.", "code": 503}
 
             fac_id = payload.get("facilityId") or payload.get("Facility_ID")
             fac_rows = self._rest("GET", f"facility?select=*&facility_id=eq.{quote(str(fac_id), safe='')}")
             if not fac_rows:
-                return {"error": "Selected facility not found in database.", "code": 404}
+                return {"error": "Selected facility not found.", "code": 404}
             fac = fac_rows[0]
 
             attendees = int(payload.get("attendees", 0) or 0)
             if attendees <= 0:
                 return {"error": "Attendees must be greater than zero.", "code": 400}
             if attendees > int(fac["capacity"]):
-                return {"error": f"Capacity exceeded: {fac['facility_name']} holds {fac['capacity']} seats ({attendees} requested).", "code": 400}
+                return {"error": f"Capacity exceeded: {fac['facility_name']} holds {fac['capacity']} seats.", "code": 400}
 
             b_date = payload.get("date") or payload.get("bookingDate") or payload.get("Booking_Date")
             start_t = payload.get("startTime") or payload.get("Start_Time")
             end_t = payload.get("endTime") or payload.get("End_Time")
             if not b_date or not start_t or not end_t:
-                return {"error": "Date, Start Time, and End Time are required.", "code": 400}
+                return {"error": "Date, start time, and end time are required.", "code": 400}
             if parse_minutes(end_t) <= parse_minutes(start_t):
-                return {"error": "End Time must be strictly after Start Time.", "code": 400}
+                return {"error": "End time must be after start time.", "code": 400}
 
             is_placement = bool(payload.get("requesterDeptId") == "DEPT_PLACEMENT" or payload.get("isPlacementPriority"))
             is_fm_direct = bool(payload.get("requesterRole") in ("fm", "facility_manager") or payload.get("isFMDirect"))
             can_override = bool(is_placement or is_fm_direct or payload.get("isOverride"))
 
-            existing_for_fac = self._rest(
-                "GET",
-                f"booking_request?select=*&facility_id=eq.{quote(str(fac_id), safe='')}&booking_date=eq.{quote(str(b_date), safe='')}"
-            )
+            existing = self._rest("GET", f"booking_request?select=*&facility_id=eq.{quote(str(fac_id), safe='')}&booking_date=eq.{quote(str(b_date), safe='')}")
             clashing_req = None
-            for ex in existing_for_fac:
+            for ex in existing:
                 if ex.get("status") in ("Rejected", "Cancelled"):
                     continue
                 if intervals_overlap(start_t, end_t, ex["start_time"], ex["end_time"]):
                     clashing_req = ex
                     if not can_override:
-                        return {
-                            "error": f"Slot conflict: '{fac['facility_name']}' is already booked for '{ex.get('event_name')}' ({ex.get('time_display') or ex['start_time'] + ' - ' + ex['end_time']}) on {b_date}.",
-                            "code": 409,
-                            "conflict": normalize_booking(ex)
-                        }
+                        return {"error": f"Slot conflict: '{fac['facility_name']}' is already booked for '{ex.get('event_name')}' on {b_date}.", "code": 409}
                     break
 
-            all_ids = self._rest("GET", "booking_request?select=request_id")
-            req_id = self._next_request_id(all_ids)
+            req_id = self._next_request_id(self._rest("GET", "booking_request?select=request_id"))
             ts_disp, _ = now_timestamps()
-
             is_central = bool(fac.get("is_centralized"))
             dept_id = fac["department_id"]
             depts = self._rest("GET", f"department?select=*&department_id=eq.{quote(dept_id, safe='')}")
@@ -418,13 +358,9 @@ class SupabaseDatabase:
                 overridden_id = clashing_req.get("request_id") or payload.get("overriddenRequestId")
                 current_stage = f"Placement Priority Review (Overriding {overridden_id})"
 
-            av_authority = "InfoCell Coordinator" if fac_id == "FAC_01" else f"{dept_code} Department AV Support"
-            time_disp = f"{minutes_to_display(parse_minutes(start_t))} - {minutes_to_display(parse_minutes(end_t))}"
-            user_id = payload.get("userId") or payload.get("User_ID") or "USR_SC_01"
-
             row = {
                 "request_id": req_id,
-                "user_id": user_id,
+                "user_id": payload.get("userId") or payload.get("User_ID") or "USR_SC_01",
                 "facility_id": fac_id,
                 "booking_date": b_date,
                 "start_time": start_t,
@@ -433,31 +369,26 @@ class SupabaseDatabase:
                 "event_name": payload.get("eventName", "").strip() or "Campus Event",
                 "status": status,
                 "submitted_at": ts_disp,
-                "time_display": time_disp,
+                "time_display": f"{minutes_to_display(parse_minutes(start_t))} - {minutes_to_display(parse_minutes(end_t))}",
                 "attendees": attendees,
                 "facility_name": fac["facility_name"],
                 "facility_type": "Centralised" if is_central else "Departmental",
                 "requester_name": payload.get("requesterName", "Campus Requester").strip(),
                 "current_stage": current_stage,
                 "forwarded_to": forwarded_to,
-                "av_support_authority": av_authority,
+                "av_support_authority": "InfoCell Coordinator" if fac_id == "FAC_01" else f"{dept_code} Department AV Support",
                 "av_status": "Awaiting Approval",
-                "remarks": payload.get("remarks") or (
-                    "Direct booking initiated by Facility Manager; forwarded directly to C&M Head for sanction."
-                    if is_fm_direct else f"Submitted at {ts_disp}; forwarded to {forwarded_to}."
-                )
+                "remarks": payload.get("remarks") or f"Submitted at {ts_disp}; forwarded to {forwarded_to}."
             }
             inserted = self._rest("POST", "booking_request", [row])
             out = normalize_booking(inserted[0] if inserted else row)
-            out["isPlacementPriority"] = is_placement
-            out["isOverride"] = bool((is_placement or is_fm_direct) and clashing_req)
             out["overriddenRequestId"] = clashing_req.get("request_id") if ((is_placement or is_fm_direct) and clashing_req) else payload.get("overriddenRequestId")
             return {"code": 201, "request": out}
 
     def apply_decision(self, req_id, payload):
         with _LOCK:
             if not self.connected and not self.connect():
-                return {"error": "Supabase database is currently unavailable.", "code": 503}
+                return {"error": "Database unavailable.", "code": 503}
 
             rows = self._rest("GET", f"booking_request?select=*&request_id=eq.{quote(req_id, safe='')}")
             if not rows:
@@ -478,17 +409,11 @@ class SupabaseDatabase:
             ts_disp, _ = now_timestamps()
 
             if action in ("cm_sanction", "hod_approve"):
-                clashes = self._rest(
-                    "GET",
-                    f"booking_request?select=*&facility_id=eq.{quote(fac_id, safe='')}&booking_date=eq.{quote(b['booking_date'], safe='')}"
-                )
+                clashes = self._rest("GET", f"booking_request?select=*&facility_id=eq.{quote(fac_id, safe='')}&booking_date=eq.{quote(b['booking_date'], safe='')}")
                 for ex in clashes:
                     if ex["request_id"] != req_id and ex["status"] in ("Confirmed", "AV Notified"):
                         if intervals_overlap(b["start_time"], b["end_time"], ex["start_time"], ex["end_time"]):
-                            return {
-                                "error": f"Slot conflict: Cannot approve because '{ex.get('event_name')}' ({ex.get('time_display')}) is already confirmed for {b['facility_name']} on {b['booking_date']}.",
-                                "code": 409
-                            }
+                            return {"error": f"Slot conflict: '{ex.get('event_name')}' is already confirmed on {b['booking_date']}.", "code": 409}
 
             updates = {}
             notif = None
@@ -502,123 +427,62 @@ class SupabaseDatabase:
                     "remarks": f"Verified by Facility Manager ({ts_disp}); forwarded to C&M Head."
                 }
                 approval_decision = "Forwarded to C&M Head"
-                actor_id = payload.get("actorUserId") or "USR_FM_01"
-                notif = {
-                    "type": "Forwarded",
-                    "title": f"Forwarded to C&M Head: {req_id}",
-                    "message": f"'{b['event_name']}' ({b['facility_name']}) cleared FM review at {ts_disp} and forwarded to C&M Head."
-                }
+                notif = {"type": "Forwarded", "title": f"Forwarded to C&M Head: {req_id}", "message": f"'{b['event_name']}' ({b['facility_name']}) forwarded to C&M Head."}
             elif action == "fm_reject":
-                updates = {
-                    "status": "Rejected",
-                    "current_stage": "Rejected by Facility Manager",
-                    "remarks": f"Rejected by Facility Manager ({ts_disp}): {reason or 'Capacity/Operational clash'}"
-                }
+                updates = {"status": "Rejected", "current_stage": "Rejected by Facility Manager", "remarks": f"Rejected by Facility Manager ({ts_disp}): {reason or 'Operational clash'}"}
                 approval_decision = "Rejected"
-                notif = {
-                    "type": "Rejected",
-                    "title": f"Booking Rejected: {req_id} ({b['facility_name']})",
-                    "message": f"Rejected by Facility Manager at {ts_disp}. Reason: {reason or 'Operational constraint'}."
-                }
+                notif = {"type": "Rejected", "title": f"Booking Rejected: {req_id}", "message": updates["remarks"]}
             elif action == "cm_sanction":
-                av_authority = "InfoCell Coordinator" if fac_id == "FAC_01" else f"{dept_code} Department AV Support"
-                av_status = "Pending InfoCell AV" if fac_id == "FAC_01" else "Pending Dept AV Support"
+                av_auth = "InfoCell Coordinator" if fac_id == "FAC_01" else f"{dept_code} Department AV Support"
                 updates = {
                     "status": "Confirmed",
-                    "av_support_authority": av_authority,
-                    "av_status": av_status,
-                    "forwarded_to": av_authority,
-                    "current_stage": f"Sanctioned - Forwarded to {av_authority} for AV Support",
-                    "remarks": f"Sanctioned by C&M Head ({ts_disp}). Forwarded to {av_authority}."
+                    "av_support_authority": av_auth,
+                    "av_status": "Pending InfoCell AV" if fac_id == "FAC_01" else "Pending Dept AV Support",
+                    "forwarded_to": av_auth,
+                    "current_stage": f"Sanctioned - Forwarded to {av_auth} for AV Support",
+                    "remarks": f"Sanctioned by C&M Head ({ts_disp}). Routed to {av_auth}."
                 }
                 approval_decision = "Approved"
-                actor_id = payload.get("actorUserId") or "USR_CM_01"
-                notif = {
-                    "type": "Approved",
-                    "title": f"Booking Sanctioned: {req_id} ({b['facility_name']})",
-                    "message": f"Sanctioned at {ts_disp}. AV support routed to {av_authority}."
-                }
+                notif = {"type": "Approved", "title": f"Booking Sanctioned: {req_id} ({b['facility_name']})", "message": updates["remarks"]}
             elif action == "cm_reject":
-                updates = {
-                    "status": "Rejected",
-                    "current_stage": "Rejected by C&M Head",
-                    "remarks": f"Rejected by C&M Head ({ts_disp}): {reason or 'Reserved for institutional priority.'}"
-                }
+                updates = {"status": "Rejected", "current_stage": "Rejected by C&M Head", "remarks": f"Rejected by C&M Head ({ts_disp}): {reason or 'Institutional priority.'}"}
                 approval_decision = "Rejected"
-                notif = {
-                    "type": "Rejected",
-                    "title": f"Booking Rejected: {req_id} ({b['facility_name']})",
-                    "message": f"Rejected by C&M Head at {ts_disp}. Reason: {reason or 'Executive decision'}."
-                }
+                notif = {"type": "Rejected", "title": f"Booking Rejected: {req_id}", "message": updates["remarks"]}
             elif action == "hod_approve":
-                av_authority = f"{dept_code} Department AV Support"
+                av_auth = f"{dept_code} Department AV Support"
                 updates = {
                     "status": "Confirmed",
-                    "av_support_authority": av_authority,
+                    "av_support_authority": av_auth,
                     "av_status": "Pending Dept AV Support",
                     "forwarded_to": f"{dept_name} AV Support",
                     "current_stage": f"Approved by {dept_code} HOD - Forwarded to {dept_code} Dept AV Support",
-                    "remarks": f"Academic approval granted by {actor_name} ({ts_disp}); forwarded to {dept_name} for AV support."
+                    "remarks": f"Approved by {actor_name} ({ts_disp}); routed to {dept_name} AV support."
                 }
                 approval_decision = "Approved"
-                notif = {
-                    "type": "Approved",
-                    "title": f"Booking Approved: {req_id} ({b['facility_name']})",
-                    "message": f"Approved by {actor_name} at {ts_disp}. Routed to {dept_name} AV support."
-                }
+                notif = {"type": "Approved", "title": f"Booking Approved: {req_id} ({b['facility_name']})", "message": updates["remarks"]}
             elif action == "hod_reject":
-                updates = {
-                    "status": "Rejected",
-                    "current_stage": f"Rejected by {dept_code} HOD",
-                    "remarks": f"Rejected by {actor_name} ({ts_disp}): {reason or 'Scheduled departmental academic activity.'}"
-                }
+                updates = {"status": "Rejected", "current_stage": f"Rejected by {dept_code} HOD", "remarks": f"Rejected by {actor_name} ({ts_disp}): {reason or 'Academic conflict.'}"}
                 approval_decision = "Rejected"
-                notif = {
-                    "type": "Rejected",
-                    "title": f"Booking Rejected: {req_id} ({b['facility_name']})",
-                    "message": f"Rejected by {actor_name} at {ts_disp}. Reason: {reason or 'Academic conflict'}."
-                }
+                notif = {"type": "Rejected", "title": f"Booking Rejected: {req_id}", "message": updates["remarks"]}
             elif action == "infocell_clear":
                 if fac_id != "FAC_01":
-                    return {"error": f"Only KLE Tech Auditorium bookings route to InfoCell. '{b['facility_name']}' AV is handled by {dept_name}.", "code": 400}
-                updates = {
-                    "status": "AV Notified",
-                    "av_status": "InfoCell AV Cleared",
-                    "current_stage": "AV Support Dispatched (InfoCell Coordinator)",
-                    "remarks": f"Auditorium AV technical clearance granted by {actor_name} at {ts_disp}."
-                }
+                    return {"error": f"Only KLE Tech Auditorium bookings route to InfoCell.", "code": 400}
+                updates = {"status": "AV Notified", "av_status": "InfoCell AV Cleared", "current_stage": "AV Support Dispatched (InfoCell Coordinator)", "remarks": f"Auditorium AV cleared by {actor_name} at {ts_disp}."}
                 approval_decision = "AV Notified"
-                notif = {
-                    "type": "AV Ready",
-                    "title": f"Auditorium AV Ready: {req_id}",
-                    "message": f"InfoCell Coordinator dispatched sound, PA, and projection team for '{b['event_name']}' at {ts_disp}."
-                }
+                notif = {"type": "AV Ready", "title": f"Auditorium AV Ready: {req_id}", "message": updates["remarks"]}
             elif action == "dept_av_clear":
                 if fac_id == "FAC_01":
                     return {"error": "KLE Tech Auditorium AV is cleared by InfoCell Coordinator.", "code": 400}
-                updates = {
-                    "status": "AV Notified",
-                    "av_status": "Dept AV Cleared",
-                    "current_stage": f"AV Support Ready ({dept_code} Department)",
-                    "remarks": f"Department AV setup cleared by {actor_name} at {ts_disp}."
-                }
+                updates = {"status": "AV Notified", "av_status": "Dept AV Cleared", "current_stage": f"AV Support Ready ({dept_code} Department)", "remarks": f"Department AV cleared by {actor_name} at {ts_disp}."}
                 approval_decision = "AV Notified"
-                notif = {
-                    "type": "AV Ready",
-                    "title": f"Dept AV Setup Ready: {req_id} ({b['facility_name']})",
-                    "message": f"{dept_name} AV team confirmed projector/mics readiness for '{b['event_name']}' at {ts_disp}."
-                }
+                notif = {"type": "AV Ready", "title": f"Dept AV Ready: {req_id} ({b['facility_name']})", "message": updates["remarks"]}
             elif action == "cancel":
-                updates = {
-                    "status": "Rejected",
-                    "current_stage": "Cancelled by Requester",
-                    "remarks": f"Cancelled by requester at {ts_disp}."
-                }
+                updates = {"status": "Rejected", "current_stage": "Cancelled by Requester", "remarks": f"Cancelled at {ts_disp}."}
                 approval_decision = "Cancelled"
             else:
                 return {"error": f"Unknown decision action: {action}", "code": 400}
 
-            updated_rows = self._rest("PATCH", f"booking_request?request_id=eq.{quote(req_id, safe='')}", updates)
+            updated = self._rest("PATCH", f"booking_request?request_id=eq.{quote(req_id, safe='')}", updates)
 
             cancel_conf_id = payload.get("cancelConflictingId")
             if action in ("fm_approve", "cm_sanction") and cancel_conf_id:
@@ -633,9 +497,9 @@ class SupabaseDatabase:
                     "request_id": cancel_conf_id,
                     "target_role": "user",
                     "target_email": "",
-                    "type": "Rejection",
+                    "type": "Rejected",
                     "title": f"Booking Rejected: Overbooked by Placement Cell ({b.get('facility_name')})",
-                    "message": f"Your booking for {b.get('facility_name')} has been REJECTED because the venue was overbooked by the Placement Cell for '{b.get('event_name')}'. Please choose an alternate venue or slot.",
+                    "message": f"Your booking for {b.get('facility_name')} was rejected because the venue was allocated to the Placement Cell for '{b.get('event_name')}'. Please request another slot.",
                     "timestamp": ts_disp,
                     "read": False
                 }])
@@ -664,7 +528,7 @@ class SupabaseDatabase:
                     "read": False
                 }])
 
-            return {"code": 200, "request": normalize_booking(updated_rows[0] if updated_rows else {**b, **updates})}
+            return {"code": 200, "request": normalize_booking(updated[0] if updated else {**b, **updates})}
 
     def mark_notifications_read(self, role=None, email=None, notif_id=None):
         if not self.connected:
@@ -698,7 +562,7 @@ class FMSHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def _send_json(self, code, data):
-        body = json.dumps(data, indent=2).encode("utf-8")
+        body = json.dumps(data).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -707,121 +571,68 @@ class FMSHandler(http.server.SimpleHTTPRequestHandler):
 
     def _read_json(self):
         length = int(self.headers.get("Content-Length", 0))
-        if length == 0:
-            return {}
-        raw = self.rfile.read(length).decode("utf-8")
-        return json.loads(raw)
+        return json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
 
     def do_GET(self):
         parsed = urlparse(self.path)
-        path = parsed.path
-
-        if path == "/api/health":
+        if parsed.path == "/api/health":
             info = DB.get_health()
             info["hostIp"] = get_local_ip()
             info["port"] = PORT
             self._send_json(200, info)
             return
-
-        if path == "/api/bootstrap":
+        if parsed.path == "/api/bootstrap":
             self._send_json(200, DB.get_bootstrap())
             return
-
-        if path == "/api/sync":
-            boot = DB.get_bootstrap()
-            self._send_json(200, {
-                "db": boot.get("db", "supabase"),
-                "requests": boot.get("requests", []),
-                "approvals": boot.get("approvals", []),
-                "notifications": boot.get("notifications", []),
-                "departments": boot.get("departments", []),
-                "facilities": boot.get("facilities", [])
-            })
-            return
-
-        if path == "/api/notifications":
+        if parsed.path == "/api/notifications":
             qs = parse_qs(parsed.query)
             role = (qs.get("role") or [None])[0]
             email = (qs.get("email") or [None])[0]
-            boot = DB.get_bootstrap()
-            notifs = boot.get("notifications", [])
+            notifs = DB.get_bootstrap().get("notifications", [])
             if role or email:
-                notifs = [
-                    n for n in notifs
-                    if (role and n.get("target_role") == role)
-                    or (email and (n.get("target_email") or "").lower() == email.lower())
-                ]
+                notifs = [n for n in notifs if (role and n.get("target_role") == role) or (email and (n.get("target_email") or "").lower() == email.lower())]
             self._send_json(200, {"notifications": notifs})
             return
-
         super().do_GET()
 
     def do_POST(self):
         parsed = urlparse(self.path)
-        path = parsed.path
-
         try:
             payload = self._read_json()
         except Exception as e:
-            self._send_json(400, {"error": f"Invalid JSON payload: {e}"})
+            self._send_json(400, {"error": f"Invalid JSON: {e}"})
             return
 
-        if path == "/api/login":
-            email = payload.get("email", "")
-            password = payload.get("password", "")
-            user = DB.authenticate(email, password)
+        if parsed.path == "/api/login":
+            user = DB.authenticate(payload.get("email", ""), payload.get("password", ""))
             if not user:
                 self._send_json(401, {"ok": False, "error": "Invalid institutional email or password."})
                 return
-            self._send_json(200, {"ok": True, "user": user, "db": "supabase"})
+            self._send_json(200, {"ok": True, "user": user})
             return
-
-        if path == "/api/requests":
+        if parsed.path == "/api/requests":
             res = DB.create_booking(payload)
-            code = res.pop("code", 200)
-            self._send_json(code, res)
+            self._send_json(res.pop("code", 200), res)
             return
-
-        m = re.match(r"^/api/requests/([^/]+)/decision$", path)
+        m = re.match(r"^/api/requests/([^/]+)/decision$", parsed.path)
         if m:
-            req_id = m.group(1)
-            res = DB.apply_decision(req_id, payload)
-            code = res.pop("code", 200)
-            self._send_json(code, res)
+            res = DB.apply_decision(m.group(1), payload)
+            self._send_json(res.pop("code", 200), res)
             return
-
-        if path == "/api/notifications/read":
-            DB.mark_notifications_read(
-                role=payload.get("role"),
-                email=payload.get("email"),
-                notif_id=payload.get("notificationId")
-            )
+        if parsed.path == "/api/notifications/read":
+            DB.mark_notifications_read(role=payload.get("role"), email=payload.get("email"), notif_id=payload.get("notificationId"))
             self._send_json(200, {"ok": True})
             return
-
-        if path == "/api/sync":
-            try:
-                DB._save_local_snapshot(payload)
-                self._send_json(200, {"status": "synced", "db": "supabase" if DB.connected else "json-fallback"})
-            except Exception as e:
-                self._send_json(500, {"error": str(e)})
-            return
-
         super().do_POST()
 
 
 if __name__ == "__main__":
-    project_dir = os.path.dirname(os.path.abspath(__file__))
-    os.chdir(project_dir)
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
     load_dotenv()
     DB = SupabaseDatabase()
-
     local_ip = get_local_ip()
-
     print(f"Facility Booking Server running on http://localhost:{PORT}")
     print(f"LAN access: http://{local_ip}:{PORT}")
-    print(f"Supabase URL: {DB.url}")
-
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     with socketserver.ThreadingTCPServer(("", PORT), FMSHandler) as httpd:
         try:

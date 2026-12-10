@@ -7,67 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/pages/Dashboard.css">
+  <link rel="stylesheet" href="dashboard.css">
   <style>
-    :root {
-      --kle-crimson: #8B1528;
-      --kle-dark-crimson: #450301;
-      --kle-gold: #fca311;
-      --kle-gold-hover: #ffb703;
-    }
-
-    .brand-text h2 { color: var(--kle-crimson) !important; }
-
-    /* HERO HEADER */
-    .dashboard-header {
-      background: linear-gradient(135deg, #8B1528 0%, #450301 100%) !important;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px -5px rgba(139, 21, 40, 0.3);
-      position: relative;
-      overflow: hidden;
-      padding: 32px 36px;
-    }
-
-    .dashboard-header::after {
-      content: "";
-      position: absolute;
-      right: -50px;
-      top: -50px;
-      width: 220px;
-      height: 220px;
-      background: radial-gradient(circle, rgba(252, 163, 17, 0.2) 0%, transparent 70%);
-      border-radius: 50%;
-    }
-
-    .header-info h1 {
-      color: #ffffff !important;
-      font-size: 1.85rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-
-    .header-info p {
-      color: #fca311 !important;
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .header-scope-pill {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* DEPARTMENT SWITCHER BAR */
     .dept-switcher-bar {
       background: #ffffff;
       border: 1.5px solid #e2e8f0;
@@ -81,7 +22,6 @@
       margin-bottom: 24px;
       box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.05);
     }
-
     .dept-switcher-label {
       font-size: 0.85rem;
       font-weight: 800;
@@ -90,7 +30,6 @@
       align-items: center;
       gap: 8px;
     }
-
     .dept-select {
       padding: 8px 16px;
       border-radius: 10px;
@@ -102,146 +41,13 @@
       background: #f8fafc;
       cursor: pointer;
     }
-    .dept-select:focus {
-      border-color: #8B1528;
-      box-shadow: 0 0 0 3px rgba(139, 21, 40, 0.15);
-    }
-
-    /* ROLE TABS (PILLS) */
-    .role-switcher-pill {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 5px;
-      display: inline-flex;
-      gap: 6px;
-    }
-    .role-switcher-pill .role-tab {
-      padding: 8px 18px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #475569;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .role-switcher-pill .role-tab:hover {
-      color: var(--kle-crimson);
-      background: #ffffff;
-    }
-    .role-switcher-pill .role-tab.active {
-      background: var(--kle-crimson) !important;
-      color: #ffffff !important;
-      box-shadow: 0 2px 8px rgba(139, 21, 40, 0.35) !important;
-    }
-
-    .btn-approve {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.82rem;
-      transition: all 0.2s ease;
-    }
-    .btn-approve:hover { transform: translateY(-1px); }
-
-    .btn-reject {
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.82rem;
-      transition: all 0.2s ease;
-    }
-    .btn-reject:hover { transform: translateY(-1px); }
-
-    .user-pill {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #8B1528;
-      background: #fef2f2;
-      padding: 7px 16px;
-      border-radius: 20px;
-      border: 1px solid #fecaca;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
-    }
-    .catalog-card {
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-      transition: all 0.2s ease;
-    }
-    .catalog-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px -5px rgba(139, 21, 40, 0.12);
-      border-color: #fca5a5;
-    }
-    .catalog-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
-    }
-    .catalog-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: #0f172a;
-      margin: 0;
-    }
-    .catalog-capacity-pill {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .catalog-amenities {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .amenity-tag {
-      background: #f1f5f9;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #475569;
-    }
-
+    .dept-select:focus { border-color: #8B1528; }
     @media (max-width: 900px) {
-      .dashboard-header { padding: 24px 20px; }
       .dept-switcher-bar { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
-<body>
+<body class="theme-maroon">
 
   <nav class="navbar">
     <div class="nav-brand">
@@ -255,7 +61,7 @@
       <div class="user-pill">
  <b id="navHODName">Head of Department</b> &nbsp;(<span id="navHODEmail">—</span>)
       </div>
-      <button class="btn-logout" onclick="logout()">Logout</button>
+      <button class="btn-logout" onclick="portalLogout()">Logout</button>
     </div>
   </nav>
 
@@ -465,17 +271,11 @@
     let activeTab = 'dept';
     let requests = [];
 
-    function logout() {
-      sessionStorage.removeItem('fms_user');
-      window.location.href = "index.html";
-    }
-
     document.addEventListener("DOMContentLoaded", async () => {
       const user = requirePortalAuth(['hod', 'head']);
       if (!user) return;
       if (user.email) activeEmail = user.email;
 
-      mountDbStatusPill('.nav-actions');
       await pullBootstrapFromServer();
 
       const sel = document.getElementById('deptSelect');

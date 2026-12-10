@@ -7,256 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/pages/Dashboard.css">
-  <style>
-    /* Navbar & tabs */
-    :root {
-      --kle-crimson: #a80f0a;
-      --kle-dark-crimson: #450301;
-      --kle-gold: #fca311;
-      --kle-gold-hover: #ffb703;
-    }
-
-    /* TOP NAVBAR BRANDING */
-    .brand-text h2 {
-      color: var(--kle-crimson) !important;
-    }
-
-    /* TAB SWITCHER PILLS (MATCHING LOGIN THEME) */
-    .role-switcher-pill {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 5px;
-      display: inline-flex;
-      gap: 6px;
-    }
-    .role-switcher-pill .role-tab {
-      padding: 8px 18px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #475569;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .role-switcher-pill .role-tab:hover {
-      color: var(--kle-crimson);
-      background: #ffffff;
-    }
-    .role-switcher-pill .role-tab.active {
-      background: var(--kle-crimson) !important;
-      color: #ffffff !important;
-      box-shadow: 0 2px 8px rgba(168, 15, 10, 0.35) !important;
-    }
-
-    /* Hero header */
-    .dashboard-header {
-      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%) !important;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.3);
-      position: relative;
-      overflow: hidden;
-    }
-    .dashboard-header::after {
-      content: "";
-      position: absolute;
-      right: -50px;
-      top: -50px;
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-      border-radius: 50%;
-    }
-    .header-info h1 {
-      color: #ffffff !important;
-      font-size: 1.85rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-    .header-info p {
-      color: #fca311 !important;
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-    .btn-header-gold {
-      background: #fca311 !important;
-      color: #1e0201 !important;
-      font-weight: 800 !important;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(252, 163, 17, 0.35);
-      transition: all 0.2s ease;
-      z-index: 2;
-    }
-    .btn-header-gold:hover {
-      background: #ffb703 !important;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(252, 163, 17, 0.5);
-    }
-
-    /* Catalog cards */
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
-    }
-    .catalog-card {
-      background: var(--card-bg);
-      border: 1.5px solid var(--border-color);
-      border-radius: 16px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .catalog-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.12);
-      border-color: #fca5a5;
-    }
-    .catalog-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
-    }
-    .catalog-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin: 0;
-    }
-    .catalog-capacity-pill {
-      background: #f8fafc;
-      border: 1px solid var(--border-color);
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .catalog-amenities {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 18px;
-    }
-    .amenity-tag {
-      background: #f1f5f9;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #475569;
-    }
-    .btn-catalog-book {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      color: var(--text-main);
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.2s ease;
-      width: 100%;
-    }
-    .btn-catalog-book:hover {
-      background: var(--kle-crimson);
-      color: #ffffff;
-      border-color: var(--kle-crimson);
-      box-shadow: 0 4px 12px rgba(168, 15, 10, 0.25);
-    }
-
-    /* Availability cards */
-    .rec-card {
-      border: 2px solid var(--border-color);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-      transition: all 0.2s ease;
-      position: relative;
-    }
-    .rec-card-available {
-      background: #f0fdf4;
-      border-color: #86efac;
-      cursor: pointer;
-    }
-    .rec-card-available:hover {
-      border-color: #16a34a;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
-    }
-    .rec-card-selected {
-      background: #ecfdf5 !important;
-      border-color: #059669 !important;
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25) !important;
-    }
-    .rec-card-busy {
-      background: #fef2f2;
-      border-color: #fecaca;
-    }
-    .rec-card-ineligible {
-      background: #f8fafc;
-      border-color: #e2e8f0;
-      opacity: 0.75;
-    }
-    .ready-time-box {
-      margin-top: 10px;
-      padding: 10px 14px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: #92400e;
-      font-weight: 700;
-    }
-
-    /* Input focus */
-    .form-control:focus {
-      border-color: var(--kle-crimson) !important;
-      box-shadow: 0 0 0 3px rgba(168, 15, 10, 0.15) !important;
-    }
-
-    /* Submit button */
-    .btn-submit-booking {
-      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%);
-      color: #ffffff;
-      border: none;
-      padding: 11px 24px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(168, 15, 10, 0.3);
-      transition: all 0.2s ease;
-    }
-    .btn-submit-booking:hover {
-      background: linear-gradient(135deg, #be123c 0%, #6e0804 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(168, 15, 10, 0.45);
-    }
-
-    @media (max-width: 950px) {
-      .request-grid-layout {
-        grid-template-columns: 1fr !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 
-  <div id="toastContainer" style="position:fixed; top:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
+  <div id="toastContainer" class="toast-container"></div>
 
   <nav class="navbar">
     <div class="nav-brand">
@@ -270,7 +25,7 @@
       <div id="scUserPill" style="font-size:0.88rem; font-weight:700; color:#991b1b; background:#fef2f2; padding:6px 16px; border-radius:20px; border:1px solid #fecaca;">
         <span id="navRolePrefix">Student Coordinator</span>: <b id="navSCName">Anand Meti</b>
       </div>
-      <button class="btn-logout" onclick="logout()">Logout</button>
+      <button class="btn-logout" onclick="portalLogout()">Logout</button>
     </div>
   </nav>
 
@@ -587,11 +342,6 @@
     window.addEventListener('storage', refreshOnSync);
     window.addEventListener('fms-sync', refreshOnSync);
 
-    function logout() {
-      sessionStorage.removeItem('fms_user');
-      window.location.href = 'index.html';
-    }
-
     function handleDeptChange() {
       const deptSel = document.getElementById('formRequesterDept');
       const otherWrap = document.getElementById('otherGroupWrap');
@@ -643,7 +393,7 @@
         let vDept = isCentral ? 'C&M Cell' : 'Department';
         if (!isCentral) {
           if (v.Department_ID) {
-            const dObj = OFFICIAL_DEPARTMENTS.find(d => d.Department_ID === v.Department_ID);
+            const dObj = getStoredDepartments().find(d => d.Department_ID === v.Department_ID);
             vDept = dObj ? dObj.Department_Name : (v.department || 'Department');
           } else if (v.department) {
             vDept = v.department;
@@ -808,66 +558,14 @@
       document.getElementById('analysisMetaText').innerHTML = 
         `Evaluating ${venues.length} facilities for <b>${date}</b> | <b>${sDisplay} – ${eDisplay}</b> (${attendees} attendees)`;
 
-      const availableVenues = [];
-      const busyVenues = [];
-      const ineligibleVenues = [];
-
-      venues.forEach(v => {
-        const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
-        const vName = v.Facility_Name || v.name;
-        const vId = v.Facility_ID || v.id;
-
-        if (vCap < attendees) {
-          ineligibleVenues.push({
-            venue: v,
-            reason: `Capacity insufficient: Venue accommodates ${vCap} seats (${attendees} requested).`
-          });
-          return;
-        }
-
-        // Check overlaps against active bookings for this date
-        const venueBookings = requests.filter(r => {
-          const rFacId = r.Facility_ID || r.facilityId;
-          const rFacName = r.Facility_Name || r.facilityName;
-          const rDate = r.Booking_Date || r.date;
-          const rStatus = r.Status || r.status;
-          const matchesVenue = (rFacId && vId && rFacId === vId) || 
-                              (rFacName && vName && rFacName.trim().toLowerCase() === vName.trim().toLowerCase());
-          return matchesVenue && rDate === date && rStatus !== 'Rejected';
-        });
-
-        let conflictingBooking = null;
-        let conflictStart = null;
-        let conflictEnd = null;
-        for (const b of venueBookings) {
-          const bStart = b.Start_Time || b.startTime || (b.timeSlot ? b.timeSlot.split(" - ")[0] : null);
-          const bEnd = b.End_Time || b.endTime || (b.timeSlot ? b.timeSlot.split(" - ")[1] : null);
-          if (bStart && bEnd && checkIntervalOverlap(startTime, endTime, bStart, bEnd)) {
-            conflictingBooking = b;
-            conflictStart = bStart;
-            conflictEnd = bEnd;
-            break;
-          }
-        }
-
-        if (conflictingBooking) {
-          const bEnd = conflictEnd || conflictingBooking.End_Time || conflictingBooking.endTime || (conflictingBooking.timeSlot ? conflictingBooking.timeSlot.split(" - ")[1] : endTime);
-          const bEndMins = timeStringToMinutes(bEnd);
-          const readyTimeDisplay = minutesToDisplayTime(bEndMins);
-
-          busyVenues.push({
-            venue: v,
-            clashId: conflictingBooking.Request_ID || conflictingBooking.requestId || conflictingBooking.id,
-            clashEvent: conflictingBooking.Purpose || conflictingBooking.eventName || 'Scheduled Campus Event',
-            clashRequester: conflictingBooking.Requester_Name || conflictingBooking.requesterName || 'Other Requester',
-            clashTime: conflictingBooking.timeDisplay || conflictingBooking.timeSlot || `${conflictStart} - ${conflictEnd}`,
-            readyTime: readyTimeDisplay,
-            readyDate: date
-          });
-        } else {
-          availableVenues.push(v);
-        }
-      });
+      const { available: availableVenues, busy: busyVenues, underCapacity: ineligibleVenues } = evaluateVenuesForSlot(
+        venues,
+        requests,
+        date,
+        startTime,
+        endTime,
+        attendees
+      );
 
       const deptSel = document.getElementById('formRequesterDept');
       const isPlacement = (deptSel && deptSel.value === 'DEPT_PLACEMENT') || 
@@ -1083,22 +781,6 @@
       evaluateFacilityAvailability();
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const toast = document.createElement('div');
-      const bg = type === 'success' ? '#059669' : (type === 'error' ? '#dc2626' : '#1e293b');
-      toast.style.cssText = `background:${bg}; color:#ffffff; padding:12px 20px; border-radius:10px; font-weight:700; font-size:0.88rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); opacity:0; transform:translateY(-10px); transition:all 0.3s ease; pointer-events:auto; max-width:400px;`;
-      toast.innerText = message;
-      container.appendChild(toast);
-      setTimeout(() => { toast.style.opacity = '1'; toast.style.transform = 'translateY(0)'; }, 10);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-10px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 4000);
-    }
-
     async function handleSubmitBooking() {
       if (!selectedFacilityForBooking) {
         showToast("Please select one of the available facilities first.", "error");
@@ -1217,17 +899,6 @@
         <p style="margin-bottom:0;"><strong>Audit Trail:</strong> ${r.remarks || 'No remarks recorded'}</p>
       `;
       document.getElementById('modalDetails').style.display = 'flex';
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
-    }
-
-    function getStatusBadge(status) {
-      if (status === 'Confirmed' || status === 'AV Notified') return 'badge-confirmed';
-      if (status === 'Pending C&M Head') return 'badge-forwarded';
-      if (status === 'Rejected') return 'badge-rejected';
-      return 'badge-pending';
     }
 
     window.onload = initPage;

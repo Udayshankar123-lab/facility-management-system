@@ -7,239 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/pages/Dashboard.css">
-  <style>
-    :root {
-      --kle-crimson: #a80f0a;
-      --kle-dark-crimson: #450301;
-      --kle-gold: #fca311;
-      --kle-gold-hover: #ffb703;
-    }
-
-    .brand-text h2 { color: var(--kle-crimson) !important; }
-
-    /* HERO HEADER */
-    .dashboard-header {
-      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%) !important;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px -5px rgba(168, 15, 10, 0.3);
-      position: relative;
-      overflow: hidden;
-      padding: 32px 36px;
-    }
-    .dashboard-header::after {
-      content: "";
-      position: absolute;
-      right: -50px;
-      top: -50px;
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-      border-radius: 50%;
-    }
-    .dashboard-header::before {
-      content: "";
-      position: absolute;
-      left: -30px;
-      bottom: -40px;
-      width: 160px;
-      height: 160px;
-      background: radial-gradient(circle, rgba(252, 163, 17, 0.18) 0%, transparent 70%);
-      border-radius: 50%;
-    }
-
-    .header-info h1 {
-      color: #ffffff !important;
-      font-size: 1.85rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-    .header-info p {
-      color: #fca311 !important;
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .header-scope-pill {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      z-index: 2;
-    }
-
-    .user-pill {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #991b1b;
-      background: #fef2f2;
-      padding: 7px 16px;
-      border-radius: 20px;
-      border: 1px solid #fecaca;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-forward {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      font-weight: 700;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-      transition: all 0.2s ease;
-      font-size: 0.82rem;
-    }
-    .btn-forward:hover {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      transform: translateY(-1px);
-    }
-
-    .btn-reject {
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-      color: #ffffff;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
-    }
-    .btn-reject:hover { transform: translateY(-1px); }
-
-    .conflict-free-badge {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .av-badge {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      padding: 3px 9px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-
-    /* TAB SWITCHER */
-    .role-switcher-pill {
-      background: #f1f5f9;
-      padding: 5px;
-      border-radius: 14px;
-      display: inline-flex;
-      gap: 6px;
-      border: 1px solid #cbd5e1;
-    }
-    .role-tab {
-      background: transparent;
-      border: none;
-      padding: 9px 20px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: #64748b;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .role-tab.active {
-      background: #ffffff;
-      color: var(--kle-crimson, #a80f0a);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    }
-    .role-tab:hover:not(.active) {
-      color: #0f172a;
-      background: rgba(255, 255, 255, 0.5);
-    }
-
-    /* REAL-TIME AVAILABILITY RECOMMENDATION CARDS */
-    .rec-card {
-      border: 2px solid var(--border-color, #e2e8f0);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-      transition: all 0.2s ease;
-      position: relative;
-    }
-    .rec-card-available {
-      background: #f0fdf4;
-      border-color: #86efac;
-      cursor: pointer;
-    }
-    .rec-card-available:hover {
-      border-color: #16a34a;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
-    }
-    .rec-card-selected {
-      background: #ecfdf5 !important;
-      border-color: #059669 !important;
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25) !important;
-    }
-    .rec-card-busy {
-      background: #fef2f2;
-      border-color: #fecaca;
-    }
-    .rec-card-ineligible {
-      background: #f8fafc;
-      border-color: #e2e8f0;
-      opacity: 0.75;
-    }
-    .ready-time-box {
-      margin-top: 10px;
-      padding: 10px 14px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: #92400e;
-      font-weight: 700;
-    }
-
-    /* FORM FOCUS HIGHLIGHT */
-    .form-control:focus {
-      border-color: var(--kle-crimson, #a80f0a) !important;
-      box-shadow: 0 0 0 3px rgba(168, 15, 10, 0.15) !important;
-    }
-
-    /* SUBMIT BUTTON */
-    .btn-submit-booking {
-      background: linear-gradient(135deg, #a80f0a 0%, #450301 100%);
-      color: #ffffff;
-      border: none;
-      padding: 11px 24px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(168, 15, 10, 0.3);
-      transition: all 0.2s ease;
-    }
-    .btn-submit-booking:hover {
-      background: linear-gradient(135deg, #be123c 0%, #6e0804 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(168, 15, 10, 0.45);
-    }
-
-    @media (max-width: 950px) {
-      .request-grid-layout {
-        grid-template-columns: 1fr !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 
@@ -254,7 +22,7 @@
       <div class="user-pill">
  <b id="navFMName">Shashidhar Patil (Facility Manager)</b> &nbsp;(<span id="navFMEmail">facility.manager@kletech.ac.in</span>)
       </div>
-      <button class="btn-logout" onclick="logout()">Logout</button>
+      <button class="btn-logout" onclick="portalLogout()">Logout</button>
     </div>
   </nav>
 
@@ -503,22 +271,6 @@
       window.location.href = "index.html";
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const toast = document.createElement('div');
-      const bg = type === 'success' ? '#059669' : (type === 'error' ? '#dc2626' : '#1e293b');
-      toast.style.cssText = `background:${bg}; color:#ffffff; padding:12px 20px; border-radius:10px; font-weight:700; font-size:0.88rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); opacity:0; transform:translateY(-10px); transition:all 0.3s ease; pointer-events:auto; max-width:420px;`;
-      toast.innerText = message;
-      container.appendChild(toast);
-      setTimeout(() => { toast.style.opacity = '1'; toast.style.transform = 'translateY(0)'; }, 10);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-10px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 4000);
-    }
-
     function switchTab(tabId) {
       currentTab = tabId;
       document.getElementById('viewPending').style.display = (tabId === 'pending') ? 'block' : 'none';
@@ -539,7 +291,6 @@
       if (!fmUser) return;
       document.getElementById('navFMName').innerText = fmUser.name || 'Shashidhar Patil (Facility Manager)';
       document.getElementById('navFMEmail').innerText = fmUser.email || 'facility.manager@kletech.ac.in';
-      mountDbStatusPill('.nav-actions');
       await pullBootstrapFromServer();
       
       initDirectForm();
@@ -637,65 +388,14 @@
       document.getElementById('fmAnalysisMetaText').innerHTML = 
         `Evaluating ${venues.length} facilities for <b>${date}</b> | <b>${sDisplay} – ${eDisplay}</b> (${attendees} attendees)`;
 
-      const availableVenues = [];
-      const busyVenues = [];
-      const ineligibleVenues = [];
-
-      venues.forEach(v => {
-        const vCap = (v.Capacity !== undefined) ? v.Capacity : v.capacity;
-        const vName = v.Facility_Name || v.name;
-        const vId = v.Facility_ID || v.id;
-
-        if (vCap < attendees) {
-          ineligibleVenues.push({
-            venue: v,
-            reason: `Capacity insufficient: Venue accommodates ${vCap} seats (${attendees} requested).`
-          });
-          return;
-        }
-
-        const venueBookings = requests.filter(r => {
-          const rFacId = r.Facility_ID || r.facilityId;
-          const rFacName = r.Facility_Name || r.facilityName;
-          const rDate = r.Booking_Date || r.date;
-          const rStatus = r.Status || r.status;
-          const matchesVenue = (rFacId && vId && rFacId === vId) || 
-                              (rFacName && vName && rFacName.trim().toLowerCase() === vName.trim().toLowerCase());
-          return matchesVenue && rDate === date && !['Rejected', 'Cancelled'].includes(rStatus);
-        });
-
-        let conflictingBooking = null;
-        let conflictStart = null;
-        let conflictEnd = null;
-        for (const b of venueBookings) {
-          const bStart = b.Start_Time || b.startTime || (b.timeSlot ? b.timeSlot.split(" - ")[0] : null);
-          const bEnd = b.End_Time || b.endTime || (b.timeSlot ? b.timeSlot.split(" - ")[1] : null);
-          if (bStart && bEnd && checkIntervalOverlap(startTime, endTime, bStart, bEnd)) {
-            conflictingBooking = b;
-            conflictStart = bStart;
-            conflictEnd = bEnd;
-            break;
-          }
-        }
-
-        if (conflictingBooking) {
-          const bEnd = conflictEnd || conflictingBooking.End_Time || conflictingBooking.endTime || (conflictingBooking.timeSlot ? conflictingBooking.timeSlot.split(" - ")[1] : endTime);
-          const bEndMins = timeStringToMinutes(bEnd);
-          const readyTimeDisplay = minutesToDisplayTime(bEndMins);
-
-          busyVenues.push({
-            venue: v,
-            clashId: conflictingBooking.Request_ID || conflictingBooking.requestId || conflictingBooking.id,
-            clashEvent: conflictingBooking.Purpose || conflictingBooking.eventName || 'Scheduled Campus Event',
-            clashRequester: conflictingBooking.Requester_Name || conflictingBooking.requesterName || 'Other Requester',
-            clashTime: conflictingBooking.timeDisplay || conflictingBooking.timeSlot || `${conflictStart} - ${conflictEnd}`,
-            readyTime: readyTimeDisplay,
-            readyDate: date
-          });
-        } else {
-          availableVenues.push(v);
-        }
-      });
+      const { available: availableVenues, busy: busyVenues, underCapacity: ineligibleVenues } = evaluateVenuesForSlot(
+        venues,
+        requests,
+        date,
+        startTime,
+        endTime,
+        attendees
+      );
 
       let html = '';
 
@@ -1073,13 +773,6 @@
       if (tabHistBadge) tabHistBadge.innerText = processed.length;
     }
 
-    function getStatusBadge(status) {
-      if (status === 'Confirmed' || status === 'AV Notified') return 'badge-confirmed';
-      if (status === 'Rejected') return 'badge-rejected';
-      if (status === 'Pending C&M Head') return 'badge-forwarded';
-      return 'badge-pending';
-    }
-
     async function handleApprove(id) {
       const r = requests.find(x => x.id === id);
       if (!r) return;
@@ -1155,10 +848,6 @@
         <p style="margin-bottom:0;"><strong>Remarks:</strong> ${r.remarks || '—'}</p>
       `;
       document.getElementById('modalDetails').style.display = 'flex';
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
     }
 
     function openDirectBookingModal() {
