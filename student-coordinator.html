@@ -508,10 +508,9 @@
       `;}).join('');
     }
 
-    // Evaluate facility availability and next free slots for the chosen window
     function evaluateFacilityAvailability(preferredVenueName = null) {
       if (!venues || venues.length === 0) {
-        venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
+        venues = getStoredFacilities();
       }
       requests = getStoredRequests();
 

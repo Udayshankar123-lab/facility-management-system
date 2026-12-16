@@ -301,12 +301,11 @@
     window.addEventListener('fms-sync', renderPage);
 
     function initDirectForm() {
-      venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
+      venues = getStoredFacilities();
       
-      // Populate departments dropdown
       const deptSel = document.getElementById('fmRequesterDept');
       if (deptSel) {
-        const depts = (typeof getAcademicDepartments === 'function') ? getAcademicDepartments() : [];
+        const depts = getAcademicDepartments();
         let opts = `<option value="DEPT_CM" selected>C&amp;M Cell (C&amp;M)</option>`;
         opts += depts.filter(d => d.Department_ID !== 'DEPT_CM' && d.Department_ID !== 'DEPT_OTHER').map(d =>
           `<option value="${d.Department_ID}">${d.Department_Name} (${d.shortCode || d.Department_ID})</option>`
@@ -341,7 +340,7 @@
 
     function evaluateFMAvailability(preferredVenueName = null) {
       if (!venues || venues.length === 0) {
-        venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
+        venues = getStoredFacilities();
       }
       requests = getStoredRequests();
 
@@ -667,7 +666,7 @@
 
     function renderPage() {
       requests = getStoredRequests();
-      venues = (typeof getStoredFacilities === 'function') ? getStoredFacilities() : getStoredVenues();
+      venues = getStoredFacilities();
       if (document.getElementById('viewDirect')?.style.display !== 'none') {
         evaluateFMAvailability();
       }
