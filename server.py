@@ -89,7 +89,14 @@ def normalize_facility(fd, dept_map=None):
     }
 
 
-def normalize_booking(b):
+DEPT_ORDER = [
+    "DEPT_CSE", "DEPT_CSAI", "DEPT_EC", "DEPT_EEE", "DEPT_EC_VLSI", "DEPT_ME",
+    "DEPT_CV", "DEPT_AR", "DEPT_ARCH", "DEPT_BT", "DEPT_SMSR", "DEPT_CM",
+    "DEPT_ITCELL", "DEPT_PLACEMENT", "DEPT_OTHER"
+]
+
+
+def normalize_booking(b, user_map=None, dept_map=None):
     out = dict(b)
     req_id = b.get("request_id") or b.get("Request_ID") or b.get("id")
     b_date = b.get("booking_date") or b.get("Booking_Date") or b.get("date")
@@ -98,7 +105,20 @@ def normalize_booking(b):
     t_disp = b.get("time_display") or b.get("timeDisplay") or f"{minutes_to_display(parse_minutes(s_t))} - {minutes_to_display(parse_minutes(e_t))}"
     sub_at = b.get("submitted_at") or b.get("submittedAt") or ""
     fac_id = b.get("facility_id") or b.get("facilityId")
+    user_id = b.get("user_id") or "USR_SC_01"
     status = b.get("status") or "Under Review"
+    stage = b.get("current_stage") or ""
+    remarks = b.get("remarks") or ""
+    req_name = b.get("requester_name") or ""
+
+    u_info = (user_map or {}).get(user_id, {})
+    d_info = (dept_map or {}).get(u_info.get("department_id", ""), {})
+    override_match = re.search(r"(?:Overriding|Administrative Override:|overriding)\s*(REQ-\d+)", f"{stage} {remarks}", re.I)
+    overridden_id = b.get("overriddenRequestId") or (override_match.group(1) if override_match else None)
+    is_overbooked = "placement" in remarks.lower() or "overbooked" in stage.lower()
+    is_placement = bool(u_info.get("department_id") == "DEPT_PLACEMENT" or "placement" in stage.lower() or overridden_id)
+    is_fm_direct = bool(user_id == "USR_FM_01" or "direct booking" in remarks.lower() or "administrative override" in stage.lower())
+    is_faculty = bool("FAC" in str(user_id) or "faculty" in req_name.lower())
 
     out.update({
         "Request_ID": req_id,
@@ -117,17 +137,26 @@ def normalize_booking(b):
         "Status": status,
         "Submitted_At": sub_at,
         "submittedAt": sub_at,
-        "User_ID": b.get("user_id") or "USR_SC_01",
+        "User_ID": user_id,
         "Facility_ID": fac_id,
         "facilityId": fac_id,
         "facilityName": b.get("facility_name") or "",
         "facilityType": b.get("facility_type") or "",
-        "requesterName": b.get("requester_name") or "",
-        "currentStage": b.get("current_stage") or "",
+        "requesterName": req_name,
+        "requesterEmail": b.get("requesterEmail") or u_info.get("email", ""),
+        "requesterRole": "faculty" if is_faculty else ("fm" if is_fm_direct else "sc"),
+        "requesterDeptId": u_info.get("department_id", ""),
+        "requesterDeptName": b.get("requesterDeptName") or d_info.get("department_name", ""),
+        "isFaculty": is_faculty,
+        "isFMDirect": is_fm_direct,
+        "isPlacementPriority": is_placement,
+        "isOverbookedByPlacement": is_overbooked,
+        "overriddenRequestId": overridden_id,
+        "currentStage": stage,
         "forwardedTo": b.get("forwarded_to") or "",
         "avSupportAuthority": b.get("av_support_authority") or "",
         "avStatus": b.get("av_status") or "Awaiting Approval",
-        "remarks": b.get("remarks") or ""
+        "remarks": remarks
     })
     return out
 
@@ -180,8 +209,10 @@ class SupabaseDatabase:
             return {"departments": [], "facilities": [], "users": [], "requests": [], "approvals": [], "notifications": []}
         try:
             depts = self._rest("GET", "department?select=*")
+            depts.sort(key=lambda d: DEPT_ORDER.index(d["department_id"]) if d["department_id"] in DEPT_ORDER else 999)
             dept_map = {d["department_id"]: d for d in depts}
             users_raw = self._rest("GET", "users?select=user_id,name,email,department_id,role_id&order=user_id.asc")
+            user_map = {u["user_id"]: u for u in users_raw}
             facs_raw = self._rest("GET", "facility?select=*&order=facility_id.asc")
             reqs_raw = self._rest("GET", "booking_request?select=*&order=submitted_at.desc")
             apps_raw = self._rest("GET", "approval?select=*&order=review_date_time.desc")
@@ -194,7 +225,8 @@ class SupabaseDatabase:
                     "Department_Name": d["department_name"],
                     "shortCode": d.get("short_code", ""),
                     "ownsFacility": bool(d.get("owns_facility", False)),
-                    "isAcademic": d["department_id"] not in ("DEPT_CM", "DEPT_ITCELL")
+                    "isAcademic": d["department_id"] not in ("DEPT_CM", "DEPT_ITCELL"),
+                    "isPriorityDept": d["department_id"] == "DEPT_PLACEMENT"
                 } for d in depts],
                 "users": [{
                     "User_ID": u["user_id"],
@@ -204,7 +236,7 @@ class SupabaseDatabase:
                     "Role_ID": u["role_id"]
                 } for u in users_raw],
                 "facilities": [normalize_facility(f, dept_map) for f in facs_raw],
-                "requests": [normalize_booking(r) for r in reqs_raw],
+                "requests": [normalize_booking(r, user_map, dept_map) for r in reqs_raw],
                 "approvals": apps_raw,
                 "notifications": notifs_raw
             }
@@ -466,8 +498,16 @@ class SupabaseDatabase:
 
             updated = self._rest("PATCH", f"booking_request?request_id=eq.{quote(req_id, safe='')}", updates)
 
-            cancel_conf_id = payload.get("cancelConflictingId")
+            def lookup_target(uid, req_name=""):
+                u_rows = self._rest("GET", f"users?select=email,role_id&user_id=eq.{quote(str(uid), safe='')}")
+                u_email = u_rows[0]["email"] if u_rows else ""
+                is_fac = "FAC" in str(uid) or "faculty" in (req_name or "").lower()
+                return ("faculty" if is_fac else "sc"), u_email
+
+            cancel_conf_id = payload.get("cancelConflictingId") or normalize_booking(b).get("overriddenRequestId")
             if action in ("fm_approve", "cm_sanction") and cancel_conf_id:
+                conf_rows = self._rest("GET", f"booking_request?select=user_id,requester_name&request_id=eq.{quote(cancel_conf_id, safe='')}")
+                c_role, c_email = lookup_target(conf_rows[0]["user_id"], conf_rows[0].get("requester_name")) if conf_rows else ("sc", "")
                 conf_updates = {
                     "status": "Rejected",
                     "current_stage": "Rejected: Overbooked by Placement Cell",
@@ -477,8 +517,8 @@ class SupabaseDatabase:
                 self._rest("POST", "notification", [{
                     "id": f"NOTIF-{int(datetime.now().timestamp() * 1000) % 100000:05d}-CANC",
                     "request_id": cancel_conf_id,
-                    "target_role": "user",
-                    "target_email": "",
+                    "target_role": c_role,
+                    "target_email": c_email,
                     "type": "Rejected",
                     "title": f"Booking Rejected: Overbooked by Placement Cell ({b.get('facility_name')})",
                     "message": f"Your booking for {b.get('facility_name')} was rejected because the venue was allocated to the Placement Cell for '{b.get('event_name')}'. Please request another slot.",
@@ -498,11 +538,12 @@ class SupabaseDatabase:
                 }])
 
             if notif:
+                t_role, t_email = lookup_target(b.get("user_id", "USR_SC_01"), b.get("requester_name"))
                 self._rest("POST", "notification", [{
                     "id": f"NOTIF-{int(datetime.now().timestamp() * 1000) % 1000000:06d}",
                     "request_id": req_id,
-                    "target_role": "user",
-                    "target_email": "",
+                    "target_role": t_role,
+                    "target_email": t_email,
                     "type": notif["type"],
                     "title": notif["title"],
                     "message": notif["message"],
